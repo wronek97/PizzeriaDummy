@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23d98a3d'/%3E%3Ccircle cx='32' cy='32' r='24.5' fill='%23f7c948'/%3E%3Ccircle cx='23' cy='22' r='5.5' fill='%23bf2418'/%3E%3Ccircle cx='42' cy='27' r='5.5' fill='%23bf2418'/%3E%3Ccircle cx='28' cy='41' r='5.5' fill='%23bf2418'/%3E%3Ccircle cx='44' cy='44' r='4.2' fill='%23bf2418'/%3E%3Cellipse cx='35' cy='18' rx='4' ry='2.4' fill='%232e6b3e' transform='rotate(-30 35 18)'/%3E%3Cellipse cx='18' cy='35' rx='4' ry='2.4' fill='%232e6b3e' transform='rotate(25 18 35)'/%3E%3Cellipse cx='38' cy='35' rx='3.4' ry='2' fill='%232e6b3e' transform='rotate(-15 38 35)'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M9 17 Q32 7 55 17 L32 59 Z' fill='%23f6c453'/%3E%3Cpath d='M7 18 Q32 4 57 18' fill='none' stroke='%23d98a3d' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='24' r='5.5' fill='%23bf2418'/%3E%3Ccircle cx='41' cy='25' r='5.5' fill='%23bf2418'/%3E%3Ccircle cx='32' cy='38' r='5.5' fill='%23bf2418'/%3E%3C/svg%3E">
 <title>Pizzeria — QR code tavoli e asporto (area manageriale)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,7 +49,8 @@ button{cursor:pointer}
 .topbar{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
 .topbar .wrap{display:flex;align-items:center;gap:10px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
 .brand{font-family:var(--display);font-weight:800;font-size:1.05rem;display:flex;align-items:center;gap:9px;margin-right:auto}
-.brand .mark{width:34px;height:34px;border-radius:10px;background:var(--red);color:#fff;display:grid;place-items:center;flex:none}
+.brand .mark{display:grid;place-items:center;flex:none}
+.brand .mark svg{width:26px;height:26px;display:block}
 .staff{font-family:var(--mono);font-size:.74rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
   background:var(--ink);color:var(--bg);padding:6px 12px;border-radius:999px}
 .account{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -158,11 +159,16 @@ input[aria-invalid="true"]{border-color:var(--red);box-shadow:0 0 0 1px var(--re
 .card{background:#fff;color:#211712;border:1px solid var(--line);border-radius:18px;padding:22px 20px 16px;
   text-align:center;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center}
 .card .shop{font-family:var(--mono);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:#9c1a10;font-weight:600;margin:0}
-.card h3{font-family:var(--display);font-weight:800;font-size:1.7rem;line-height:1.05;margin:6px 0 4px}
-.card .how{color:#6f5d4f;font-size:.92rem;margin:0 0 14px}
+/* Titolo e descrizione occupano sempre due righe: "Tavolo N" (una riga)
+   resta centrato nell'altezza di "Ordina da asporto" (due righe), così
+   QR, link e pulsanti partono alla stessa altezza su tutti i cartellini. */
+.card h3{font-family:var(--display);font-weight:800;font-size:1.7rem;line-height:1.05;margin:6px 0 4px;
+  min-height:2.1em;display:flex;align-items:center;justify-content:center;align-self:stretch}
+.card .how{color:#6f5d4f;font-size:.92rem;margin:0 0 14px;min-height:3em;
+  display:flex;align-items:center;justify-content:center;align-self:stretch}
 .card canvas{width:min(210px,72vw);height:auto;image-rendering:pixelated;background:#fff}
 .card .url{font-family:var(--mono);font-size:.72rem;color:#6f5d4f;word-break:break-all;margin:12px 0 0;max-width:100%}
-.card .card-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px;width:100%}
+.card .card-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:auto;padding-top:14px;width:100%}
 .card .btn{background:#fff;color:#211712;border-color:#e9dcc9;flex:1 1 auto}
 .card .btn.dl{background:#211712;border-color:#211712;color:#fdf3e3}
 .card.takeaway{outline:2px solid var(--green);outline-offset:-2px}
@@ -204,7 +210,7 @@ body.print-mode .grid{grid-template-columns:1fr 1fr}
   <div class="wrap">
     <div class="brand">
       <span class="mark" aria-hidden="true">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M9 17 Q32 7 55 17 L32 59 Z" fill="#f6c453"/><path d="M7 18 Q32 4 57 18" fill="none" stroke="#d98a3d" stroke-width="9" stroke-linecap="round"/><circle cx="24" cy="24" r="5.5" fill="#bf2418"/><circle cx="41" cy="25" r="5.5" fill="#bf2418"/><circle cx="32" cy="38" r="5.5" fill="#bf2418"/></svg>
       </span>
       <span id="brandName">Pizzeria</span> — QR code
     </div>
@@ -268,8 +274,8 @@ body.print-mode .grid{grid-template-columns:1fr 1fr}
       <h2 data-i18n="settings">Impostazioni</h2>
 
       <label class="f"><span data-i18n="baseUrlLabel">Indirizzo della pagina clienti</span>
-        <input type="url" id="baseUrl" value="https://wronek97.github.io/PizzeriaDummy/index.html" spellcheck="false" autocomplete="off">
-        <small data-i18n-html="baseUrlHint">È l’indirizzo pubblico di <b>index.html</b>, la pagina con il menu, già impostato sul sito GitHub Pages. Non mettere qui l’indirizzo dell’area manageriale.</small>
+        <input type="url" id="baseUrl" value="https://wronek97.github.io/PizzeriaDummy" spellcheck="false" autocomplete="off">
+        <small data-i18n-html="baseUrlHint">È l’indirizzo pubblico della pagina con il menu, già impostato sul sito GitHub Pages. I QR aggiungono <b>/?tavolo=N</b> per i tavoli e <b>/?asporto=1</b> per l’asporto. Non mettere qui l’indirizzo dell’area manageriale.</small>
       </label>
       <div class="err" id="urlErr" role="alert"></div>
 
@@ -282,7 +288,7 @@ body.print-mode .grid{grid-template-columns:1fr 1fr}
         <span class="lab"><span data-i18n="tables">Tavoli</span><small data-i18n="tablesHint">Seleziona quanti tavoli hai a disposizione</small></span>
         <span class="stepper">
           <button class="step-btn" id="tablesMinus" aria-label="Un tavolo in meno" data-i18n-aria="tablesMinus">−</button>
-          <span class="qty" id="tablesQty" aria-label="Numero di tavoli" data-i18n-aria="tablesCount">12</span>
+          <span class="qty" id="tablesQty" aria-label="Numero di tavoli" data-i18n-aria="tablesCount">5</span>
           <button class="step-btn plus" id="tablesPlus" aria-label="Un tavolo in più" data-i18n-aria="tablesPlus">+</button>
         </span>
       </div>
@@ -316,7 +322,7 @@ body.print-mode .grid{grid-template-columns:1fr 1fr}
 <script>
 (function(){
 "use strict";
-var tables = 12, includeTakeaway = true, cards = [];
+var tables = 5, includeTakeaway = true, cards = [];
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
@@ -364,7 +370,7 @@ var STRINGS = {
     settingsAria: "Impostazioni QR",
     settings: "Impostazioni",
     baseUrlLabel: "Indirizzo della pagina clienti",
-    baseUrlHint: "È l’indirizzo pubblico di <b>index.html</b>, la pagina con il menu, già impostato sul sito GitHub Pages. Non mettere qui l’indirizzo dell’area manageriale.",
+    baseUrlHint: "È l’indirizzo pubblico della pagina con il menu, già impostato sul sito GitHub Pages. I QR aggiungono <b>/?tavolo=N</b> per i tavoli e <b>/?asporto=1</b> per l’asporto. Non mettere qui l’indirizzo dell’area manageriale.",
     shopNameLabel: "Nome sul cartellino",
     shopNameHint: "Compare in alto su ogni QR stampato.",
     tables: "Tavoli",
@@ -431,7 +437,7 @@ var STRINGS = {
     settingsAria: "QR settings",
     settings: "Settings",
     baseUrlLabel: "Customer page address",
-    baseUrlHint: "This is the public address of <b>index.html</b>, the menu page, already set to the GitHub Pages site. Don’t put the management area address here.",
+    baseUrlHint: "This is the public address of the menu page, already set to the GitHub Pages site. The QR codes add <b>/?tavolo=N</b> for tables and <b>/?asporto=1</b> for takeaway. Don’t put the management area address here.",
     shopNameLabel: "Name on the card",
     shopNameHint: "Shown at the top of every printed QR code.",
     tables: "Tables",
@@ -545,9 +551,9 @@ function buildUrl(kind, n){
   u.searchParams.delete("asporto");
   u.searchParams.delete("lang");
   u.hash = "";
+  if(u.pathname.slice(-1) !== "/" && !/\.[a-z0-9]+$/i.test(u.pathname)) u.pathname += "/";
   if(kind === "tavolo") u.searchParams.set("tavolo", String(n));
   else u.searchParams.set("asporto", "1");
-  u.searchParams.set("lang", currentLang);
   return u.toString();
 }
 function baseIsValid(){ return buildUrl("tavolo", 1) !== null; }

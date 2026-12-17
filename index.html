@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M5 15 Q32 4 59 15 L35 58 Q32 62 29 58 Z' fill='%23f2b544'/%3E%3Cpath d='M5 15 Q32 4 59 15 L57 24 Q32 14 7 24 Z' fill='%23d98e4a'/%3E%3Ccircle cx='23' cy='31' r='5.5' fill='%23bf2418'/%3E%3Ccircle cx='41' cy='31' r='5.5' fill='%23bf2418'/%3E%3Ccircle cx='32' cy='45' r='5.5' fill='%23bf2418'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M9 17 Q32 7 55 17 L32 59 Z' fill='%23f6c453'/%3E%3Cpath d='M7 18 Q32 4 57 18' fill='none' stroke='%23d98a3d' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='24' r='5.5' fill='%23bf2418'/%3E%3Ccircle cx='41' cy='25' r='5.5' fill='%23bf2418'/%3E%3Ccircle cx='32' cy='38' r='5.5' fill='%23bf2418'/%3E%3C/svg%3E">
 <title>Pizzeria Dummy</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,7 +41,8 @@ button{cursor:pointer}
 .topbar{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
 .topbar .wrap{display:flex;align-items:center;gap:10px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
 .brand{font-family:var(--display);font-weight:800;font-size:1.05rem;letter-spacing:.01em;display:flex;align-items:center;gap:9px;margin-right:auto}
-.brand .mark{width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:18px;flex:none}
+.brand .mark{display:grid;place-items:center;flex:none}
+.brand .mark svg{width:26px;height:26px;display:block}
 .manage-link{min-height:40px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-weight:600;font-size:.88rem;display:inline-flex;align-items:center;gap:7px;text-decoration:none;white-space:nowrap}
 .manage-link:hover{color:var(--ink);border-color:var(--muted)}
 .manage-link svg{width:14px;height:14px;flex:none}
@@ -68,19 +69,20 @@ button{cursor:pointer}
 @media(max-width:560px){
   .topbar .wrap{flex-wrap:nowrap;gap:6px}
   .brand{font-size:.95rem;gap:6px;min-width:0}
-  .brand .mark{width:28px;height:28px;font-size:15px}
+  .brand .mark svg{width:24px;height:24px}
   .manage-link{padding:6px 10px;font-size:.8rem;gap:5px}
   .langbtn{padding:6px 18px 6px 12px;font-size:.8rem}
 }
 /* Hero: l'illustrazione panoramica originale fa da sfondo all'intero
    banner (forno e pizza a destra, area crema vuota a sinistra) e il
-   testo sta sopra, nell'area crema. La foto sta in Images/hero.jpg
-   accanto alla pagina, senza copie incorporate. */
+   testo sta sopra, nell'area crema. La foto è hero.jpg nel contenitore
+   pubblico menu-images di Supabase Storage, senza copie incorporate
+   e senza file nella repo GitHub. */
 .hero{margin-top:18px;border-radius:20px;overflow:hidden;position:relative;
   border:1px solid var(--line);box-shadow:var(--shadow);
   display:flex;align-items:center;min-height:360px;
   background-color:#f8ecd4;
-  background-image:url("Images/hero.jpg");
+  background-image:url("https://efemlxggdaakkgqmajuf.supabase.co/storage/v1/object/public/menu-images/hero.jpg");
   background-size:cover;background-position:right center;
   background-repeat:no-repeat}
 .hero::before{content:"";position:absolute;inset:0;pointer-events:none;
@@ -232,7 +234,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding:22px 0 8px}
 <body>
 <header class="topbar">
   <div class="wrap">
-    <div class="brand"><span class="mark" aria-hidden="true">🍕</span> Pizzeria Dummy</div>
+    <div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M9 17 Q32 7 55 17 L32 59 Z" fill="#f6c453"/><path d="M7 18 Q32 4 57 18" fill="none" stroke="#d98a3d" stroke-width="9" stroke-linecap="round"/><circle cx="24" cy="24" r="5.5" fill="#bf2418"/><circle cx="41" cy="25" r="5.5" fill="#bf2418"/><circle cx="32" cy="38" r="5.5" fill="#bf2418"/></svg></span> Pizzeria Dummy</div>
     <a class="manage-link" id="manageLink" href="manage.html?lang=it" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span id="manageLinkText">Area manageriale</span></a>
     <div class="langwrap">
       <button type="button" class="langbtn" id="langBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Lingua">
@@ -251,7 +253,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding:22px 0 8px}
     <div class="hero-text">
       <p class="kicker" id="heroKicker">Ordina dal telefono</p>
       <h1 id="heroTitle">La pizza si ordina dal tavolo, o da asporto.</h1>
-      <p id="heroText">Inquadra il QR code, scegli dal menu e invia: l'ordine arriva subito in cucina, senza aspettare il cameriere.</p>
+      <p id="heroText">Scegli dal menu e invia: l'ordine arriva subito in cucina, senza aspettare il cameriere.<br>Al tavolo inquadra il QR code; da asporto ordini direttamente da qui.</p>
       <div class="hero-actions">
         <button class="btn primary" id="heroOrder">Vai al menu</button>
       </div>
@@ -379,7 +381,7 @@ var STR = {
     title:"Pizzeria Dummy", manage:"Area manageriale", language:"Lingua",
     heroKicker:"Ordina dal telefono",
     heroTitle:"La pizza si ordina dal tavolo, o da asporto.",
-    heroText:"Scegli dal menu e invia: l'ordine arriva subito in cucina, senza aspettare il cameriere. Al tavolo inquadra il QR code; da asporto ordini direttamente da qui.",
+    heroText:"Scegli dal menu e invia: l'ordine arriva subito in cucina, senza aspettare il cameriere.<br>Al tavolo inquadra il QR code; da asporto ordini direttamente da qui.",
     heroBtn:"Vai al menu", order:"Ordina", menu:"Menu",
     orderSubDefault:"Scegli se sei al tavolo o ordini da asporto, componi l'ordine dal menu e invialo in cucina.",
     menuOnlyTitle:"Stai ordinando da asporto",
@@ -443,7 +445,7 @@ var STR = {
     title:"Pizzeria Dummy", manage:"Management area", language:"Language",
     heroKicker:"Order from your phone",
     heroTitle:"Order your pizza from your table, or for takeaway.",
-    heroText:"Choose from the menu and send: your order reaches the kitchen right away, with no waiting for the waiter. At a table scan the QR code; for takeaway you can order right from here.",
+    heroText:"Choose from the menu and send: your order reaches the kitchen right away, with no waiting for the waiter.<br>At a table scan the QR code; for takeaway you can order right from here.",
     heroBtn:"Go to the menu", order:"Order", menu:"Menu",
     orderSubDefault:"Choose whether you are at a table or ordering takeaway, build your order from the menu and send it to the kitchen.",
     menuOnlyTitle:"You're ordering takeaway",
@@ -519,6 +521,13 @@ function t(key, vars){
   return str;
 }
 
+/* Tutte le foto (piatti e immagine principale hero.jpg) stanno nel
+   contenitore pubblico menu-images di Supabase Storage, con nome
+   ricavato dal nome della voce (es. "Tiramisù classico" ->
+   tiramisu-classico.jpg). Nessuna foto nella repo GitHub: da manage
+   si carica la foto di ogni voce direttamente su Supabase. */
+var MENU_PHOTO_BASE = "https://efemlxggdaakkgqmajuf.supabase.co/storage/v1/object/public/menu-images/";
+
 /* ---------- Menu incorporato di riserva ----------
    Viene mostrato subito all'apertura e resta in uso se la tabella
    menu_items su Supabase non risponde, è vuota o non è ancora stata
@@ -526,27 +535,27 @@ function t(key, vars){
    qui sotto viene sostituito da quelle. */
 var FALLBACK_MENU = [
   {cat:"Pizze classiche", catEn:"Classic pizzas", items:[
-    {id:"margherita", img:"Images/margherita.jpg", name:"Margherita", ing:"Pomodoro San Marzano, fior di latte, basilico, olio EVO", ingEn:"San Marzano tomato, fior di latte mozzarella, basil, extra virgin olive oil", price:6.50, tags:["Vegetariana"]},
-    {id:"marinara", img:"Images/marinara.jpg", name:"Marinara", ing:"Pomodoro, aglio, origano, olio EVO (senza mozzarella)", ingEn:"Tomato, garlic, oregano, extra virgin olive oil (no mozzarella)", price:5.50, tags:["Vegana"]},
-    {id:"diavola", img:"Images/diavola.jpg", name:"Diavola", ing:"Pomodoro, fior di latte, salame piccante, miele d'acacia", ingEn:"Tomato, fior di latte mozzarella, spicy salami, acacia honey", price:9.00, tags:["Piccante"]},
-    {id:"capricciosa", img:"Images/capricciosa.jpg", name:"Capricciosa", ing:"Pomodoro, fior di latte, prosciutto cotto, funghi, carciofi, olive", ingEn:"Tomato, fior di latte mozzarella, cooked ham, mushrooms, artichokes, olives", price:10.00, tags:[]},
-    {id:"quattro-formaggi", img:"Images/quattro-formaggi.jpg", name:"Quattro Formaggi", ing:"Fior di latte, gorgonzola DOP, taleggio, parmigiano 24 mesi", ingEn:"Fior di latte mozzarella, Gorgonzola PDO, Taleggio, 24-month Parmesan", price:10.50, tags:["Vegetariana"]},
-    {id:"napoletana", img:"Images/napoletana.jpg", name:"Napoletana", ing:"Pomodoro, fior di latte, acciughe, capperi, olive nere", ingEn:"Tomato, fior di latte mozzarella, anchovies, capers, black olives", price:9.00, tags:[]}
+    {id:"margherita", img:MENU_PHOTO_BASE+"margherita.jpg", name:"Margherita", ing:"Pomodoro San Marzano, fior di latte, basilico, olio EVO", ingEn:"San Marzano tomato, fior di latte mozzarella, basil, extra virgin olive oil", price:6.50, tags:["Vegetariana"]},
+    {id:"marinara", img:MENU_PHOTO_BASE+"marinara.jpg", name:"Marinara", ing:"Pomodoro, aglio, origano, olio EVO (senza mozzarella)", ingEn:"Tomato, garlic, oregano, extra virgin olive oil (no mozzarella)", price:5.50, tags:["Vegana"]},
+    {id:"diavola", img:MENU_PHOTO_BASE+"diavola.jpg", name:"Diavola", ing:"Pomodoro, fior di latte, salame piccante, miele d'acacia", ingEn:"Tomato, fior di latte mozzarella, spicy salami, acacia honey", price:9.00, tags:["Piccante"]},
+    {id:"capricciosa", img:MENU_PHOTO_BASE+"capricciosa.jpg", name:"Capricciosa", ing:"Pomodoro, fior di latte, prosciutto cotto, funghi, carciofi, olive", ingEn:"Tomato, fior di latte mozzarella, cooked ham, mushrooms, artichokes, olives", price:10.00, tags:[]},
+    {id:"quattro-formaggi", img:MENU_PHOTO_BASE+"quattro-formaggi.jpg", name:"Quattro Formaggi", ing:"Fior di latte, gorgonzola DOP, taleggio, parmigiano 24 mesi", ingEn:"Fior di latte mozzarella, Gorgonzola PDO, Taleggio, 24-month Parmesan", price:10.50, tags:["Vegetariana"]},
+    {id:"napoletana", img:MENU_PHOTO_BASE+"napoletana.jpg", name:"Napoletana", ing:"Pomodoro, fior di latte, acciughe, capperi, olive nere", ingEn:"Tomato, fior di latte mozzarella, anchovies, capers, black olives", price:9.00, tags:[]}
   ]},
   {cat:"Pizze speciali", catEn:"Special pizzas", items:[
-    {id:"burrata", img:"Images/burrata-e-crudo.jpg", name:"Burrata e Crudo", ing:"Pomodoro, burrata pugliese, prosciutto crudo 18 mesi, rucola", ingEn:"Tomato, Apulian burrata, 18-month cured ham, rocket", price:13.00, tags:[]},
-    {id:"salsiccia-friarielli", img:"Images/salsiccia-e-friarielli.jpg", name:"Salsiccia e Friarielli", ing:"Fior di latte, salsiccia, friarielli saltati, provola affumicata", ingEn:"Fior di latte mozzarella, sausage, sautéed friarielli greens, smoked provola", price:11.50, tags:[]},
-    {id:"ortolana", img:"Images/ortolana.jpg", name:"Ortolana", ing:"Pomodoro, fior di latte, zucchine, melanzane, peperoni grigliati", ingEn:"Tomato, fior di latte mozzarella, courgettes, aubergines, grilled peppers", price:9.50, tags:["Vegetariana"]},
-    {id:"tartufo", img:"Images/tartufo-nero.jpg", name:"Tartufo Nero", ing:"Crema di tartufo, fior di latte, funghi porcini, scaglie di parmigiano", ingEn:"Black truffle cream, fior di latte mozzarella, porcini mushrooms, Parmesan shavings", price:14.00, tags:["Vegetariana"]}
+    {id:"burrata", img:MENU_PHOTO_BASE+"burrata-e-crudo.jpg", name:"Burrata e Crudo", ing:"Pomodoro, burrata pugliese, prosciutto crudo 18 mesi, rucola", ingEn:"Tomato, Apulian burrata, 18-month cured ham, rocket", price:13.00, tags:[]},
+    {id:"salsiccia-friarielli", img:MENU_PHOTO_BASE+"salsiccia-e-friarielli.jpg", name:"Salsiccia e Friarielli", ing:"Fior di latte, salsiccia, friarielli saltati, provola affumicata", ingEn:"Fior di latte mozzarella, sausage, sautéed friarielli greens, smoked provola", price:11.50, tags:[]},
+    {id:"ortolana", img:MENU_PHOTO_BASE+"ortolana.jpg", name:"Ortolana", ing:"Pomodoro, fior di latte, zucchine, melanzane, peperoni grigliati", ingEn:"Tomato, fior di latte mozzarella, courgettes, aubergines, grilled peppers", price:9.50, tags:["Vegetariana"]},
+    {id:"tartufo", img:MENU_PHOTO_BASE+"tartufo-nero.jpg", name:"Tartufo Nero", ing:"Crema di tartufo, fior di latte, funghi porcini, scaglie di parmigiano", ingEn:"Black truffle cream, fior di latte mozzarella, porcini mushrooms, Parmesan shavings", price:14.00, tags:["Vegetariana"]}
   ]},
   {cat:"Bevande", catEn:"Drinks", items:[
-    {id:"acqua", img:"Images/acqua-minerale-75-cl.jpg", name:"Acqua minerale 75 cl", nameEn:"Mineral water 75 cl", ing:"Naturale o frizzante", ingEn:"Still or sparkling", price:2.00, tags:[]},
-    {id:"bibita", img:"Images/bibita-in-lattina-33-cl.jpg", name:"Bibita in lattina 33 cl", nameEn:"Soft drink can 33 cl", ing:"Cola, aranciata o chinotto", ingEn:"Cola, orange soda or chinotto", price:3.00, tags:[]},
-    {id:"birra", img:"Images/birra-artigianale-33-cl.jpg", name:"Birra artigianale 33 cl", nameEn:"Craft beer 33 cl", ing:"Bionda non filtrata del birrificio locale", ingEn:"Unfiltered blonde ale from the local brewery", price:5.50, tags:[]}
+    {id:"acqua", img:MENU_PHOTO_BASE+"acqua-minerale-75-cl.jpg", name:"Acqua minerale 75 cl", nameEn:"Mineral water 75 cl", ing:"Naturale o frizzante", ingEn:"Still or sparkling", price:2.00, tags:[]},
+    {id:"bibita", img:MENU_PHOTO_BASE+"bibita-in-lattina-33-cl.jpg", name:"Bibita in lattina 33 cl", nameEn:"Soft drink can 33 cl", ing:"Cola, aranciata o chinotto", ingEn:"Cola, orange soda or chinotto", price:3.00, tags:[]},
+    {id:"birra", img:MENU_PHOTO_BASE+"birra-artigianale-33-cl.jpg", name:"Birra artigianale 33 cl", nameEn:"Craft beer 33 cl", ing:"Bionda non filtrata del birrificio locale", ingEn:"Unfiltered blonde ale from the local brewery", price:5.50, tags:[]}
   ]},
   {cat:"Dolci", catEn:"Desserts", items:[
-    {id:"tiramisu", img:"Images/tiramisu-classico.jpg", name:"Tiramisù classico", nameEn:"Classic tiramisu", ing:"Mascarpone, savoiardi, caffè, cacao amaro", ingEn:"Mascarpone, ladyfingers, coffee, bitter cocoa", price:5.00, tags:[]},
-    {id:"panna-cotta", img:"Images/panna-cotta-ai-frutti-di-bosco.jpg", name:"Panna cotta ai frutti di bosco", nameEn:"Panna cotta with forest berries", ing:"Panna fresca, coulis di frutti di bosco", ingEn:"Fresh cream, forest berry coulis", price:5.00, tags:[]}
+    {id:"tiramisu", img:MENU_PHOTO_BASE+"tiramisu-classico.jpg", name:"Tiramisù classico", nameEn:"Classic tiramisu", ing:"Mascarpone, savoiardi, caffè, cacao amaro", ingEn:"Mascarpone, ladyfingers, coffee, bitter cocoa", price:5.00, tags:[]},
+    {id:"panna-cotta", img:MENU_PHOTO_BASE+"panna-cotta-ai-frutti-di-bosco.jpg", name:"Panna cotta ai frutti di bosco", nameEn:"Panna cotta with forest berries", ing:"Panna fresca, coulis di frutti di bosco", ingEn:"Fresh cream, forest berry coulis", price:5.00, tags:[]}
   ]}
 ];
 var MENU = FALLBACK_MENU;
@@ -593,10 +602,10 @@ var MENU_CATEGORIES = {
    incorporato, raggruppate per categoria nell'ordine consueto e, dentro
    ogni categoria, nell'ordine già dato da sort_order nella query.
    Restituisce null se non c'è nessuna riga valida: in quel caso resta
-   il menu di riserva. La foto è sempre il percorso relativo
-   Images/<slug>.jpg ricavato dal nome, cioè la cartella Images accanto
-   alla index nella repo (le foto stanno online, non dentro la pagina);
-   se il file manca, la scheda mostra un placeholder. Dalla voce di
+   il menu di riserva. La foto è sempre <slug>.jpg nel contenitore
+   pubblico menu-images di Supabase Storage, con slug ricavato dal nome
+   (le foto stanno online su Supabase, non dentro la pagina né su
+   GitHub); se il file manca, la scheda mostra un placeholder. Dalla voce di
    riserva con lo stesso nome si recuperano nome
    inglese ed etichette (vegetariana, piccante…), che la tabella non
    contiene. */
@@ -617,7 +626,7 @@ function menuFromDatabaseRows(rows){
     var embedded = EMBEDDED_BY_NAME[normalizeMenuName(name)] || null;
     var item = {
       id: id,
-      img: "Images/" + normalizeMenuName(name).replace(/ /g, "-") + ".jpg",
+      img: MENU_PHOTO_BASE + normalizeMenuName(name).replace(/ /g, "-") + ".jpg",
       name: name,
       nameEn: embedded ? (embedded.nameEn || "") : "",
       ing: String(row.description_it || row.description_en || ""),
@@ -823,7 +832,7 @@ function applyLang(lang, updateUrl){
   $("manageLink").href = "manage.html?lang=" + currentLang;
   $("heroKicker").textContent = t("heroKicker");
   $("heroTitle").textContent = t("heroTitle");
-  $("heroText").textContent = t("heroText");
+  $("heroText").innerHTML = t("heroText");
   $("heroOrder").textContent = t("heroBtn");
   $("modeToggle").setAttribute("aria-label", t("modeGroup"));
   $("modeTavoloLabel").textContent = t("atTable");
@@ -987,7 +996,7 @@ photoDialog.addEventListener("click", function(e){
   if(e.target === photoDialog){ photoDialog.close(); } // tocco sullo sfondo
 });
 
-/* Foto che non carica (file assente nella cartella Images): niente
+/* Foto che non carica (file assente su Supabase Storage): niente
    immagine rotta, resta un placeholder pulito e la voce non è più
    ingrandibile. */
 $("menuRoot").addEventListener("error", function(e){

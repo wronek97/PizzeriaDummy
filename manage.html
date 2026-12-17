@@ -210,15 +210,24 @@ a.btn{text-decoration:none}
 .range-outside{display:block;margin-top:12px;min-height:44px;padding:9px 14px;border-radius:11px;
   border:1px solid var(--gold);background:var(--gold-soft);color:var(--ink);font-weight:800;text-align:left}
 
-/* Coda ordini */
-.queue{display:grid;gap:14px;grid-template-columns:1fr}
-@media(min-width:700px){.queue{grid-template-columns:repeat(2,1fr)}}
-@media(min-width:1080px){.queue{grid-template-columns:repeat(3,1fr)}}
-.order{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);
+/* Coda ordini: nastro a scorrimento orizzontale, schede affiancate
+   come sul banco della cucina; la scheda successiva sbircia dal bordo
+   per far capire che si scorre. */
+.queue{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;
+  padding:4px 4px 14px;margin:0 -4px -8px;scroll-snap-type:x proximity;
+  overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.queue::-webkit-scrollbar{height:8px}
+.queue::-webkit-scrollbar-thumb{background:var(--line);border-radius:999px}
+.order{flex:0 0 min(360px,calc(100% - 44px));min-width:0;scroll-snap-align:start;
+  background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);
   display:flex;flex-direction:column;gap:12px}
 .order.fresh{animation:fresh 1.6s ease-out}
 @keyframes fresh{0%{box-shadow:0 0 0 4px var(--gold)}100%{box-shadow:var(--shadow)}}
 .order.is-pronto{border-color:var(--green);box-shadow:0 0 0 1px var(--green),var(--shadow)}
+/* Urgenza: scadenza entro 15 minuti (giallo) o superata (rosso).
+   Viene dopo .is-pronto: un ordine pronto ma in ritardo resta rosso. */
+.order.is-soon{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),var(--shadow)}
+.order.is-late{border-color:var(--red);box-shadow:0 0 0 1px var(--red),var(--shadow)}
 .order.is-chiuso{opacity:.72}
 .o-head{display:flex;align-items:flex-start;gap:10px}
 .o-dest{font-family:var(--display);font-weight:800;font-size:1.45rem;line-height:1.1;margin:0;flex:1;min-width:0;overflow-wrap:anywhere}
@@ -232,9 +241,16 @@ a.btn{text-decoration:none}
 @media (prefers-color-scheme:dark){.pill.pronto{color:#10240f}}
 .pill.completato{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
 .pill.annullato{background:var(--red-soft);color:var(--red);border:1px solid var(--red)}
-.wait{font-family:var(--mono);font-weight:600}
-.wait.late{color:var(--gold);font-weight:700}
-.wait.very-late{color:var(--red);font-weight:700}
+/* Badge di urgenza: conto alla rovescia / ritardo per l'asporto,
+   tempo di attesa per il tavolo. Verde oltre 15 minuti dalla scadenza,
+   giallo entro 15 minuti, rosso a scadenza superata. */
+.urgency{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);
+  font-size:.82rem;font-weight:700;padding:3px 11px;border-radius:999px;
+  border:1px solid;white-space:nowrap}
+.urgency::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.urgency.ok{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.urgency.soon{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}
+.urgency.late{background:var(--red);border-color:var(--red);color:#fff}
 .o-detail{margin:0;font-size:.92rem;color:var(--muted)}
 .o-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 16px;
   background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.86rem}
@@ -266,7 +282,7 @@ a.btn{text-decoration:none}
 .confirm-box button{flex:1;min-height:46px;border-radius:11px;font-weight:700;border:1px solid var(--line);background:var(--surface)}
 .confirm-box .yes{background:var(--red);border-color:var(--red);color:#fff}
 
-.empty{grid-column:1/-1;text-align:center;color:var(--muted);border:1.5px dashed var(--line);border-radius:18px;padding:44px 20px;background:var(--surface)}
+.empty{flex:1 1 auto;text-align:center;color:var(--muted);border:1.5px dashed var(--line);border-radius:18px;padding:44px 20px;background:var(--surface)}
 .empty h2{font-family:var(--display);color:var(--ink);margin:0 0 6px;font-size:1.35rem}
 .empty p{margin:0 auto;max-width:52ch}
 .empty .btn{margin-top:18px}
@@ -283,7 +299,17 @@ a.btn{text-decoration:none}
 .menu-status .btn{min-height:40px;padding:6px 14px}
 .menu-add{border:1px dashed var(--line);border-radius:14px;padding:14px;margin-top:14px;background:var(--surface2)}
 .menu-add h3{font-family:var(--display);margin:0 0 12px;font-size:1.05rem}
-.menu-grid{display:grid;gap:12px;grid-template-columns:1fr;margin-top:14px}
+/* Voci divise per categoria, come le vede il cliente: intestazione
+   Classiche / Speciali / Bevande / Dolci e sotto le sue voci, ordinate
+   per sort_order dentro la categoria (la numerazione riparte da 1 in
+   ogni categoria). */
+.menu-groups{display:flex;flex-direction:column;gap:28px;margin-top:20px}
+.menu-category-head{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.menu-category-head h3{font-family:var(--display);font-weight:800;font-size:1.35rem;line-height:1.1;margin:0}
+.menu-category-count{font-family:var(--mono);font-size:.8rem;font-weight:700;background:var(--surface2);
+  border:1px solid var(--line);border-radius:999px;padding:1px 9px;line-height:1.5;color:var(--muted)}
+.menu-category-head::after{content:"";flex:1;border-top:1px solid var(--line)}
+.menu-grid{display:grid;gap:12px;grid-template-columns:1fr}
 @media(min-width:860px){.menu-grid{grid-template-columns:repeat(2,1fr)}}
 .menu-item{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
 .menu-item.is-unavailable{opacity:.65}
@@ -293,6 +319,17 @@ a.btn{text-decoration:none}
 .btn-save.is-dirty{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--gold)}
 .menu-item-top{display:flex;gap:12px;align-items:center}
 .menu-thumb{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none;border:1px solid var(--line);background:var(--surface2)}
+/* Foto della voce: anteprima + scelta file. La foto vive su Supabase
+   Storage (bucket pubblico menu-images) come <slug-del-nome>.jpg e si
+   carica al salvataggio, insieme agli altri campi. */
+.menu-photo-row{display:flex;gap:12px;align-items:center}
+.menu-photo-preview{width:72px;height:72px;border-radius:12px;object-fit:cover;flex:none;border:1px solid var(--line);background:var(--surface2)}
+.photo-controls{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
+.photo-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.photo-btn{cursor:pointer}
+.photo-input:focus-visible + .photo-btn{outline:3px solid var(--gold);outline-offset:2px}
+.photo-input:disabled + .photo-btn{opacity:.58;cursor:wait}
+.photo-hint{color:var(--muted);font-size:.86rem;font-weight:600;overflow-wrap:anywhere}
 .menu-item-name{font-family:var(--display);font-weight:800;font-size:1.12rem;margin:0;flex:1;min-width:0;overflow-wrap:anywhere}
 .avail-btn{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--green);background:var(--green-soft);
   color:var(--green);font-weight:800;font-size:.88rem;white-space:nowrap}
@@ -336,7 +373,7 @@ a.btn{text-decoration:none}
 .btn-cancel-changes:hover{border-color:var(--gold);background:var(--gold-soft);filter:brightness(.97)}
 .btn-del{color:var(--red)}
 @media(max-width:520px){.menu-fields{grid-template-columns:1fr}}
-@media print{.topbar,.toolbar,.o-actions,.toast,.login-shell,.section-nav,.report-presets,.report-controls,.report-status .btn,.panel-menu,.panel-head .btn{display:none!important}.panel{box-shadow:none}}
+@media print{.topbar,.toolbar,.o-actions,.toast,.login-shell,.section-nav,.report-presets,.report-controls,.report-status .btn,.panel-menu,.panel-head .btn{display:none!important}.panel{box-shadow:none}.queue{overflow:visible;flex-wrap:wrap}.order{flex:1 1 300px}}
 </style>
 </head>
 <body>
@@ -539,7 +576,7 @@ a.btn{text-decoration:none}
         <button class="btn btn-save" type="submit" id="menuAddSubmit">Aggiungi al menu</button>
       </div>
     </form>
-    <div class="menu-grid" id="menuGrid"></div>
+    <div class="menu-groups" id="menuGrid"></div>
     </div>
   </section>
 
@@ -625,6 +662,10 @@ var STR = {
     waitMins:function(m){ return "in attesa da " + m + " min"; },
     waitHours:function(h, m){ return "in attesa da " + h + " h" + (m ? " " + m + " min" : ""); },
     waitDays:function(d){ return "in attesa da " + d + (d === 1 ? " giorno" : " giorni"); },
+    pickupIn:function(d){ return "ritiro tra " + d; },
+    pickupLate:function(d){ return "in ritardo di " + d; },
+    pickupNow:"ritiro ora",
+    durDays:function(d){ return d + (d === 1 ? " giorno" : " giorni"); },
     noItems:"Nessun articolo registrato",
     confirmCancel:function(code, dest){ return "Annullare l’ordine " + code + " di " + dest + "?"; },
     cancelYes:"Sì, annulla", cancelNo:"No, tienilo", updating:"Aggiornamento in corso…",
@@ -690,6 +731,20 @@ var STR = {
     menuAddSubmit:"Aggiungi al menu", menuName:"Nome", menuPrice:"Prezzo (€)",
     menuCategory:"Categoria", menuDescIt:"Descrizione (italiano)", menuDescEn:"Descrizione (inglese)",
     menuSort:"Ordine di visualizzazione",
+    menuPhoto:"Foto", menuPhotoChoose:"Scegli foto", menuPhotoChange:"Cambia foto",
+    menuPhotoHint:function(file){ return "Su Supabase Storage: menu-images/" + file; },
+    menuPhotoHintEmpty:"La foto verrà salvata su Supabase Storage con il nome della voce",
+    menuPhotoSelected:function(name){ return name + " · verrà caricata su Supabase al salvataggio"; },
+    menuPhotoUploading:"Caricamento foto…",
+    menuPhotoBadType:"Scegli un file immagine (JPG, PNG, WebP…).",
+    menuPhotoNeedName:"Inserisci il nome della voce: la foto si salva con quel nome.",
+    menuPhotoBucketMissing:"bucket menu-images non trovato su Supabase Storage: crealo (pubblico) e riprova",
+    menuPhotoPerms:"il personale non ha i permessi di caricamento sul bucket menu-images: controlla le policy di Storage per il ruolo authenticated",
+    toastMenuPhotoFailed:function(err){ return "Foto non caricata su Supabase: " + err; },
+    menuPhotoMoveFailed:function(from, to, err){ return "Foto non rinominata su Supabase Storage (" + from + " \u2192 " + to + "): " + err + ". Nome e modifiche non sono stati salvati."; },
+    menuPhotoMovePolicy:"controlla le policy di Storage del bucket menu-images: per rinominare la foto servono SELECT e UPDATE per il ruolo authenticated",
+    menuPhotoMoveExists:"esiste già una foto con il nuovo nome: scegli un nome diverso oppure carica una foto nuova",
+    toastMenuPhotoRollbackFailed:function(file){ return "Attenzione: la foto è rimasta su Supabase Storage come " + file + "."; },
     cat_classic:"Pizze classiche", cat_special:"Pizze speciali", cat_drinks:"Bevande", cat_desserts:"Dolci",
     menuAvailable:"Disponibile", menuUnavailable:"Esaurita", menuSave:"Salva modifiche",
     menuCancelChanges:"Annulla modifiche",
@@ -761,6 +816,10 @@ var STR = {
     waitMins:function(m){ return "waiting " + m + " min"; },
     waitHours:function(h, m){ return "waiting " + h + " h" + (m ? " " + m + " min" : ""); },
     waitDays:function(d){ return "waiting " + d + (d === 1 ? " day" : " days"); },
+    pickupIn:function(d){ return "pickup in " + d; },
+    pickupLate:function(d){ return d + " late"; },
+    pickupNow:"pickup now",
+    durDays:function(d){ return d + (d === 1 ? " day" : " days"); },
     noItems:"No items recorded",
     confirmCancel:function(code, dest){ return "Cancel order " + code + " for " + dest + "?"; },
     cancelYes:"Yes, cancel", cancelNo:"No, keep it", updating:"Updating…",
@@ -826,6 +885,20 @@ var STR = {
     menuAddSubmit:"Add to menu", menuName:"Name", menuPrice:"Price (€)",
     menuCategory:"Category", menuDescIt:"Description (Italian)", menuDescEn:"Description (English)",
     menuSort:"Display order",
+    menuPhoto:"Photo", menuPhotoChoose:"Choose photo", menuPhotoChange:"Change photo",
+    menuPhotoHint:function(file){ return "On Supabase Storage: menu-images/" + file; },
+    menuPhotoHintEmpty:"The photo will be saved on Supabase Storage under the item name",
+    menuPhotoSelected:function(name){ return name + " · will be uploaded to Supabase when you save"; },
+    menuPhotoUploading:"Uploading photo…",
+    menuPhotoBadType:"Choose an image file (JPG, PNG, WebP…).",
+    menuPhotoNeedName:"Enter the item name: the photo is saved under that name.",
+    menuPhotoBucketMissing:"menu-images bucket not found on Supabase Storage: create it (public) and retry",
+    menuPhotoPerms:"staff have no upload permissions on the menu-images bucket: check the Storage policies for the authenticated role",
+    toastMenuPhotoFailed:function(err){ return "Photo not uploaded to Supabase: " + err; },
+    menuPhotoMoveFailed:function(from, to, err){ return "Photo not renamed on Supabase Storage (" + from + " \u2192 " + to + "): " + err + ". The name and changes were not saved."; },
+    menuPhotoMovePolicy:"check the Storage policies of the menu-images bucket: renaming the photo needs SELECT and UPDATE for the authenticated role",
+    menuPhotoMoveExists:"a photo with the new name already exists: choose a different name or upload a new photo",
+    toastMenuPhotoRollbackFailed:function(file){ return "Warning: the photo stayed on Supabase Storage as " + file + "."; },
     cat_classic:"Classic pizzas", cat_special:"Special pizzas", cat_drinks:"Drinks", cat_desserts:"Desserts",
     menuAvailable:"Available", menuUnavailable:"Sold out", menuSave:"Save changes",
     menuCancelChanges:"Discard changes",
@@ -1052,6 +1125,19 @@ var menuConfirmDeleteId = null;
    l'interruttore Disponibile/Esaurita cambia solo questo valore locale e
    diventa effettivo nel database solo con "Salva modifiche". */
 var menuAvailDrafts = {};
+/* Foto scelta ma non ancora caricata, per chiave ("add" o id voce):
+   {file, url} con url locale per l'anteprima. Si carica su Supabase
+   Storage premendo "Salva modifiche" / "Aggiungi al menu", come gli
+   altri campi; "Annulla modifiche" la scarta. menuPhotoVersions tiene
+   un marcatore anti-cache dopo ogni caricamento, così l'anteprima si
+   aggiorna subito anche se l'indirizzo della foto non cambia. */
+var menuPhotoDrafts = {};
+var menuPhotoVersions = {};
+/* Ordine di visualizzazione della nuova voce: finché non lo si scrive a
+   mano, vale il prossimo numero libero nella categoria scelta (la
+   numerazione riparte da 1 in ogni categoria, niente 15 per le bevande)
+   e si aggiorna da solo cambiando categoria o ricaricando il menu. */
+var menuAddSortTouched = false;
 var menuStatusRender = null;
 var menuStatusIsError = false;
 
@@ -1118,7 +1204,8 @@ function orderTotal(o){
 var toastTimer = null;
 function toast(msg){
   var t = $("toast"); t.textContent = msg; t.classList.add("show");
-  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3400);
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove("show"); },
+    Math.min(10000, 3400 + String(msg).length * 35));
 }
 
 /* ---------- Collegamento e accesso Supabase ----------
@@ -1333,7 +1420,7 @@ function supabaseRequest(url, options, retryAfterRefresh){
     var requestOptions = {};
     Object.keys(options).forEach(function(key){ requestOptions[key] = options[key]; });
     requestOptions.headers = supabaseHeaders(options.headers, currentSession.access_token);
-    return fetchWithTimeout(url, requestOptions, 12000).then(parseSupabaseResponse);
+    return fetchWithTimeout(url, requestOptions, options.timeoutMs || 12000).then(parseSupabaseResponse);
   }).catch(function(err){
     err = normalizeRequestError(err);
     if(err && err.status === 401 && retryAfterRefresh !== false && session){
@@ -1512,7 +1599,9 @@ function applyOrders(rows, announceNew){
       newOrders.forEach(function(o){ delete freshUids[o.uid]; });
     }, 1800);
   }
-  render();
+  /* Nuovi ordini subito nella loro posizione di priorità, senza far
+     saltare lo scorrimento orizzontale della coda. */
+  render(true);
   return true;
 }
 function loadOrders(manual){
@@ -1642,6 +1731,9 @@ function clearOrderState(){
   menuPending = {};
   menuConfirmDeleteId = null;
   menuAvailDrafts = {};
+  clearAllMenuPhotoDrafts();
+  menuPhotoVersions = {};
+  menuAddSortTouched = false;
   setMenuStatus(null, false);
   renderMenu();
   renderFilters();
@@ -1841,19 +1933,74 @@ $("filters").addEventListener("click", function(e){
   render();
 });
 
-function waitInfo(o){
-  if(!o.createdAt) return {label:"", cls:""};
-  var mins = Math.max(0, Math.floor((Date.now() - o.createdAt) / 60000));
-  var label;
-  if(mins < 1) label = t("waitJust");
-  else if(mins < 60) label = t("waitMins", mins);
-  else if(mins < 1440){
-    label = t("waitHours", Math.floor(mins / 60), mins % 60);
-  }else{
-    label = t("waitDays", Math.floor(mins / 1440));
+/* ---------- Urgenza ----------
+   Ogni ordine attivo ha una scadenza promessa:
+   - asporto: l'orario di ritiro scelto dal cliente (giorno dell'ordine,
+     Europe/Rome; se il ritiro è dopo mezzanotte scivola al giorno dopo);
+   - tavolo: 30 minuti dall'arrivo dell'ordine (obiettivo di attesa).
+   Così tavolo e asporto si confrontano sulla stessa scala: un tavolo
+   che aspetta da 35 minuti è scaduto da 5 e passa davanti a un asporto
+   con ritiro tra 10 minuti. Colori: verde se mancano più di 15 minuti,
+   giallo entro 15 minuti, rosso a scadenza superata.
+   La coda è sempre ordinata per scadenza, senza interruttori: i nuovi
+   ordini entrano subito nella loro posizione di priorità a ogni polling,
+   i badge si aggiornano ogni minuto e l'ordine viene rivalutato ogni
+   2 minuti (vedi in fondo, vicino all'orologio). */
+var TABLE_TARGET_MS = 30 * 60000;
+var URGENCY_SOON_MS = 15 * 60000;
+function pickupDeadline(o){
+  if(!o.takeaway || !o.pickup) return null;
+  var m = /^(\d{1,2})[:.](\d{2})/.exec(o.pickup);
+  if(!m) return null;
+  var hour = +m[1], minute = +m[2];
+  if(hour > 23 || minute > 59) return null;
+  var dateStr = romeDateStr(o.createdAt || Date.now());
+  var deadline = romeDateTimeMs(dateStr, hour, minute);
+  /* Ritiro dopo mezzanotte: l'orario cade molte ore prima dell'arrivo
+     dell'ordine, quindi è del giorno successivo. Un ritiro già passato
+     da poco resta invece in ritardo, come deve essere. */
+  if(o.createdAt && deadline < o.createdAt - 6 * 3600000){
+    deadline = romeDateTimeMs(addDaysStr(dateStr, 1), hour, minute);
   }
-  var cls = mins >= 25 ? "very-late" : (mins >= 15 ? "late" : "");
-  return {label:label, cls:cls};
+  return deadline;
+}
+function deadlineOf(o){
+  var pickup = pickupDeadline(o);
+  if(pickup) return pickup;
+  return o.createdAt ? o.createdAt + TABLE_TARGET_MS : null;
+}
+function durLabel(mins){
+  if(mins < 60) return mins + " min";
+  if(mins < 1440){
+    var rest = mins % 60;
+    return Math.floor(mins / 60) + " h" + (rest ? " " + rest + " min" : "");
+  }
+  return t("durDays", Math.floor(mins / 1440));
+}
+function waitLabel(createdAt, now){
+  var mins = Math.max(0, Math.floor((now - createdAt) / 60000));
+  if(mins < 1) return t("waitJust");
+  if(mins < 60) return t("waitMins", mins);
+  if(mins < 1440) return t("waitHours", Math.floor(mins / 60), mins % 60);
+  return t("waitDays", Math.floor(mins / 1440));
+}
+function urgencyInfo(o){
+  if(!isActive(o)) return null;
+  var pickup = pickupDeadline(o);
+  var deadline = pickup || (o.createdAt ? o.createdAt + TABLE_TARGET_MS : null);
+  if(!deadline) return null;
+  var now = Date.now();
+  var remaining = deadline - now;
+  var level = remaining <= 0 ? "late" : (remaining <= URGENCY_SOON_MS ? "soon" : "ok");
+  var label;
+  if(pickup){
+    if(remaining > 0) label = t("pickupIn", durLabel(Math.ceil(remaining / 60000)));
+    else if(remaining === 0) label = t("pickupNow");
+    else label = t("pickupLate", durLabel(Math.ceil(-remaining / 60000)));
+  }else{
+    label = waitLabel(o.createdAt, now);
+  }
+  return {label:label, level:level, deadline:deadline};
 }
 function stampLabel(ts){
   var day = new Date(ts).toLocaleDateString(locale(),{timeZone:"Europe/Rome"});
@@ -1878,7 +2025,7 @@ function timesHtml(o){
 }
 function orderCard(o){
   var st = STATUS[o.status];
-  var wait = waitInfo(o);
+  var urg = urgencyInfo(o);
   var pending = !!pendingStatus[o.uid];
   var disabled = pending ? " disabled" : "";
   var lines = o.lines.length ? o.lines.map(function(l){
@@ -1907,11 +2054,12 @@ function orderCard(o){
     if(secondary) actions += '<div class="o-secondary">' + secondary + '</div>';
   }
   return '<article class="order' + (o.status === "pronto" ? " is-pronto" : "") + (!isActive(o) ? " is-chiuso" : "")
+    + (urg && urg.level !== "ok" ? " is-" + urg.level : "")
     + (freshUids[o.uid] ? " fresh" : "") + '">'
     + '<div class="o-head"><h2 class="o-dest">' + esc(destOf(o)) + '</h2><span class="o-code">' + esc(o.code) + '</span></div>'
     + '<div class="o-meta"><span class="pill ' + o.status + '">' + esc(statusLabel(o.status)) + '</span>'
     + (o.createdAt ? '' : '<span>' + esc(arrivedLabel(o.createdAt)) + '</span>')
-    + (isActive(o) && wait.label ? '<span class="wait ' + wait.cls + '" data-wait-uid="' + esc(o.uid) + '">' + esc(wait.label) + '</span>' : '')
+    + (urg ? '<span class="urgency ' + urg.level + '" data-urgency-uid="' + esc(o.uid) + '">' + esc(urg.label) + '</span>' : '')
     + '</div>'
     + (detailOf(o) ? '<p class="o-detail">' + esc(detailOf(o)) + '</p>' : '')
     + timesHtml(o)
@@ -1930,14 +2078,28 @@ function visibleOrders(){
     return true;
   });
   list.sort(function(a,b){
-    var aTime = a.createdAt || 0, bTime = b.createdAt || 0;
-    if(isActive(a) && isActive(b)) return aTime - bTime;   /* coda: prima chi aspetta da più tempo */
-    if(!isActive(a) && !isActive(b)) return bTime - aTime;
-    return isActive(a) ? -1 : 1;
+    var aActive = isActive(a), bActive = isActive(b);
+    if(aActive && bActive){
+      /* Sempre per urgenza: prima la scadenza più vicina o più superata;
+         a parità (o senza scadenza calcolabile) vale l'ordine di arrivo. */
+      var aDeadline = deadlineOf(a), bDeadline = deadlineOf(b);
+      if(aDeadline && bDeadline && aDeadline !== bDeadline) return aDeadline - bDeadline;
+      if(aDeadline && !bDeadline) return -1;
+      if(!aDeadline && bDeadline) return 1;
+      return (a.createdAt || 0) - (b.createdAt || 0);
+    }
+    if(!aActive && !bActive) return (b.createdAt || 0) - (a.createdAt || 0);
+    return aActive ? -1 : 1;
   });
   return list;
 }
-function renderQueue(){
+/* keepScroll: nei ri-render automatici (polling con nuovi ordini, cambio
+   stato, rivalutazione dell'ordine ogni 2 minuti) la coda orizzontale resta
+   dov'era, senza saltare all'inizio sotto le mani di chi sta lavorando.
+   Filtri, ricerca e cambio periodo ripartono invece dalla prima scheda. */
+function renderQueue(keepScroll){
+  var queueEl = $("queue");
+  var scrollLeft = keepScroll ? queueEl.scrollLeft : 0;
   var list = visibleOrders();
   if(!list.length){
     var msg;
@@ -1954,13 +2116,14 @@ function renderQueue(){
     }else{
       msg = {t:t("emptyViewTitle"), p:t("emptyViewBody")};
     }
-    $("queue").innerHTML = '<div class="empty"><h2>' + esc(msg.t) + '</h2><p>' + esc(msg.p) + '</p>'
+    queueEl.innerHTML = '<div class="empty"><h2>' + esc(msg.t) + '</h2><p>' + esc(msg.p) + '</p>'
       + (msg.retry ? '<button class="btn" data-act="retry">' + esc(t("retryNow")) + '</button>'
         : msg.showAll ? '<button class="btn" data-act="range-all">' + esc(t("showAllOrders")) + '</button>' : '')
       + '</div>';
     return;
   }
-  $("queue").innerHTML = list.map(orderCard).join("");
+  queueEl.innerHTML = list.map(orderCard).join("");
+  if(scrollLeft) queueEl.scrollLeft = scrollLeft;
 }
 function renderStats(){
   var c = counts();
@@ -1969,11 +2132,11 @@ function renderStats(){
   $("statPronti").textContent = c.pronto;
   $("statAttiviPrep").textContent = c.attivi + " / " + c.preparazione;
 }
-function render(){
+function render(keepScroll){
   renderRangeBar();
   renderFilters();
   renderStats();
-  renderQueue();
+  renderQueue(keepScroll);
 }
 
 /* ---------- Azioni sugli ordini ---------- */
@@ -1986,7 +2149,7 @@ function setStatus(o, status, successRender){
   applyTimePayload(o, payload);
   pendingStatus[o.uid] = status;
   ordersSignature = signatureOf(orders);
-  render();
+  render(true);
   patchStatus(o, status, payload).then(function(updated){
     if(generation !== authGeneration || !session) return;
     delete pendingStatus[o.uid];
@@ -1997,7 +2160,7 @@ function setStatus(o, status, successRender){
     connectionError = "";
     lastSyncAt = Date.now();
     setConnection("", function(){ return connectionSuccessText(); });
-    render();
+    render(true);
     toast(successRender());
     /* Il cambio di stato è già riflesso in locale e nella firma degli
        ordini, quindi il ricaricamento qui sotto non rileva differenze e
@@ -2014,7 +2177,7 @@ function setStatus(o, status, successRender){
     o.readyAt = previous.readyAt;
     o.deliveredAt = previous.deliveredAt;
     ordersSignature = signatureOf(orders);
-    render();
+    render(true);
     toast(t("toastStatusFailed", friendlyError(err)));
     loadOrders(false);
   });
@@ -2041,10 +2204,10 @@ $("queue").addEventListener("click", function(e){
     setStatus(o, prev, function(){ return t("toastStatusBack", o.code, statusLabel(prev)); });
   }else if(act === "cancel"){
     confirmingUid = o.uid;
-    render();
+    render(true);
   }else if(act === "cancel-no"){
     confirmingUid = null;
-    render();
+    render(true);
   }else if(act === "cancel-yes"){
     confirmingUid = null;
     setStatus(o, "annullato", function(){ return t("toastCancelled", o.code); });
@@ -2061,6 +2224,8 @@ function menuFriendlyError(err){
   var message = err && err.message ? err.message : t("friendlyNetwork");
   if((err && err.code === "42501") || /permission denied/i.test(message)) return t("menuPerms");
   if(err && err.code === "PGRST205") return t("menuTableMissing");
+  if(err && err.isPhoto && /bucket not found/i.test(message)) return t("menuPhotoBucketMissing");
+  if(err && err.isPhoto && (err.status === 403 || /row-level security|violates.*policy/i.test(message))) return t("menuPhotoPerms");
   return message;
 }
 function setMenuStatus(renderFn, isError){
@@ -2072,15 +2237,162 @@ function setMenuStatus(renderFn, isError){
   $("menuStatus").className = "menu-status" + (isError ? " is-error" : "");
   $("menuRetry").hidden = !isError;
 }
-/* La foto di ogni voce sta sempre nella cartella Images accanto alle
-   pagine, con nome ricavato dal nome della voce (es. "Tiramisù classico"
-   -> Images/tiramisu-classico.jpg): nessun URL da inserire o salvare. */
-function menuPhotoSrc(name){
-  var slug = String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+/* Le foto delle voci stanno su Supabase Storage, nel bucket pubblico
+   menu-images, con nome ricavato dal nome della voce (es. "Tiramisù
+   classico" -> menu-images/tiramisu-classico.jpg): nessun URL da
+   inserire o salvare nel database, la convenzione sul nome basta.
+   In lettura il bucket è pubblico (anteprime e pagina clienti); il
+   caricamento usa il token del personale autenticato, come il resto. */
+function menuPhotoSlug(name){
+  return String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-  return "Images/" + slug + ".jpg";
 }
-function menuFieldsHtml(prefix, item){
+function menuPhotoSrc(name){
+  return SUPABASE_URL + "/storage/v1/object/public/menu-images/"
+    + menuPhotoSlug(name) + ".jpg";
+}
+function clearMenuPhotoDraft(key){
+  var draft = menuPhotoDrafts[key];
+  if(draft && draft.url){
+    try{ URL.revokeObjectURL(draft.url); }catch(e){}
+  }
+  delete menuPhotoDrafts[key];
+}
+function clearAllMenuPhotoDrafts(){
+  Object.keys(menuPhotoDrafts).forEach(clearMenuPhotoDraft);
+  menuPhotoDrafts = {};
+}
+/* Prima del caricamento riduciamo la foto a JPEG (lato lungo max
+   1600px): file più leggeri per i clienti e formato uniforme, così
+   l'estensione .jpg del nome è sempre vera. Se il browser non riesce
+   a decodificare il file (es. HEIC su Chrome), carichiamo l'originale. */
+function prepareMenuPhoto(file){
+  function drawToJpeg(source, width, height){
+    var scale = Math.min(1, 1600 / Math.max(width, height));
+    var canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+    return new Promise(function(resolve, reject){
+      if(!canvas.toBlob){ reject(new Error("no canvas")); return; }
+      canvas.toBlob(function(blob){
+        if(blob) resolve(blob); else reject(new Error("no blob"));
+      }, "image/jpeg", 0.86);
+    });
+  }
+  var viaBitmap = null;
+  if(window.createImageBitmap){
+    viaBitmap = createImageBitmap(file, {imageOrientation:"from-image"})
+      .catch(function(){ return createImageBitmap(file); })
+      .then(function(bitmap){
+        return drawToJpeg(bitmap, bitmap.width, bitmap.height).then(function(blob){
+          if(bitmap.close) bitmap.close();
+          return blob;
+        });
+      });
+  }else{
+    viaBitmap = new Promise(function(resolve, reject){
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function(){
+        drawToJpeg(img, img.naturalWidth, img.naturalHeight).then(function(blob){
+          URL.revokeObjectURL(url);
+          resolve(blob);
+        }, function(err){ URL.revokeObjectURL(url); reject(err); });
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error("decode")); };
+      img.src = url;
+    });
+  }
+  return viaBitmap.catch(function(){ return file; });
+}
+/* Caricamento autenticato con upsert: se una foto con quel nome esiste
+   già, viene sostituita. Lo slug deriva dal nome corrente della voce:
+   se il nome è stato cambiato, la foto nuova va sotto il nuovo nome. */
+function uploadMenuPhoto(file, name){
+  var slug = menuPhotoSlug(name);
+  if(!slug) return Promise.reject(new Error(t("menuPhotoNeedName")));
+  return prepareMenuPhoto(file).then(function(blob){
+    return supabaseRequest(
+      SUPABASE_URL + "/storage/v1/object/menu-images/" + slug + ".jpg",
+      {method:"POST", timeoutMs:60000,
+       headers:{"Content-Type":blob.type || "image/jpeg",
+                "x-upsert":"true", "cache-control":"max-age=3600"},
+       body:blob});
+  }).catch(function(err){
+    err = normalizeRequestError(err);
+    err.isPhoto = true;
+    var wrapped = new Error(t("toastMenuPhotoFailed", menuFriendlyError(err)));
+    wrapped.photoFailed = true;
+    throw wrapped;
+  });
+}
+/* Esiste una foto con questo slug? Il bucket è pubblico in lettura,
+   quindi basta una HEAD sull'URL pubblico (con cache-buster, per non
+   fidarsi di una risposta in cache). Ritorna true/false, oppure null
+   se la rete non risponde e non possiamo saperlo. */
+function menuPhotoExists(slug){
+  return fetch(SUPABASE_URL + "/storage/v1/object/public/menu-images/"
+      + slug + ".jpg?v=" + Date.now(), {method:"HEAD", cache:"no-store"})
+    .then(function(response){ return response.ok; })
+    .catch(function(){ return null; });
+}
+/* Se una voce viene rinominata senza scegliere una foto nuova, la foto
+   va rinominata anche su Storage: spostiamo il file dal vecchio slug al
+   nuovo con l'endpoint move autenticato (POST /storage/v1/object/move,
+   {bucketId, sourceKey, destinationKey}), PRIMA di salvare il nuovo
+   nome nel database. Se la foto col vecchio nome non esiste (voce senza
+   foto, o foto già presente col nuovo nome) non c'è niente da spostare
+   e il salvataggio prosegue. Se invece la foto esiste ma lo
+   spostamento fallisce, lanciamo un errore chiaro: il salvataggio si
+   blocca e il nome nel database resta quello vecchio, così nome e foto
+   non si separano mai. Nota sulle policy: il move richiede SELECT e
+   UPDATE per il ruolo authenticated sul bucket (la SELECT pubblica non
+   serve e non va rimessa: farebbe ricomparire l'avviso sull'elenco dei
+   file). */
+function moveMenuPhoto(oldName, newName){
+  var from = menuPhotoSlug(oldName), to = menuPhotoSlug(newName);
+  if(!from || !to || from === to) return Promise.resolve(false);
+  return menuPhotoExists(from).then(function(exists){
+    if(exists === false) return false;
+    return supabaseRequest(SUPABASE_URL + "/storage/v1/object/move", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({bucketId:"menu-images",
+        sourceKey:from + ".jpg", destinationKey:to + ".jpg"})
+    }).then(function(){ return true; }).catch(function(err){
+      err = normalizeRequestError(err);
+      if(err && err.authExpired) throw err;
+      err.isPhoto = true;
+      var message = err && err.message ? err.message : t("friendlyNetwork");
+      var reason;
+      if(/bucket not found/i.test(message)) reason = t("menuPhotoBucketMissing");
+      else if(/already exists/i.test(message)) reason = t("menuPhotoMoveExists");
+      else if((err && (err.status === 400 || err.status === 403 || err.status === 404))
+          || /row-level security|violates.*policy|not found|no such/i.test(message)){
+        reason = t("menuPhotoMovePolicy") + " (" + message + ")";
+      }else reason = menuFriendlyError(err);
+      var wrapped = new Error(t("menuPhotoMoveFailed", from + ".jpg", to + ".jpg", reason));
+      wrapped.photoFailed = true;
+      throw wrapped;
+    });
+  });
+}
+/* Rimozione best-effort della foto orfana (rinomina con foto nuova,
+   eliminazione della voce): un fallimento non blocca nulla. */
+function deleteMenuPhoto(name){
+  var slug = menuPhotoSlug(name);
+  if(!slug || !session) return;
+  supabaseRequest(SUPABASE_URL + "/storage/v1/object/menu-images", {
+    method:"DELETE",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({prefixes:[slug + ".jpg"]})
+  }).catch(function(){});
+}
+function menuFieldsHtml(prefix, item, photoOpts){
   item = item || {};
   /* Categoria con tendina personalizzata come quella della lingua, al
      posto della select nativa. Il valore (classic/special/drinks/desserts)
@@ -2104,6 +2416,34 @@ function menuFieldsHtml(prefix, item){
     return '<div class="mfield' + (wide ? " wide" : "") + '"><label for="' + prefix + "-" + name + '">'
       + esc(label) + '</label>' + control + '</div>';
   }
+  /* Campo foto: anteprima (file scelto in locale, altrimenti quella già
+     su Supabase Storage sotto il nome salvato), pulsante di scelta e
+     nome del file di destinazione ricavato dal nome corrente, così si
+     vede subito dove andrà la foto se la voce viene rinominata. */
+  photoOpts = photoOpts || {};
+  var photoDraft = photoOpts.key ? menuPhotoDrafts[photoOpts.key] : null;
+  var savedSlug = menuPhotoSlug(photoOpts.savedName);
+  var previewSrc = photoDraft ? photoDraft.url
+    : (savedSlug ? menuPhotoSrc(photoOpts.savedName)
+        + (menuPhotoVersions[photoOpts.key] ? "?v=" + menuPhotoVersions[photoOpts.key] : "")
+      : "");
+  var currentSlug = menuPhotoSlug(item.name);
+  var photoHint = photoDraft ? t("menuPhotoSelected", photoDraft.file.name)
+    : (currentSlug ? t("menuPhotoHint", currentSlug + ".jpg") : t("menuPhotoHintEmpty"));
+  var photoField = '<div class="mfield wide"><span id="' + prefix + '-photo-label" '
+    + 'style="font-weight:800;font-size:.84rem">' + esc(t("menuPhoto")) + '</span>'
+    + '<div class="menu-photo-row">'
+    + '<img class="menu-photo-preview" data-photo-preview alt=""'
+    + (previewSrc ? ' src="' + esc(previewSrc) + '"' : ' style="visibility:hidden"')
+    + ' onerror="this.style.visibility=\'hidden\'" onload="this.style.visibility=\'\'">'
+    + '<div class="photo-controls">'
+    + '<input class="photo-input" id="' + prefix + '-photo" type="file" accept="image/*" '
+    + 'data-photo-key="' + esc(photoOpts.key || "") + '" aria-labelledby="' + prefix + '-photo-label"'
+    + (photoOpts.disabled ? " disabled" : "") + '>'
+    + '<label class="btn photo-btn" for="' + prefix + '-photo" data-photo-btn>'
+    + esc(photoDraft || savedSlug ? t("menuPhotoChange") : t("menuPhotoChoose")) + '</label>'
+    + '<span class="photo-hint" data-photo-hint>' + esc(photoHint) + '</span>'
+    + '</div></div></div>';
   return field("name", t("menuName"),
       '<input id="' + prefix + '-name" data-mfield="name" type="text" value="' + esc(item.name || "") + '">', false)
     + field("price", t("menuPrice"),
@@ -2116,7 +2456,8 @@ function menuFieldsHtml(prefix, item){
     + field("description_it", t("menuDescIt"),
       '<textarea id="' + prefix + '-description_it" data-mfield="description_it">' + esc(item.description_it || "") + '</textarea>', true)
     + field("description_en", t("menuDescEn"),
-      '<textarea id="' + prefix + '-description_en" data-mfield="description_en">' + esc(item.description_en || "") + '</textarea>', true);
+      '<textarea id="' + prefix + '-description_en" data-mfield="description_en">' + esc(item.description_en || "") + '</textarea>', true)
+    + photoField;
 }
 function collectMenuDrafts(){
   var drafts = {};
@@ -2143,6 +2484,7 @@ function menuAvailShown(item){
    della scheda differisce dal valore salvato nel database. */
 function menuItemIsDirty(item, draft){
   if(menuAvailShown(item) !== item.available) return true;
+  if(menuPhotoDrafts[item.id]) return true;
   if(!draft) return false;
   var price = numberValue(draft.price);
   var sortOrder = parseInt(draft.sort_order, 10);
@@ -2180,6 +2522,7 @@ function refreshMenuDirty(card){
 function resetMenuItemCard(item, card){
   if(!card) return;
   delete menuAvailDrafts[item.id];
+  clearMenuPhotoDraft(item.id);
   function setField(name, value){
     var input = card.querySelector('[data-mfield="' + name + '"]');
     if(input) input.value = value;
@@ -2208,11 +2551,31 @@ function resetMenuItemCard(item, card){
     availBtn.classList.remove("has-unsaved");
   }
   card.classList.toggle("is-unavailable", !item.available);
-  refreshMenuDirty(card);
+  /* Ridisegna: i campi appena ripristinati vengono raccolti come bozze
+     (uguali ai valori salvati) e l'anteprima foto torna a quella su
+     Supabase. Le bozze delle altre schede non si perdono. */
+  renderMenu();
+}
+/* Prossimo numero d'ordine libero in una categoria: il più alto già usato
+   in quella categoria più uno, ripartendo da 1 se la categoria è vuota.
+   Così le bevande si numerano 1, 2, 3… come le pizze, senza proseguire la
+   numerazione delle categorie precedenti. */
+function nextMenuSortOrder(category){
+  var next = 1;
+  menuItems.forEach(function(item){
+    if(item.category === category && item.sort_order >= next) next = item.sort_order + 1;
+  });
+  return next;
 }
 function renderMenu(){
   var drafts = collectMenuDrafts();
-  $("menuAddFields").innerHTML = menuFieldsHtml("menu-add", drafts.add);
+  /* Nuova voce: se l'ordine non è stato scritto a mano, propone il
+     prossimo numero nella categoria attualmente scelta. */
+  if(!menuAddSortTouched){
+    var addCat = MENU_CATEGORIES.indexOf(drafts.add.category) !== -1 ? drafts.add.category : "classic";
+    drafts.add.sort_order = String(nextMenuSortOrder(addCat));
+  }
+  $("menuAddFields").innerHTML = menuFieldsHtml("menu-add", drafts.add, {key:"add", savedName:"", disabled:!!menuPending.add});
   if(!menuLoaded){
     $("menuGrid").innerHTML = "";
     return;
@@ -2221,7 +2584,7 @@ function renderMenu(){
     $("menuGrid").innerHTML = '<div class="empty"><p>' + esc(t("menuEmpty")) + '</p></div>';
     return;
   }
-  $("menuGrid").innerHTML = menuItems.map(function(item){
+  function cardHtml(item){
     var draft = drafts.items[String(item.id)];
     var shown = draft ? Object.assign({}, item, draft) : item;
     var pending = !!menuPending[item.id];
@@ -2242,18 +2605,36 @@ function renderMenu(){
         + '<button class="btn btn-del" type="button" data-mact="delete" data-id="' + esc(item.id) + '"' + disabled + '>'
         + esc(t("menuDelete")) + '</button></div>';
     }
+    var thumbDraft = menuPhotoDrafts[item.id];
+    var thumbSrc = thumbDraft ? thumbDraft.url
+      : menuPhotoSrc(item.name) + (menuPhotoVersions[item.id] ? "?v=" + menuPhotoVersions[item.id] : "");
     return '<article class="menu-item' + (shownAvail ? "" : " is-unavailable") + (dirty ? " is-dirty" : "") + '" data-menu-id="' + esc(item.id) + '">'
       + '<div class="menu-item-top">'
-      + '<img class="menu-thumb" src="' + esc(menuPhotoSrc(item.name)) + '" alt="" loading="lazy" onerror="this.remove()">'
-      + '<h3 class="menu-item-name">' + esc(item.name) + '</h3>'
+      + '<img class="menu-thumb" data-menu-thumb src="' + esc(thumbSrc) + '" alt="" loading="lazy"'
+      + ' onerror="this.style.visibility=\'hidden\'" onload="this.style.visibility=\'\'">'
+      + '<h4 class="menu-item-name">' + esc(item.name) + '</h4>'
       + '<button class="avail-btn' + (shownAvail !== item.available ? " has-unsaved" : "") + '" type="button" data-mact="avail" data-id="' + esc(item.id) + '" aria-pressed="'
       + (shownAvail ? "true" : "false") + '"' + disabled + '>'
       + esc(shownAvail ? t("menuAvailable") : t("menuUnavailable")) + '</button>'
       + '</div>'
-      + '<div class="menu-fields">' + menuFieldsHtml("menu-" + item.id, shown) + '</div>'
+      + '<div class="menu-fields">' + menuFieldsHtml("menu-" + item.id, shown, {key:String(item.id), savedName:item.name, disabled:pending}) + '</div>'
       + '<p class="menu-unsaved" data-unsaved role="status"' + (dirty ? "" : " hidden") + '>' + esc(t("menuUnsaved")) + '</p>'
       + actions
       + '</article>';
+  }
+  /* Divise per categoria, nell'ordine in cui le vede il cliente
+     (Classiche, Speciali, Bevande, Dolci); dentro ogni categoria le voci
+     sono già ordinate per sort_order da sortMenuItems(). Le categorie
+     senza voci non mostrano l'intestazione. */
+  $("menuGrid").innerHTML = MENU_CATEGORIES.map(function(category){
+    var items = menuItems.filter(function(item){ return item.category === category; });
+    if(!items.length) return "";
+    return '<section class="menu-category" aria-labelledby="menu-cat-' + category + '">'
+      + '<div class="menu-category-head"><h3 id="menu-cat-' + category + '">'
+      + esc(t("cat_" + category)) + '</h3>'
+      + '<span class="menu-category-count">' + items.length + '</span></div>'
+      + '<div class="menu-grid">' + items.map(cardHtml).join("") + '</div>'
+      + '</section>';
   }).join("");
 }
 function renderMenuTexts(){
@@ -2357,26 +2738,45 @@ $("menuAddForm").addEventListener("submit", function(e){
   if(!session || menuPending.add) return;
   var payload = readMenuPayload($("menuAddFields"));
   if(!payload){ toast(t("menuNeedNamePrice")); return; }
+  var sortInput = $("menuAddFields").querySelector('[data-mfield="sort_order"]');
+  if(!sortInput || !sortInput.value.trim()) payload.sort_order = nextMenuSortOrder(payload.category);
   payload.available = true;
   var generation = authGeneration;
+  var addPhoto = menuPhotoDrafts.add;
   menuPending.add = true;
   $("menuAddSubmit").disabled = true;
-  menuRequest("POST", MENU_ENDPOINT, payload).then(function(rows){
+  if(addPhoto) $("menuAddSubmit").textContent = t("menuPhotoUploading");
+  /* La foto va su Supabase Storage prima dell'inserimento: se il
+     caricamento fallisce, la voce non viene creata e il modulo resta
+     compilato per riprovare. */
+  var addPhotoStep = addPhoto
+    ? uploadMenuPhoto(addPhoto.file, payload.name)
+    : Promise.resolve();
+  addPhotoStep.then(function(){
+    return menuRequest("POST", MENU_ENDPOINT, payload);
+  }).then(function(rows){
     if(generation !== authGeneration || !session) return;
     var created = Array.isArray(rows) && rows.length ? normalizeMenuItem(rows[0]) : null;
-    if(created){ menuItems.push(created); sortMenuItems(); }
+    if(created){
+      menuItems.push(created); sortMenuItems();
+      if(addPhoto) menuPhotoVersions[created.id] = Date.now();
+    }
+    clearMenuPhotoDraft("add");
+    menuAddSortTouched = false;
     menuLoaded = true;
     setMenuStatus(function(){ return t("menuLoaded", menuItems.length); }, false);
-    $("menuAddFields").innerHTML = menuFieldsHtml("menu-add", {});
+    $("menuAddFields").innerHTML = menuFieldsHtml("menu-add", {}, {key:"add", savedName:""});
     renderMenu();
     toast(t("toastMenuAdded", payload.name));
     if(!created) loadMenu();
   }).catch(function(err){
     if(generation !== authGeneration || !session || (err && err.authExpired)) return;
-    toast(t("toastMenuFailed", menuFriendlyError(err)));
+    toast(err && err.photoFailed ? err.message
+      : t("toastMenuFailed", menuFriendlyError(err)));
   }).then(function(){
     delete menuPending.add;
     $("menuAddSubmit").disabled = false;
+    $("menuAddSubmit").textContent = t("menuAddSubmit");
   });
 });
 /* Mentre si modificano i campi, l'indicazione delle modifiche non salvate
@@ -2387,6 +2787,58 @@ function onMenuFieldEdit(e){
 }
 $("menuGrid").addEventListener("input", onMenuFieldEdit);
 $("menuGrid").addEventListener("change", onMenuFieldEdit);
+$("menuAddFields").addEventListener("input", function(e){
+  if(e.target && e.target.matches && e.target.matches('[data-mfield="sort_order"]')){
+    menuAddSortTouched = true;
+  }
+});
+/* Scelta della foto (scheda esistente o nuova voce): teniamo il file in
+   locale con anteprima immediata; il caricamento su Supabase Storage
+   avviene al salvataggio, insieme agli altri campi. */
+document.addEventListener("change", function(e){
+  var input = e.target;
+  if(!input || !input.matches || !input.matches("[data-photo-key]")) return;
+  var key = input.getAttribute("data-photo-key");
+  var file = input.files && input.files[0];
+  input.value = "";
+  if(!key || !file) return;
+  if(file.type && file.type.indexOf("image/") !== 0){
+    toast(t("menuPhotoBadType"));
+    return;
+  }
+  clearMenuPhotoDraft(key);
+  menuPhotoDrafts[key] = {file:file, url:URL.createObjectURL(file)};
+  var field = input.closest(".mfield");
+  if(field){
+    var preview = field.querySelector("[data-photo-preview]");
+    if(preview){ preview.src = menuPhotoDrafts[key].url; preview.style.visibility = ""; }
+    var btn = field.querySelector("[data-photo-btn]");
+    if(btn) btn.textContent = t("menuPhotoChange");
+    var hint = field.querySelector("[data-photo-hint]");
+    if(hint) hint.textContent = t("menuPhotoSelected", file.name);
+  }
+  var card = input.closest("[data-menu-id]");
+  if(card){
+    var thumb = card.querySelector("[data-menu-thumb]");
+    if(thumb){ thumb.src = menuPhotoDrafts[key].url; thumb.style.visibility = ""; }
+    refreshMenuDirty(card);
+  }
+});
+/* Mentre si scrive il nome, il suggerimento mostra il nome del file
+   foto di destinazione (slug del nuovo nome), senza toccare
+   l'anteprima finché non si salva. */
+document.addEventListener("input", function(e){
+  var input = e.target;
+  if(!input || !input.matches || !input.matches('[data-mfield="name"]')) return;
+  var fields = input.closest(".menu-fields");
+  if(!fields) return;
+  var hint = fields.querySelector("[data-photo-hint]");
+  var photoInput = fields.querySelector("[data-photo-key]");
+  if(!hint || !photoInput) return;
+  if(menuPhotoDrafts[photoInput.getAttribute("data-photo-key")]) return;
+  var slug = menuPhotoSlug(input.value);
+  hint.textContent = slug ? t("menuPhotoHint", slug + ".jpg") : t("menuPhotoHintEmpty");
+});
 /* Tendina categoria personalizzata, stesso comportamento di quella della
    lingua: si apre sul valore selezionato, frecce per muoversi, Esc chiude
    e riporta il fuoco sul pulsante, Tab e click fuori chiudono. I campi
@@ -2419,6 +2871,10 @@ document.addEventListener("click", function(e){
     wrap.querySelector(".catmenu").hidden = true;
     btn.setAttribute("aria-expanded", "false");
     btn.focus();
+    if(!menuAddSortTouched && $("menuAddFields").contains(input)){
+      var addSort = $("menuAddFields").querySelector('[data-mfield="sort_order"]');
+      if(addSort) addSort.value = String(nextMenuSortOrder(input.value));
+    }
     input.dispatchEvent(new Event("change", {bubbles:true}));
     return;
   }
@@ -2465,9 +2921,10 @@ $("menuGrid").addEventListener("click", function(e){
   if(act === "cancel-changes"){
     var resetCard = b.closest("[data-menu-id]");
     resetMenuItemCard(item, resetCard);
-    /* Il pulsante appena premuto si nasconde: sposta il fuoco su
-       "Salva modifiche" invece di perderlo. */
-    var saveBtn = resetCard ? resetCard.querySelector('[data-mact="save"]') : null;
+    /* La scheda è stata ridisegnata: sposta il fuoco su "Salva
+       modifiche" invece di perderlo. */
+    var newCard = document.querySelector('[data-menu-id="' + item.id + '"]');
+    var saveBtn = newCard ? newCard.querySelector('[data-mact="save"]') : null;
     if(saveBtn) saveBtn.focus();
     toast(t("toastMenuReset", item.name));
     return;
@@ -2496,20 +2953,55 @@ $("menuGrid").addEventListener("click", function(e){
     method = "DELETE";
     payload = undefined;
   }else return;
+  /* Foto prima del salvataggio nel database: con una foto scelta la
+     carichiamo sotto lo slug del nome corrente (nuovo nome compreso);
+     con la sola rinomina spostiamo su Storage quella esistente, dal
+     vecchio slug al nuovo. Se caricamento o spostamento falliscono,
+     nulla viene salvato nel database e la scheda resta da riprovare:
+     il nome non cambia mai senza la sua foto. Se invece è il
+     salvataggio nel database a fallire dopo lo spostamento, la foto
+     viene riportata al vecchio nome (vedi il catch qui sotto), e la
+     vecchia foto sostituita da una nuova si cancella solo a
+     salvataggio riuscito. */
+  var savePhoto = act === "save" ? menuPhotoDrafts[item.id] : null;
+  var photoStep = Promise.resolve(false);
+  var photoMoved = false;
+  var deleteOldPhoto = false;
+  if(act === "save" && savePhoto){
+    photoStep = uploadMenuPhoto(savePhoto.file, payload.name).then(function(){
+      deleteOldPhoto = menuPhotoSlug(item.name) !== menuPhotoSlug(payload.name);
+      return true;
+    });
+  }else if(act === "save"){
+    photoStep = moveMenuPhoto(item.name, payload.name).then(function(moved){
+      photoMoved = !!moved;
+      return moved;
+    });
+  }
+  var photoChanged = false;
   menuPending[item.id] = true;
   renderMenu();
-  menuRequest(method, url, payload).then(function(rows){
+  photoStep.then(function(changed){
+    photoChanged = !!changed;
+    return menuRequest(method, url, payload);
+  }).then(function(rows){
     if(generation !== authGeneration || !session) return;
     delete menuPending[item.id];
     delete menuAvailDrafts[item.id];
     if(act === "delete-yes"){
       menuItems = menuItems.filter(function(x){ return String(x.id) !== String(item.id); });
       menuConfirmDeleteId = null;
+      clearMenuPhotoDraft(item.id);
+      delete menuPhotoVersions[item.id];
+      deleteMenuPhoto(item.name);
       setMenuStatus(function(){ return t("menuLoaded", menuItems.length); }, false);
       renderMenu();
       toast(t("toastMenuDeleted", item.name));
       return;
     }
+    clearMenuPhotoDraft(item.id);
+    if(deleteOldPhoto) deleteMenuPhoto(item.name);
+    if(photoChanged) menuPhotoVersions[item.id] = Date.now();
     var updated = Array.isArray(rows) && rows.length ? normalizeMenuItem(rows[0]) : null;
     if(updated){
       for(var i=0;i<menuItems.length;i++){
@@ -2521,10 +3013,24 @@ $("menuGrid").addEventListener("click", function(e){
     toast(t("toastMenuSaved", payload.name));
     if(!updated) loadMenu();
   }).catch(function(err){
-    if(generation !== authGeneration || !session || (err && err.authExpired)) return;
-    delete menuPending[item.id];
-    renderMenu();
-    toast(t("toastMenuFailed", menuFriendlyError(err)));
+    /* Salvataggio fallito dopo aver spostato la foto: la riportiamo al
+       vecchio nome, così resta abbinata al nome ancora nel database. */
+    var rollback = photoMoved && act === "save"
+      ? moveMenuPhoto(payload.name, item.name).then(
+          function(){ return true; }, function(){ return false; })
+      : Promise.resolve(true);
+    return rollback.then(function(rolledBack){
+      if(generation !== authGeneration || !session || (err && err.authExpired)) return;
+      delete menuPending[item.id];
+      renderMenu();
+      var message = err && err.photoFailed ? err.message
+        : t("toastMenuFailed", menuFriendlyError(err));
+      if(!rolledBack){
+        message += " " + t("toastMenuPhotoRollbackFailed",
+          menuPhotoSlug(payload.name) + ".jpg");
+      }
+      toast(message);
+    });
   });
 });
 
@@ -2533,12 +3039,13 @@ $("menuGrid").addEventListener("click", function(e){
    created_at nel range scelto. Gli annullati sono conteggiati a parte e
    non entrano nella somma. Le date sono giorni Europe/Rome: convertiamo
    la mezzanotte locale in UTC per il filtro su created_at. */
-function romeTodayStr(){
+function romeDateStr(ts){
   var parts = {};
   new Intl.DateTimeFormat("en-US",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit"})
-    .formatToParts(new Date()).forEach(function(p){ parts[p.type] = p.value; });
+    .formatToParts(new Date(ts)).forEach(function(p){ parts[p.type] = p.value; });
   return parts.year + "-" + parts.month + "-" + parts.day;
 }
+function romeTodayStr(){ return romeDateStr(Date.now()); }
 function addDaysStr(dateStr, days){
   var p = dateStr.split("-");
   var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + days));
@@ -2552,11 +3059,17 @@ function romeOffsetMs(ts){
   var asUtc = Date.UTC(+parts.year, +parts.month - 1, +parts.day, (+parts.hour) % 24, +parts.minute, +parts.second);
   return asUtc - Math.floor(ts / 1000) * 1000;
 }
+/* Istante UTC corrispondente a un orario locale Europe/Rome di un dato
+   giorno: serve per la scadenza di ritiro asporto e per le mezzanotti
+   dei periodi. L'offset si ricalcola una volta per l'ora legale. */
+function romeDateTimeMs(dateStr, hour, minute){
+  var p = dateStr.split("-");
+  var asUtc = Date.UTC(+p[0], +p[1] - 1, +p[2], hour, minute);
+  var ms = asUtc - romeOffsetMs(asUtc);
+  return asUtc - romeOffsetMs(ms);
+}
 function romeDayStartIso(dateStr){
-  var utcMidnight = Date.parse(dateStr + "T00:00:00Z");
-  var start = utcMidnight - romeOffsetMs(utcMidnight);
-  start = utcMidnight - romeOffsetMs(start);
-  return new Date(start).toISOString();
+  return new Date(romeDateTimeMs(dateStr, 0, 0)).toISOString();
 }
 function reportDateLabel(dateStr){
   var p = dateStr.split("-");
@@ -2803,7 +3316,7 @@ $("rangePresets").addEventListener("click", function(e){
 });
 $("rangeOutside").addEventListener("click", function(){ setRangePreset("tutti"); });
 
-/* ---------- Orologio e tempi di attesa ---------- */
+/* ---------- Orologio e badge di urgenza ---------- */
 function tickClock(){
   var now = new Date();
   $("clock").textContent = now.toLocaleTimeString(locale(),{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Rome"});
@@ -2821,18 +3334,45 @@ function tickClock(){
 }
 tickClock();
 setInterval(tickClock, 1000);
-setInterval(function(){
-  Array.prototype.forEach.call(document.querySelectorAll("[data-wait-uid]"), function(el){
+/* Badge di urgenza aggiornati ogni minuto, allineati al cambio di minuto
+   dell'orologio (testo, colore e bordo della scheda), senza
+   ri-renderizzare la coda. */
+function updateUrgencyBadges(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-urgency-uid]"), function(el){
     var order = null;
     for(var i=0;i<orders.length;i++){
-      if(orders[i].uid === el.getAttribute("data-wait-uid")){ order = orders[i]; break; }
+      if(orders[i].uid === el.getAttribute("data-urgency-uid")){ order = orders[i]; break; }
     }
     if(!order) return;
-    var wait = waitInfo(order);
-    el.textContent = wait.label;
-    el.className = "wait" + (wait.cls ? " " + wait.cls : "");
+    var urg = urgencyInfo(order);
+    if(!urg) return;
+    el.textContent = urg.label;
+    el.className = "urgency " + urg.level;
+    var card = el.closest(".order");
+    if(card){
+      card.classList.toggle("is-soon", urg.level === "soon");
+      card.classList.toggle("is-late", urg.level === "late");
+    }
   });
-}, 30000);
+}
+setTimeout(function(){
+  updateUrgencyBadges();
+  setInterval(updateUrgencyBadges, 60000);
+}, 60000 - (Date.now() % 60000) + 50);
+/* Ordine di priorità rivalutato ogni 2 minuti: si ri-renderizza solo se
+   la sequenza delle schede attive è davvero cambiata, così la coda non
+   si muove sotto gli occhi più del necessario. I nuovi ordini non
+   aspettano questo giro: entrano subito in posizione a ogni polling. */
+setInterval(function(){
+  if(!session || document.hidden) return;
+  var next = visibleOrders().filter(function(o){
+    return isActive(o) && deadlineOf(o);
+  }).map(function(o){ return o.uid; }).join(",");
+  var current = Array.prototype.map.call(
+    document.querySelectorAll("#queue [data-urgency-uid]"),
+    function(el){ return el.getAttribute("data-urgency-uid"); }).join(",");
+  if(next !== current) renderQueue(true);
+}, 120000);
 setInterval(function(){
   if(session && !document.hidden) loadOrders(false);
 }, 5000);
