@@ -159,15 +159,21 @@ input[aria-invalid="true"]{border-color:var(--red);box-shadow:0 0 0 1px var(--re
 .card{background:#fff;color:#211712;border:1px solid var(--line);border-radius:18px;padding:22px 20px 16px;
   text-align:center;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center}
 .card .shop{font-family:var(--mono);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:#9c1a10;font-weight:600;margin:0}
-/* Titolo e descrizione occupano sempre due righe: "Tavolo N" (una riga)
-   resta centrato nell'altezza di "Ordina da asporto" (due righe), così
-   QR, link e pulsanti partono alla stessa altezza su tutti i cartellini. */
-.card h3{font-family:var(--display);font-weight:800;font-size:1.7rem;line-height:1.05;margin:6px 0 4px;
+/* Titolo e descrizione formano un unico blocco centrato nello spazio
+   tra il nome del locale e il QR: il margine sopra è più ampio di
+   quello sotto perché sotto la descrizione c'è già la zona bianca di
+   rispetto del codice (circa 20px), che all'occhio conta come spazio
+   vuoto prima dei moduli neri. Titolo e descrizione occupano sempre
+   due righe: "Tavolo N" (una riga) resta centrato a metà dell'altezza
+   di "Ordina da asporto" (due righe), così QR e pulsanti partono alla
+   stessa altezza su tutti i cartellini. */
+.card-text{display:flex;flex-direction:column;justify-content:center;align-self:stretch;
+  margin:19px 0 1px}
+.card h3{font-family:var(--display);font-weight:800;font-size:1.7rem;line-height:1.05;margin:0;
   min-height:2.1em;display:flex;align-items:center;justify-content:center;align-self:stretch}
-.card .how{color:#6f5d4f;font-size:.92rem;margin:0 0 14px;min-height:3em;
+.card .how{color:#6f5d4f;font-size:.92rem;margin:4px 0 0;min-height:3em;
   display:flex;align-items:center;justify-content:center;align-self:stretch}
 .card canvas{width:min(210px,72vw);height:auto;image-rendering:pixelated;background:#fff}
-.card .url{font-family:var(--mono);font-size:.72rem;color:#6f5d4f;word-break:break-all;margin:12px 0 0;max-width:100%}
 .card .card-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:auto;padding-top:14px;width:100%}
 .card .btn{background:#fff;color:#211712;border-color:#e9dcc9;flex:1 1 auto}
 .card .btn.dl{background:#211712;border-color:#211712;color:#fdf3e3}
@@ -201,7 +207,6 @@ body.print-mode .grid{grid-template-columns:1fr 1fr}
   .grid{grid-template-columns:1fr 1fr;gap:10mm}
   .card{box-shadow:none;border:1.5px solid #d8c8ae;border-radius:6mm;padding:8mm 6mm 6mm;break-inside:avoid;page-break-inside:avoid}
   .card canvas{width:52mm}
-  .card .url{font-size:7.5pt}
 }
 </style>
 </head>
@@ -404,7 +409,7 @@ var STRINGS = {
     sheetDownloaded: "Scaricato il foglio con {n} QR code",
     sheetFile: "qr-pizzeria-tutti.png",
     linkCopied: "Link copiato: {url}",
-    copyFailed: "Copia non riuscita: il link è scritto sotto il QR.",
+    copyFailed: "Copia non riuscita: riprova.",
     printReady: "Foglio pronto: usa Stampa dal browser per stamparlo."
   },
   en: {
@@ -471,7 +476,7 @@ var STRINGS = {
     sheetDownloaded: "Downloaded the sheet with {n} QR codes",
     sheetFile: "qr-pizzeria-all.png",
     linkCopied: "Link copied: {url}",
-    copyFailed: "Copy failed: the link is written under the QR code.",
+    copyFailed: "Copy failed: please try again.",
     printReady: "Sheet ready: use your browser’s Print command to print it."
   }
 };
@@ -573,7 +578,7 @@ function drawQr(canvas, text, px){
   for(var r=0;r<count;r++) for(var c=0;c<count;c++){
     if(qr.isDark(r,c)) ctx.fillRect((c+quiet)*scale, (r+quiet)*scale, scale, scale);
   }
-  return true;
+  return count;
 }
 
 function render(){
@@ -615,10 +620,9 @@ function render(){
   $("qrGrid").innerHTML = cards.map(function(card, idx){
     return '<article class="card'+(card.kind==="asporto"?" takeaway":"")+'">'
       + '<p class="shop">'+esc(shop)+'</p>'
-      + '<h3>'+esc(card.title)+'</h3>'
-      + '<p class="how">'+esc(card.how)+'</p>'
+      + '<div class="card-text"><h3>'+esc(card.title)+'</h3>'
+      + '<p class="how">'+esc(card.how)+'</p></div>'
       + '<canvas data-qr="'+idx+'" role="img" aria-label="'+esc(t("qrAria", {title:card.title}))+'"></canvas>'
-      + '<p class="url">'+esc(card.url)+'</p>'
       + '<div class="card-actions">'
       +   '<button class="btn small dl" data-act="download" data-idx="'+idx+'">'+esc(t("downloadPng"))+'</button>'
       +   '<button class="btn small" data-act="copy" data-idx="'+idx+'">'+esc(t("copyLink"))+'</button>'
@@ -633,7 +637,25 @@ function render(){
   if(!ok) toast(t("qrLibMissing"));
 }
 
-/* Disegna un cartellino completo su un canvas, per i PNG scaricabili. */
+/* Spezza un testo in righe che stanno in maxWidth, con il font già
+   impostato sul contesto. */
+function wrapLines(ctx, text, maxWidth){
+  var words = String(text).split(/\s+/), lines = [], line = "";
+  words.forEach(function(word){
+    var trial = line ? line + " " + word : word;
+    if(line && ctx.measureText(trial).width > maxWidth){ lines.push(line); line = word; }
+    else line = trial;
+  });
+  if(line) lines.push(line);
+  return lines.length ? lines : [""];
+}
+
+/* Disegna un cartellino completo su un canvas, per i PNG scaricabili.
+   Come a schermo, titolo e descrizione formano un blocco centrato
+   nello spazio tra il nome del locale e i moduli neri del QR (la zona
+   bianca di rispetto conta come spazio vuoto), e a entrambi sono
+   riservate due righe: "Tavolo N" resta così centrato a metà
+   dell'altezza di "Ordina da / asporto". */
 function paintCard(ctx, x, y, w, h, card, shop){
   ctx.save();
   ctx.fillStyle = "#ffffff";
@@ -645,25 +667,45 @@ function paintCard(ctx, x, y, w, h, card, shop){
   ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
   ctx.fill(); ctx.stroke();
   ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  var tmp = document.createElement("canvas");
+  var modules = drawQr(tmp, card.url, 620) || 33;
+  var qs = Math.min(540, w-160);
+  var qrTop = y + h - qs;
+  var qrBlackTop = qrTop + qs * 4 / (modules + 8);
+
   ctx.fillStyle = card.kind==="asporto" ? "#2e6b3e" : "#9c1a10";
   ctx.font = "600 30px 'IBM Plex Mono', monospace";
-  ctx.fillText(shop.toUpperCase(), x+w/2, y+72);
+  var shopCenter = y + 62, shopBottom = shopCenter + 15;
+  ctx.fillText(shop.toUpperCase(), x+w/2, shopCenter);
+
+  var textWidth = Math.min(540, w-120);
+  ctx.font = "800 64px 'Bricolage Grotesque', sans-serif";
+  var titleLines = wrapLines(ctx, card.title, textWidth);
+  ctx.font = "400 32px 'Public Sans', sans-serif";
+  var howLines = wrapLines(ctx, card.how, textWidth);
+
+  var titleLineH = 68, howLineH = 42, gap = 14;
+  var titleZone = Math.max(2, titleLines.length) * titleLineH;
+  var howZone = Math.max(2, howLines.length) * howLineH;
+  var blockH = titleZone + gap + howZone;
+  var blockTop = shopBottom + (qrBlackTop - shopBottom - blockH) / 2;
+
   ctx.fillStyle = "#211712";
   ctx.font = "800 64px 'Bricolage Grotesque', sans-serif";
-  ctx.fillText(card.title, x+w/2, y+148);
+  titleLines.forEach(function(line, i){
+    var cy = blockTop + titleZone/2 + (i - (titleLines.length-1)/2) * titleLineH;
+    ctx.fillText(line, x+w/2, cy);
+  });
   ctx.fillStyle = "#6f5d4f";
   ctx.font = "400 32px 'Public Sans', sans-serif";
-  ctx.fillText(card.how, x+w/2, y+200);
-  var tmp = document.createElement("canvas");
-  drawQr(tmp, card.url, 620);
-  var qs = Math.min(w-160, 620);
-  ctx.drawImage(tmp, x+(w-qs)/2, y+232, qs, qs);
-  ctx.fillStyle = "#6f5d4f";
-  ctx.font = "500 24px 'IBM Plex Mono', monospace";
-  var url = card.url;
-  while(ctx.measureText(url).width > w-90 && url.length > 12) url = url.slice(0,-2);
-  if(url !== card.url) url += "…";
-  ctx.fillText(url, x+w/2, y+h-44);
+  howLines.forEach(function(line, i){
+    var cy = blockTop + titleZone + gap + howZone/2 + (i - (howLines.length-1)/2) * howLineH;
+    ctx.fillText(line, x+w/2, cy);
+  });
+
+  ctx.drawImage(tmp, x+(w-qs)/2, qrTop, qs, qs);
   ctx.restore();
 }
 function downloadCanvas(canvas, filename){
@@ -676,7 +718,7 @@ function downloadCard(idx){
   var card = cards[idx]; if(!card) return;
   var shop = $("shopName").value.trim() || "Pizzeria";
   var cv = document.createElement("canvas");
-  cv.width = 900; cv.height = 1180;
+  cv.width = 900; cv.height = 948;
   var ctx = cv.getContext("2d");
   ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,cv.width,cv.height);
   paintCard(ctx, 24, 24, cv.width-48, cv.height-48, card, shop);
@@ -686,7 +728,7 @@ function downloadCard(idx){
 function downloadSheet(){
   if(!cards.length) return;
   var shop = $("shopName").value.trim() || "Pizzeria";
-  var cols = 3, cw = 900, ch = 1180, gap = 40;
+  var cols = 3, cw = 900, ch = 900, gap = 40;
   var rows = Math.ceil(cards.length/cols);
   var cv = document.createElement("canvas");
   cv.width = cols*cw + (cols+1)*gap;
