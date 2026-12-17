@@ -212,8 +212,17 @@ a.btn{text-decoration:none}
 
 /* Coda ordini: nastro a scorrimento orizzontale, schede affiancate
    come sul banco della cucina; la scheda successiva sbircia dal bordo
-   per far capire che si scorre. */
-.queue{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;
+   per far capire che si scorre. Ai lati due freccette grandi, facili da
+   toccare anche di fretta, che scorrono di una scheda alla volta e si
+   disattivano quando si è a inizio o fine coda. */
+.queue-shell{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:stretch}
+.queue-arrow{width:48px;border:1px solid var(--line);border-radius:16px;background:var(--surface2);
+  color:var(--ink);display:grid;place-items:center;padding:0}
+.queue-arrow svg{width:26px;height:26px}
+.queue-arrow:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}
+.queue-arrow:disabled{opacity:.32;cursor:default}
+@media(max-width:640px){.queue-shell{gap:7px}.queue-arrow{width:40px;border-radius:13px}.queue-arrow svg{width:22px;height:22px}}
+.queue{position:relative;display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;
   padding:4px 4px 14px;margin:0 -4px -8px;scroll-snap-type:x proximity;
   overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .queue::-webkit-scrollbar{height:8px}
@@ -373,7 +382,7 @@ a.btn{text-decoration:none}
 .btn-cancel-changes:hover{border-color:var(--gold);background:var(--gold-soft);filter:brightness(.97)}
 .btn-del{color:var(--red)}
 @media(max-width:520px){.menu-fields{grid-template-columns:1fr}}
-@media print{.topbar,.toolbar,.o-actions,.toast,.login-shell,.section-nav,.report-presets,.report-controls,.report-status .btn,.panel-menu,.panel-head .btn{display:none!important}.panel{box-shadow:none}.queue{overflow:visible;flex-wrap:wrap}.order{flex:1 1 300px}}
+@media print{.topbar,.toolbar,.o-actions,.toast,.login-shell,.section-nav,.report-presets,.report-controls,.report-status .btn,.panel-menu,.panel-head .btn,.queue-arrow{display:none!important}.panel{box-shadow:none}.queue-shell{display:block}.queue{overflow:visible;flex-wrap:wrap}.order{flex:1 1 300px}}
 </style>
 </head>
 <body>
@@ -551,7 +560,15 @@ a.btn{text-decoration:none}
     </div>
   </div>
 
-  <section class="queue" id="queue" aria-label="Coda ordini" aria-live="off"></section>
+  <div class="queue-shell">
+    <button class="queue-arrow" id="queuePrev" type="button" aria-controls="queue" aria-label="Ordine precedente" title="Ordine precedente" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg>
+    </button>
+    <section class="queue" id="queue" aria-label="Coda ordini" aria-live="off"></section>
+    <button class="queue-arrow" id="queueNext" type="button" aria-controls="queue" aria-label="Ordine successivo" title="Ordine successivo" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg>
+    </button>
+  </div>
     </div>
   </section>
 
@@ -644,6 +661,7 @@ var STR = {
     filtersAria:"Filtra gli ordini per stato",
     searchPlaceholder:"Cerca per codice, tavolo o nome…", searchAria:"Cerca un ordine",
     sound:"Avviso sonoro", sync:"Aggiorna", queueAria:"Coda ordini", langAria:"Lingua",
+    queuePrevAria:"Ordine precedente", queueNextAria:"Ordine successivo",
     accountFallback:"Account personale",
     status_nuovo:"Nuovo", status_preparazione:"In preparazione", status_pronto:"Pronto",
     status_completato:"Consegnato", status_annullato:"Annullato",
@@ -798,6 +816,7 @@ var STR = {
     filtersAria:"Filter orders by status",
     searchPlaceholder:"Search by code, table or name…", searchAria:"Search for an order",
     sound:"Sound alert", sync:"Refresh", queueAria:"Order queue", langAria:"Language",
+    queuePrevAria:"Previous order", queueNextAria:"Next order",
     accountFallback:"Staff account",
     status_nuovo:"New", status_preparazione:"In preparation", status_pronto:"Ready",
     status_completato:"Delivered", status_annullato:"Cancelled",
@@ -1009,6 +1028,10 @@ function applyLanguage(){
   $("soundLabel").textContent = t("sound");
   $("syncLabel").textContent = t("sync");
   $("queue").setAttribute("aria-label", t("queueAria"));
+  $("queuePrev").setAttribute("aria-label", t("queuePrevAria"));
+  $("queuePrev").title = t("queuePrevAria");
+  $("queueNext").setAttribute("aria-label", t("queueNextAria"));
+  $("queueNext").title = t("queueNextAria");
   renderMenuTexts();
   if(session && !session.user_email) $("accountEmail").textContent = t("accountFallback");
   $("listenDot").className = "dot" + (connState ? " " + connState : "");
@@ -2093,6 +2116,34 @@ function visibleOrders(){
   });
   return list;
 }
+/* Freccette ai lati della coda: scorrono di una scheda alla volta,
+   allineando la scheda successiva/precedente al bordo sinistro.
+   Si disattivano a inizio/fine coda e quando non c'è nulla da scorrere. */
+function updateQueueArrows(){
+  var queueEl = $("queue");
+  var max = queueEl.scrollWidth - queueEl.clientWidth;
+  $("queuePrev").disabled = max <= 2 || queueEl.scrollLeft <= 2;
+  $("queueNext").disabled = max <= 2 || queueEl.scrollLeft >= max - 2;
+}
+function scrollQueueByOne(dir){
+  var queueEl = $("queue");
+  var cards = queueEl.querySelectorAll(".order");
+  if(!cards.length) return;
+  var pad = parseFloat(window.getComputedStyle(queueEl).paddingLeft) || 0;
+  var current = 0, best = Infinity;
+  for(var i = 0; i < cards.length; i++){
+    var dist = Math.abs((cards[i].offsetLeft - pad) - queueEl.scrollLeft);
+    if(dist < best){ best = dist; current = i; }
+  }
+  var target = Math.min(cards.length - 1, Math.max(0, current + dir));
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  queueEl.scrollTo({left: cards[target].offsetLeft - pad, behavior: reduced ? "auto" : "smooth"});
+}
+$("queuePrev").addEventListener("click", function(){ scrollQueueByOne(-1); });
+$("queueNext").addEventListener("click", function(){ scrollQueueByOne(1); });
+$("queue").addEventListener("scroll", updateQueueArrows, {passive:true});
+window.addEventListener("resize", updateQueueArrows);
+
 /* keepScroll: nei ri-render automatici (polling con nuovi ordini, cambio
    stato, rivalutazione dell'ordine ogni 2 minuti) la coda orizzontale resta
    dov'era, senza saltare all'inizio sotto le mani di chi sta lavorando.
@@ -2120,10 +2171,12 @@ function renderQueue(keepScroll){
       + (msg.retry ? '<button class="btn" data-act="retry">' + esc(t("retryNow")) + '</button>'
         : msg.showAll ? '<button class="btn" data-act="range-all">' + esc(t("showAllOrders")) + '</button>' : '')
       + '</div>';
+    updateQueueArrows();
     return;
   }
   queueEl.innerHTML = list.map(orderCard).join("");
   if(scrollLeft) queueEl.scrollLeft = scrollLeft;
+  updateQueueArrows();
 }
 function renderStats(){
   var c = counts();
