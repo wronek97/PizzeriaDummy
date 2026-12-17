@@ -491,9 +491,9 @@ var STR = {
     reopen:"Riapri ordine", back:"Torna indietro", cancelOrder:"Annulla ordine",
     kitchenNotes:"Note per la cucina",
     emptyConnTitle:"Non riesco a collegarmi a Supabase",
-    emptyConnBody:function(err){ return "La tabella orders non è stata caricata (" + err + "). Controlla la connessione e le policy di lettura, poi riprova: la pagina continua comunque a riprovare da sola ogni 5 secondi."; },
+    emptyConnBody:function(err){ return "Gli ordini non sono stati caricati (" + err + "). Controlla la connessione e le funzioni di sicurezza nel database, poi riprova: la pagina continua comunque a riprovare da sola ogni 5 secondi."; },
     emptyLoadTitle:"Caricamento ordini…",
-    emptyLoadBody:"Sto leggendo gli ordini veri dalla tabella orders di Supabase.",
+    emptyLoadBody:"Sto leggendo gli ordini veri da Supabase.",
     emptySearchTitle:"Nessun ordine trovato",
     emptySearchBody:function(q){ return "Nessun ordine corrisponde a “" + q + "” nel periodo selezionato. Controlla il numero d’ordine, il tavolo o il nome, oppure allarga il periodo."; },
     emptyActiveTitle:"Coda vuota, forno libero",
@@ -522,7 +522,7 @@ var STR = {
     loginCheckingCreds:"Verifica delle credenziali…",
     roleChecking:"Verifica del ruolo…",
     roleDenied:"Accesso riservato ai dipendenti",
-    roleCheckFailed:"Non riesco a verificare il ruolo di questo account in profiles. Contatta il proprietario e riprova.",
+    roleCheckFailed:"Accesso riservato ai dipendenti",
     role_employee:"Dipendente", role_owner:"Proprietario",
     loggedOut:"Sei uscito dall’area dipendenti. Accedi di nuovo per vedere gli ordini.",
     sessionExpired:"La sessione è scaduta. Accedi di nuovo per vedere gli ordini.",
@@ -537,12 +537,12 @@ var STR = {
     authTimeout:"La richiesta di accesso ha impiegato troppo tempo. Riprova.",
     authGeneric:"Accesso non riuscito. Controlla email e password e riprova.",
     friendlyExpired:"sessione scaduta: accedi di nuovo",
-    friendlyPerms:"l’account del personale non ha i permessi sulla tabella orders: controlla GRANT e policy RLS per il ruolo authenticated",
-    friendlyTable:"tabella orders non trovata o non esposta nella Data API di Supabase",
+    friendlyPerms:"l’account del personale non è autorizzato dalle funzioni di sicurezza nel database: controlla ruolo in profiles e permessi sulle funzioni RPC",
+    friendlyTable:"funzione ordini non trovata nella Data API di Supabase: controlla che le funzioni RPC di sicurezza siano state create nel database",
     friendlyNetwork:"errore di rete",
     supabaseError:function(status){ return "Supabase ha risposto con errore " + status; },
     requestTimeout:"tempo scaduto durante la richiesta",
-    unexpectedOrders:"risposta inattesa dalla tabella orders",
+    unexpectedOrders:"risposta inattesa dalla funzione ordini",
     patchNotConfirmed:"Supabase non ha confermato l’aggiornamento",
     patchUnexpected:"risposta inattesa dopo l’aggiornamento",
   },
@@ -603,9 +603,9 @@ var STR = {
     reopen:"Reopen order", back:"Go back", cancelOrder:"Cancel order",
     kitchenNotes:"Kitchen notes",
     emptyConnTitle:"Can't connect to Supabase",
-    emptyConnBody:function(err){ return "The orders table could not be loaded (" + err + "). Check the connection and the read policies, then try again: the page keeps retrying on its own every 5 seconds anyway."; },
+    emptyConnBody:function(err){ return "The orders could not be loaded (" + err + "). Check the connection and the database security functions, then try again: the page keeps retrying on its own every 5 seconds anyway."; },
     emptyLoadTitle:"Loading orders…",
-    emptyLoadBody:"Reading the real orders from the Supabase orders table.",
+    emptyLoadBody:"Reading the real orders from Supabase.",
     emptySearchTitle:"No orders found",
     emptySearchBody:function(q){ return "No order matches “" + q + "” in the selected period. Check the order number, table or name, or widen the period."; },
     emptyActiveTitle:"Queue empty, oven free",
@@ -634,7 +634,7 @@ var STR = {
     loginCheckingCreds:"Checking credentials…",
     roleChecking:"Checking your role…",
     roleDenied:"Employee-only access",
-    roleCheckFailed:"I can't verify this account's role in profiles. Contact the owner and try again.",
+    roleCheckFailed:"Employee-only access",
     role_employee:"Employee", role_owner:"Owner",
     loggedOut:"You have signed out of the employee area. Sign in again to see the orders.",
     sessionExpired:"Your session has expired. Sign in again to see the orders.",
@@ -649,12 +649,12 @@ var STR = {
     authTimeout:"The sign-in request took too long. Try again.",
     authGeneric:"Sign-in failed. Check your email and password and try again.",
     friendlyExpired:"session expired: sign in again",
-    friendlyPerms:"the staff account has no permissions on the orders table: check GRANT and RLS policies for the authenticated role",
-    friendlyTable:"orders table not found or not exposed in the Supabase Data API",
+    friendlyPerms:"the staff account is not authorized by the database security functions: check the profiles role and the RPC function permissions",
+    friendlyTable:"orders function not found in the Supabase Data API: check that the security RPC functions have been created in the database",
     friendlyNetwork:"network error",
     supabaseError:function(status){ return "Supabase responded with error " + status; },
     requestTimeout:"request timed out",
-    unexpectedOrders:"unexpected response from the orders table",
+    unexpectedOrders:"unexpected response from the orders function",
     patchNotConfirmed:"Supabase did not confirm the update",
     patchUnexpected:"unexpected response after the update",
   }
@@ -873,13 +873,18 @@ function toast(msg){
    gli ordini usiamo invece l'access token dell'account del personale autenticato. */
 var SUPABASE_URL = "https://efemlxggdaakkgqmajuf.supabase.co";
 var SUPABASE_KEY = "sb_publishable_WC4Sbeyy7NM_GvdkhQhubw_b1lV6kxH";
-var ORDERS_ENDPOINT = SUPABASE_URL + "/rest/v1/orders";
-/* Colonne lette dalla coda: tutte quelle che servono in cucina, senza
-   il totale dell'ordine, che qui non deve nemmeno arrivare. */
-var ORDER_COLUMNS = "id,type,table_number,name,phone,pickup_time,items,notes,created_at,accepted_at,prepared_at,delivered_at,status";
+/* Sicurezza nel database: la coda non accede mai direttamente alla
+   tabella orders (niente lettura, niente PATCH). Gli ordini arrivano
+   solo dalla funzione RPC get_orders_staff, che nel database verifica
+   il ruolo e restituisce le righe senza il totale; il cambio di stato
+   passa solo da update_order_status, che verifica il ruolo e registra
+   i timestamp nel database. Modificare questa pagina non basta quindi
+   per vedere i totali o aggirare i controlli: decide il database. */
+var GET_ORDERS_STAFF_ENDPOINT = SUPABASE_URL + "/rest/v1/rpc/get_orders_staff";
+var UPDATE_ORDER_STATUS_ENDPOINT = SUPABASE_URL + "/rest/v1/rpc/update_order_status";
 /* Ruoli in tabella profiles (id = id utente Auth, role = employee | owner):
    in coda entrano entrambi, dipendente e proprietario. Qui comunque
-   niente soldi: il totale non viene nemmeno richiesto. Se il ruolo manca
+   niente soldi: la funzione ordini non restituisce il totale. Se il ruolo manca
    o è diverso, l'accesso viene negato e la sessione chiusa. */
 var PROFILES_ENDPOINT = SUPABASE_URL + "/rest/v1/profiles";
 var AUTH_USER_ENDPOINT = SUPABASE_URL + "/auth/v1/user";
@@ -1107,7 +1112,7 @@ function friendlyError(err){
   if((err && err.code === "42501") || /permission denied/i.test(message)){
     return t("friendlyPerms");
   }
-  if(err && err.code === "PGRST205"){
+  if(err && (err.code === "PGRST202" || err.code === "PGRST205" || err.code === "42883")){
     return t("friendlyTable");
   }
   return message;
@@ -1234,7 +1239,7 @@ function applyOrders(rows, announceNew){
   var previousById = {};
   orders.forEach(function(o){ previousById[o.uid] = o; });
   normalized.forEach(function(o){
-    /* Mentre una PATCH è in corso, un polling non deve far tornare indietro lo stato. */
+    /* Mentre un cambio di stato è in corso, un polling non deve far tornare indietro lo stato. */
     if(pendingStatus[o.uid] && previousById[o.uid]){
       o.status = previousById[o.uid].status;
       o.acceptedAt = previousById[o.uid].acceptedAt;
@@ -1280,7 +1285,11 @@ function loadOrders(manual){
   if(manual || !hasLoaded){
     setConnection("loading", function(){ return t(manual ? "connUpdating" : "connConnecting"); });
   }
-  return supabaseRequest(ORDERS_ENDPOINT + "?select=" + ORDER_COLUMNS + "&order=created_at.desc", {method:"GET"})
+  return supabaseRequest(GET_ORDERS_STAFF_ENDPOINT, {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({})
+  })
     .then(function(rows){
       if(generation !== authGeneration || !session) return false;
       if(!Array.isArray(rows)) throw new Error(t("unexpectedOrders"));
@@ -1313,13 +1322,12 @@ function loadOrders(manual){
       return result;
     });
 }
-/* Ogni transizione registra il suo momento in database:
-   preparing -> accepted_at, ready -> prepared_at,
-   delivered -> delivered_at. Tornando indietro di stato, i timestamp
-   degli stati successivi vengono azzerati (null), così in tabella resta
-   solo la storia coerente con lo stato attuale. L'annullamento non ha un
-   timestamp dedicato: i tempi già registrati restano come sono, e se
-   l'ordine viene riaperto (torna nuovo) vengono azzerati tutti. */
+/* Ogni transizione registra il suo momento in database, dentro la
+   funzione update_order_status: preparing -> accepted_at,
+   ready -> prepared_at, delivered -> delivered_at; tornando indietro
+   i timestamp successivi vengono azzerati lì. Qui sotto calcoliamo gli
+   stessi tempi solo per aggiornare subito la scheda a schermo, in
+   attesa della conferma del database. */
 function statusTimePayload(status){
   var nowIso = new Date().toISOString();
   var payload = {status:STATUS[status].db};
@@ -1344,18 +1352,27 @@ function applyTimePayload(order, payload){
   if("prepared_at" in payload) order.readyAt = payload.prepared_at ? Date.parse(payload.prepared_at) : null;
   if("delivered_at" in payload) order.deliveredAt = payload.delivered_at ? Date.parse(payload.delivered_at) : null;
 }
-function patchStatus(order, status, payload){
-  return supabaseRequest(ORDERS_ENDPOINT + "?id=eq." + encodeURIComponent(order.uid) + "&select=" + ORDER_COLUMNS, {
-    method:"PATCH",
-    headers:{"Content-Type":"application/json", "Prefer":"return=representation"},
-    body:JSON.stringify(payload || statusTimePayload(status))
-  }).then(function(rows){
-    if(!Array.isArray(rows) || !rows.length){
-      throw new Error(t("patchNotConfirmed"));
+function updateOrderStatus(order, status){
+  var numericId = Number(order.uid);
+  return supabaseRequest(UPDATE_ORDER_STATUS_ENDPOINT, {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      p_id: isFinite(numericId) ? numericId : order.uid,
+      p_status: STATUS[status].db
+    })
+  }).then(function(result){
+    /* La funzione può restituire la riga aggiornata (oggetto o array
+       con una riga) oppure niente: in quel caso teniamo la scheda già
+       aggiornata a schermo e il polling successivo la riallinea ai
+       timestamp registrati nel database. */
+    var row = Array.isArray(result) ? result[0] : result;
+    if(row && typeof row === "object" && row.id !== undefined && row.id !== null){
+      var updated = normalizeOrder(row);
+      if(!updated) throw new Error(t("patchUnexpected"));
+      return updated;
     }
-    var updated = normalizeOrder(rows[0]);
-    if(!updated) throw new Error(t("patchUnexpected"));
-    return updated;
+    return null;
   });
 }
 
@@ -1891,11 +1908,13 @@ function setStatus(o, status, successRender){
   pendingStatus[o.uid] = status;
   ordersSignature = signatureOf(orders);
   render(true);
-  patchStatus(o, status, payload).then(function(updated){
+  updateOrderStatus(o, status).then(function(updated){
     if(generation !== authGeneration || !session) return;
     delete pendingStatus[o.uid];
-    for(var i=0;i<orders.length;i++){
-      if(orders[i].uid === o.uid){ orders[i] = updated; break; }
+    if(updated){
+      for(var i=0;i<orders.length;i++){
+        if(orders[i].uid === o.uid){ orders[i] = updated; break; }
+      }
     }
     ordersSignature = signatureOf(orders);
     connectionError = "";

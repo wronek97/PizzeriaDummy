@@ -317,7 +317,7 @@ a.btn{text-decoration:none}
         <div class="login-status" id="loginStatus" role="status" hidden></div>
         <button class="login-submit" id="loginSubmit" type="submit">Accedi</button>
       </form>
-      <a class="btn login-queue-link" id="loginQueueLink" href="queue.html?lang=it" hidden>Vai alla coda cucina</a>
+      <a class="btn login-queue-link" id="loginQueueLink" href="queue.html?lang=it" hidden>Vai alla coda ordini</a>
     </div>
   </section>
 
@@ -329,7 +329,7 @@ a.btn{text-decoration:none}
     <div class="intro-actions">
       <a class="btn" id="queueLink" href="queue.html?lang=it">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17h18"/><path d="M5 17v3M19 17v3"/><circle cx="8" cy="11" r="3.2"/><circle cx="16" cy="11" r="3.2"/></svg>
-        <span id="queueLinkLabel">Coda cucina</span>
+        <span id="queueLinkLabel">Coda ordini</span>
       </a>
       <a class="btn btn-qr" id="qrLink" href="qr.html?lang=it">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>
@@ -460,7 +460,7 @@ var STR = {
     introTitle:"Area manageriale", listenInitial:"Accesso proprietario verificato · collegamento a Supabase…",
     sectionsNavAria:"Sezioni area manageriale",
     salesTitle:"Riepilogo vendite", salesSub:"Ordini chiusi e incasso nel periodo selezionato",
-    queueLink:"Coda cucina", loginQueueLink:"Vai alla coda cucina",
+    queueLink:"Coda ordini", loginQueueLink:"Vai alla coda ordini",
     loginCheckingRole:"Verifica del ruolo…",
     ownerOnly:"Accesso riservato al proprietario",
     roleCheckFailed:function(err){ return "Non riesco a verificare il ruolo nella tabella profiles (" + err + "): accesso a Manage negato e sessione chiusa. Controlla tabella e policy, poi riprova."; },
@@ -545,7 +545,7 @@ var STR = {
     introTitle:"Management area", listenInitial:"Owner access verified · connecting to Supabase…",
     sectionsNavAria:"Management area sections",
     salesTitle:"Sales summary", salesSub:"Closed orders and revenue for the selected period",
-    queueLink:"Kitchen queue", loginQueueLink:"Go to the kitchen queue",
+    queueLink:"Orders queue", loginQueueLink:"Go to the kitchen queue",
     loginCheckingRole:"Checking your role…",
     ownerOnly:"Owner-only access",
     roleCheckFailed:function(err){ return "Could not verify your role in the profiles table (" + err + "): Manage access denied and session closed. Check the table and its policies, then try again."; },
