@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M9 17 Q32 7 55 17 L32 59 Z' fill='%23f6c453'/%3E%3Cpath d='M7 18 Q32 4 57 18' fill='none' stroke='%23d98a3d' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='24' r='5.5' fill='%23bf2418'/%3E%3Ccircle cx='41' cy='25' r='5.5' fill='%23bf2418'/%3E%3Ccircle cx='32' cy='38' r='5.5' fill='%23bf2418'/%3E%3C/svg%3E">
-<title>Pizzeria — Manage</title>
+<title>Pizzeria Dummy</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -45,6 +45,32 @@ button{cursor:pointer}
 .brand svg{width:26px;height:26px;flex:none;color:#f0b64a}
 .staff-badge{font-family:var(--mono);font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
   border:1px solid #f0b64a;color:#f0b64a;border-radius:999px;padding:4px 11px;white-space:nowrap}
+/* Tendina lingua come nei Savegame Tools: pillola tondeggiante a larghezza
+   fissa (quella di "Italiano"), pannello arrotondato con ombra, lingua
+   selezionata in rosso tenue con ✓. La freccetta è rientrata dal lato
+   destro (padding-right ampio) invece di stare attaccata al bordo. */
+.langwrap{position:relative;flex:none}
+.langbtn{display:inline-flex;align-items:center;gap:10px;height:42px;min-height:42px;
+  padding:9px 24px 9px 18px;background:transparent;color:var(--header-ink);
+  border:1px solid var(--header-muted);border-radius:999px;cursor:pointer;
+  font-size:15px;font-weight:700;line-height:1.2}
+.langbtn:hover{border-color:#f0b64a;color:#f0b64a}
+.langlabel{display:grid}
+.langlabel>*{grid-area:1/1}
+.langsizer{visibility:hidden}
+.langbtn .chev{color:var(--header-muted);font-size:15px;width:15px;height:15px;
+  line-height:15px;text-align:center;flex:none}
+.langbtn:hover .chev{color:#f0b64a}
+.langmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:196px;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 10px 28px rgba(0,0,0,.20);padding:6px}
+@media(max-width:480px){.langmenu{left:0;right:auto}}
+.langmenu button{display:flex;align-items:center;gap:10px;width:100%;background:transparent;
+  border:0;border-radius:9px;padding:10px 12px;cursor:pointer;color:var(--ink);
+  font-weight:600;text-align:left;font-size:14.5px;line-height:1.2}
+.langmenu button:hover,.langmenu button:focus-visible{background:var(--surface2);outline:none}
+.langmenu button[aria-selected="true"]{background:var(--red-soft)}
+.langmenu .check{margin-left:auto;color:var(--red);font-weight:700}
 .clock{font-family:var(--mono);font-weight:700;font-size:1.15rem;white-space:nowrap}
 .clock small{display:block;font-size:.68rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--header-muted);text-align:right}
 .account{display:flex;align-items:center;gap:10px;min-width:0}
@@ -165,6 +191,11 @@ a.btn{text-decoration:none}
 .wait.late{color:var(--gold);font-weight:700}
 .wait.very-late{color:var(--red);font-weight:700}
 .o-detail{margin:0;font-size:.92rem;color:var(--muted)}
+.o-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 16px;
+  background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.86rem}
+.o-times div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;min-width:0}
+.o-times span{color:var(--muted);font-weight:600}
+.o-times time{font-family:var(--mono);font-weight:600;white-space:nowrap}
 .lines{display:flex;flex-direction:column;border-top:1px solid var(--line)}
 .line{display:flex;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
 .line .q{font-family:var(--mono);font-weight:700;font-size:1.1rem;min-width:2.6ch;color:var(--red)}
@@ -200,22 +231,66 @@ a.btn{text-decoration:none}
   background:var(--ink);color:var(--bg);padding:13px 20px;border-radius:12px;font-weight:700;font-size:.96rem;
   z-index:60;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:min(92vw,34rem);text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-@media print{.topbar,.toolbar,.o-actions,.toast,.login-shell,.report-presets,.report-controls,.report-status .btn{display:none!important}}
+
+/* Gestione menu (tabella menu_items) */
+.menu-section{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+  padding:16px;margin:22px 0 8px}
+.menu-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.menu-head h2{font-family:var(--display);font-weight:800;font-size:1.3rem;margin:0;margin-right:auto}
+.menu-status{color:var(--muted);font-size:.9rem;font-weight:600;margin:12px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.menu-status.is-error{color:var(--red)}
+.menu-status .btn{min-height:40px;padding:6px 14px}
+.menu-add{border:1px dashed var(--line);border-radius:14px;padding:14px;margin-top:14px;background:var(--surface2)}
+.menu-add h3{font-family:var(--display);margin:0 0 12px;font-size:1.05rem}
+.menu-grid{display:grid;gap:12px;grid-template-columns:1fr;margin-top:14px}
+@media(min-width:860px){.menu-grid{grid-template-columns:repeat(2,1fr)}}
+.menu-item{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.menu-item.is-unavailable{opacity:.65}
+.menu-item-top{display:flex;gap:12px;align-items:center}
+.menu-thumb{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none;border:1px solid var(--line);background:var(--surface2)}
+.menu-item-name{font-family:var(--display);font-weight:800;font-size:1.12rem;margin:0;flex:1;min-width:0;overflow-wrap:anywhere}
+.avail-btn{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--green);background:var(--green-soft);
+  color:var(--green);font-weight:800;font-size:.88rem;white-space:nowrap}
+.avail-btn[aria-pressed="false"]{border-color:var(--red);background:var(--red-soft);color:var(--red)}
+.menu-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu-fields .wide{grid-column:1/-1}
+.mfield{display:flex;flex-direction:column;gap:5px;min-width:0}
+.mfield label{font-weight:800;font-size:.84rem}
+.mfield input,.mfield select,.mfield textarea{min-height:44px;width:100%;padding:9px 11px;border:1px solid var(--line);
+  border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:.95rem}
+.mfield textarea{min-height:58px;resize:vertical}
+.mfield input:focus,.mfield select:focus,.mfield textarea:focus{border-color:var(--gold)}
+.menu-actions{display:flex;gap:8px;flex-wrap:wrap}
+.menu-actions .btn{flex:1;min-height:46px}
+.btn-save{background:var(--red);border-color:var(--red);color:#fff}
+.btn-save:hover{background:var(--red-dark)}
+.btn-del{color:var(--red)}
+@media(max-width:520px){.menu-fields{grid-template-columns:1fr}}
+@media print{.topbar,.toolbar,.o-actions,.toast,.login-shell,.report-presets,.report-controls,.report-status .btn,.menu-section{display:none!important}}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="wrap">
     <div class="brand">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c1 3-2 4.5-2 7a2 2 0 0 0 4 0c0-1-.5-2-.5-2s3 1.8 3 5a4.5 4.5 0 0 1-9 0C7.5 7.5 11 5.5 12 2z"/></svg>
-      Pizzeria — Manage
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M9 17 Q32 7 55 17 L32 59 Z" fill="#f6c453"/><path d="M7 18 Q32 4 57 18" fill="none" stroke="#d98a3d" stroke-width="9" stroke-linecap="round"/><circle cx="24" cy="24" r="5.5" fill="#bf2418"/><circle cx="41" cy="25" r="5.5" fill="#bf2418"/><circle cx="32" cy="38" r="5.5" fill="#bf2418"/></svg>
+      Pizzeria Dummy
     </div>
-    <span class="staff-badge">Area manageriale</span>
+    <span class="staff-badge" id="staffBadge">Area manageriale</span>
+    <div class="langwrap">
+      <button type="button" class="langbtn" id="langBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Lingua">
+        <span class="langlabel"><span id="langName">Italiano</span><span class="langsizer" aria-hidden="true">Italiano</span></span><span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="langmenu" id="langMenu" role="listbox" aria-label="Lingua" hidden>
+        <button type="button" role="option" data-lang="en" aria-selected="false"><span>English</span><span class="check" aria-hidden="true"></span></button>
+        <button type="button" role="option" data-lang="it" aria-selected="true"><span>Italiano</span><span class="check" aria-hidden="true">✓</span></button>
+      </div>
+    </div>
     <div class="account" id="account" hidden>
       <span class="account-email" id="accountEmail"></span>
       <button class="logout-btn" id="logoutBtn" type="button">Esci</button>
     </div>
-    <div class="clock"><span id="clock">--:--</span><small>ora attuale</small></div>
+    <div class="clock"><span id="clock">--:--</span><small id="clockLabel">ora attuale</small></div>
   </div>
 </header>
 
@@ -228,11 +303,11 @@ a.btn{text-decoration:none}
       <h1 id="loginTitle">Accesso area manageriale</h1>
       <form class="login-form" id="loginForm" novalidate>
         <div class="field">
-          <label for="loginEmail">Email</label>
+          <label for="loginEmail" id="loginEmailLabel">Email</label>
           <input id="loginEmail" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" required>
         </div>
         <div class="field">
-          <label for="loginPassword">Password</label>
+          <label for="loginPassword" id="loginPasswordLabel">Password</label>
           <input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
         </div>
         <div class="login-error" id="loginError" role="alert" hidden></div>
@@ -245,10 +320,10 @@ a.btn{text-decoration:none}
   <div id="appView" hidden>
   <div class="intro">
     <div class="intro-text">
-      <h1>Area manageriale</h1>
+      <h1 id="introTitle">Area manageriale</h1>
     </div>
     <div class="intro-actions">
-      <a class="btn btn-qr" href="qr.html">
+      <a class="btn btn-qr" id="qrLink" href="qr.html?lang=it">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>
         <span>QR code</span>
       </a>
@@ -259,11 +334,11 @@ a.btn{text-decoration:none}
     </div>
   </div>
 
-  <div class="stats" aria-label="Riepilogo ordini">
-    <div class="stat s-nuovo"><span class="n" id="statNuovi">0</span><span class="l">Nuovi da accettare</span></div>
-    <div class="stat s-prep"><span class="n" id="statPrep">0</span><span class="l">In preparazione</span></div>
-    <div class="stat s-pronto"><span class="n" id="statPronti">0</span><span class="l">Pronti da consegnare</span></div>
-    <div class="stat"><span class="n" id="statAttiviPrep">0 / 0</span><span class="l">Ordini attivi / in preparazione</span></div>
+  <div class="stats" id="statsBox" aria-label="Riepilogo ordini">
+    <div class="stat s-nuovo"><span class="n" id="statNuovi">0</span><span class="l" id="statNuoviLabel">Nuovi da accettare</span></div>
+    <div class="stat s-prep"><span class="n" id="statPrep">0</span><span class="l" id="statPrepLabel">In preparazione</span></div>
+    <div class="stat s-pronto"><span class="n" id="statPronti">0</span><span class="l" id="statProntiLabel">Pronti da consegnare</span></div>
+    <div class="stat"><span class="n" id="statAttiviPrep">0 / 0</span><span class="l" id="statAttiviLabel">Ordini attivi / in preparazione</span></div>
   </div>
 
   <section class="report" aria-labelledby="reportTitle">
@@ -277,26 +352,26 @@ a.btn{text-decoration:none}
     </div>
     <div class="report-controls">
       <div class="date-field">
-        <label for="reportFrom">Da</label>
+        <label for="reportFrom" id="reportFromLabel">Da</label>
         <input type="date" id="reportFrom">
       </div>
       <div class="date-field">
-        <label for="reportTo">A</label>
+        <label for="reportTo" id="reportToLabel">A</label>
         <input type="date" id="reportTo">
       </div>
     </div>
     <div class="report-results">
       <div class="report-figure">
         <span class="amt" id="reportTotal">—</span>
-        <span class="l">Totale ordini consegnati</span>
+        <span class="l" id="reportTotalLabel">Totale ordini consegnati</span>
       </div>
       <div class="report-figure">
         <span class="num" id="reportCount">—</span>
-        <span class="l">Ordini consegnati</span>
+        <span class="l" id="reportCountLabel">Ordini consegnati</span>
       </div>
       <div class="report-figure">
         <span class="num" id="reportCancelled">—</span>
-        <span class="l">Annullati (esclusi dal totale)</span>
+        <span class="l" id="reportCancelledLabel">Annullati (esclusi dal totale)</span>
       </div>
     </div>
     <p class="report-status" id="reportStatus" role="status" aria-live="polite">
@@ -311,16 +386,35 @@ a.btn{text-decoration:none}
       <input class="search" type="search" id="search" placeholder="Cerca per codice, tavolo o nome…" aria-label="Cerca un ordine">
       <button class="btn" id="soundBtn" aria-pressed="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-        <span>Avviso sonoro</span>
+        <span id="soundLabel">Avviso sonoro</span>
       </button>
       <button class="btn" id="syncBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-        <span>Aggiorna</span>
+        <span id="syncLabel">Aggiorna</span>
       </button>
     </div>
   </div>
 
   <section class="queue" id="queue" aria-label="Coda ordini" aria-live="off"></section>
+
+  <section class="menu-section" id="menuSection" aria-labelledby="menuTitle">
+    <div class="menu-head">
+      <h2 id="menuTitle">Menu</h2>
+      <button class="btn" type="button" id="menuReload">Ricarica menu</button>
+    </div>
+    <p class="menu-status" id="menuStatus" role="status" aria-live="polite">
+      <span id="menuStatusText"></span>
+      <button class="btn" type="button" id="menuRetry" hidden>Riprova</button>
+    </p>
+    <form class="menu-add" id="menuAddForm" novalidate>
+      <h3 id="menuAddTitle">Aggiungi una voce</h3>
+      <div class="menu-fields" id="menuAddFields"></div>
+      <div class="menu-actions" style="margin-top:12px">
+        <button class="btn btn-save" type="submit" id="menuAddSubmit">Aggiungi al menu</button>
+      </div>
+    </form>
+    <div class="menu-grid" id="menuGrid"></div>
+  </section>
 
   </div>
 </main>
@@ -330,6 +424,364 @@ a.btn{text-decoration:none}
 <script>
 (function(){
 "use strict";
+
+/* ---------- Lingua (italiano / inglese) ----------
+   Meccanismo condiviso con le altre pagine: la lingua arriva da ?lang=en|it,
+   altrimenti da localStorage "pizzeria-lang", altrimenti italiano (default).
+   Al cambio salviamo in localStorage e aggiorniamo ?lang= senza ricaricare;
+   il link a qr.html porta sempre ?lang= corrente, così la pagina che si apre
+   eredita la lingua di partenza. I dati degli ordini (nomi, note, articoli)
+   restano come sono nel database: traduciamo solo l'interfaccia. */
+var LANG_STORAGE_KEY = "pizzeria-lang";
+var lang = (function(){
+  var param = null;
+  try{ param = new URLSearchParams(window.location.search).get("lang"); }catch(e){}
+  if(param === "en" || param === "it"){
+    try{ window.localStorage.setItem(LANG_STORAGE_KEY, param); }catch(e){}
+    return param;
+  }
+  try{
+    var stored = window.localStorage.getItem(LANG_STORAGE_KEY);
+    if(stored === "en" || stored === "it") return stored;
+  }catch(e){}
+  return "it";
+})();
+var STR = {
+  it:{
+    staffBadge:"Area manageriale", logout:"Esci", loggingOut:"Uscita…", clockLabel:"ora attuale",
+    loginTitle:"Accesso area manageriale", email:"Email", password:"Password",
+    loginSubmit:"Accedi a Manage", loginBusy:"Accesso in corso…",
+    introTitle:"Area manageriale", listenInitial:"Accesso effettuato · collegamento a Supabase…",
+    statsAria:"Riepilogo ordini", statNuovi:"Nuovi da accettare", statPrep:"In preparazione",
+    statPronti:"Pronti da consegnare", statAttivi:"Ordini attivi / in preparazione",
+    reportTitle:"Ordini chiusi", presetsAria:"Periodo rapido",
+    preset_oggi:"Oggi", preset_7giorni:"Ultimi 7 giorni", preset_mese:"Questo mese",
+    from:"Da", to:"A", reportTotalLabel:"Totale ordini consegnati",
+    reportCountLabel:"Ordini consegnati", reportCancelledLabel:"Annullati (esclusi dal totale)",
+    retry:"Riprova", retryNow:"Riprova ora",
+    filtersAria:"Filtra gli ordini per stato",
+    searchPlaceholder:"Cerca per codice, tavolo o nome…", searchAria:"Cerca un ordine",
+    sound:"Avviso sonoro", sync:"Aggiorna", queueAria:"Coda ordini", langAria:"Lingua",
+    accountFallback:"Account personale",
+    status_nuovo:"Nuovo", status_preparazione:"In preparazione", status_pronto:"Pronto",
+    status_completato:"Consegnato", status_annullato:"Annullato",
+    next_nuovo:"Accetta e prepara", next_preparazione:"Segna come pronto",
+    next_pronto:"Consegnato — chiudi ordine",
+    filter_attivi:"Attivi", filter_nuovo:"Nuovi", filter_preparazione:"In preparazione",
+    filter_pronto:"Pronti", filter_chiusi:"Chiusi",
+    takeaway:"Asporto", table:"Tavolo", atTable:"Al tavolo",
+    nameLabel:"Nome", pickupLabel:"Ritiro alle", phoneLabel:"Tel.",
+    arrivedAt:function(time){ return "Arrivato alle " + time; },
+    arrivedOn:function(day, time){ return "Arrivato il " + day + " alle " + time; },
+    arrivedUnknown:"Orario di arrivo non disponibile",
+    timesAria:"Tempi dell’ordine", timeCreated:"Creato", timeAccepted:"Accettato",
+    timeReady:"Pronto", timeDelivered:"Consegnato",
+    waitJust:"appena arrivato",
+    waitMins:function(m){ return "in attesa da " + m + " min"; },
+    waitHours:function(h, m){ return "in attesa da " + h + " h" + (m ? " " + m + " min" : ""); },
+    waitDays:function(d){ return "in attesa da " + d + (d === 1 ? " giorno" : " giorni"); },
+    noItems:"Nessun articolo registrato",
+    confirmCancel:function(code, dest){ return "Annullare l’ordine " + code + " di " + dest + "?"; },
+    cancelYes:"Sì, annulla", cancelNo:"No, tienilo", updating:"Aggiornamento in corso…",
+    reopen:"Riapri ordine", back:"Torna indietro", cancelOrder:"Annulla ordine",
+    kitchenNotes:"Note per la cucina", total:"Totale",
+    emptyConnTitle:"Non riesco a collegarmi a Supabase",
+    emptyConnBody:function(err){ return "La tabella orders non è stata caricata (" + err + "). Controlla la connessione e le policy di lettura, poi riprova: la pagina continua comunque a riprovare da sola ogni 5 secondi."; },
+    emptyLoadTitle:"Caricamento ordini…",
+    emptyLoadBody:"Sto leggendo gli ordini veri dalla tabella orders di Supabase.",
+    emptySearchTitle:"Nessun ordine trovato",
+    emptySearchBody:function(q){ return "Nessun ordine corrisponde a “" + q + "” in questa vista. Controlla il numero d’ordine, il tavolo o il nome."; },
+    emptyActiveTitle:"Coda vuota, forno libero",
+    emptyActiveBody:"Nel database non ci sono ordini attivi. Quando un cliente invia un ordine, compare qui automaticamente entro pochi secondi.",
+    emptyViewTitle:"Niente in questa vista",
+    emptyViewBody:"Non ci sono ordini con questo stato in questo momento.",
+    connConnected:function(time){ return "Collegato a Supabase" + (time ? " · aggiornato alle " + time : ""); },
+    connUpdating:"Aggiornamento da Supabase…", connConnecting:"Collegamento a Supabase…",
+    connLost:"Connessione interrotta · mostro gli ultimi ordini ricevuti · riprovo automaticamente",
+    connFailed:"Connessione a Supabase non riuscita · riprovo automaticamente",
+    toastNewOrder:function(code, dest){ return "Nuovo ordine " + code + " · " + dest; },
+    toastNewOrders:function(n){ return "Arrivati " + n + " nuovi ordini"; },
+    toastSyncBusy:"Aggiornamento già in corso", toastSynced:"Ordini aggiornati da Supabase",
+    toastSyncFailed:function(err){ return "Aggiornamento non riuscito: " + err; },
+    toastLoginOk:"Accesso effettuato",
+    toastSoundOn:"Avviso sonoro attivo: suonerà a ogni nuovo ordine",
+    toastSoundOff:"Avviso sonoro disattivato",
+    toastStatusMoved:function(code, dest, label){ return code + " · " + dest + " → " + label; },
+    toastStatusBack:function(code, label){ return code + " riportato a: " + label; },
+    toastCancelled:function(code){ return "Ordine " + code + " annullato"; },
+    toastStatusFailed:function(err){ return "Stato non aggiornato su Supabase: " + err; },
+    loginMissing:"Inserisci email e password per accedere.",
+    loginCheckingSession:"Verifica della sessione salvata…",
+    loginCheckingCreds:"Verifica delle credenziali…",
+    loggedOut:"Sei uscito dall’area manageriale. Accedi di nuovo per vedere gli ordini.",
+    sessionExpired:"La sessione è scaduta. Accedi di nuovo per vedere gli ordini.",
+    sessionExpiredShort:"La sessione è scaduta. Accedi di nuovo.",
+    sessionNoRenew:"La sessione è scaduta e non è stato possibile rinnovarla. Accedi di nuovo.",
+    sessionInvalid:"Supabase non ha restituito una sessione valida. Accedi di nuovo.",
+    sessionInvalidShort:"Supabase non ha restituito una sessione valida",
+    authInvalidCreds:"Email o password non corretti. Controlla i dati e riprova.",
+    authNotConfirmed:"Questo account non è ancora confermato in Supabase. Confermalo dalla dashboard e riprova.",
+    authRate:"Troppi tentativi di accesso. Aspetta qualche minuto e riprova.",
+    authNetwork:"Connessione non riuscita. Controlla la rete e riprova.",
+    authTimeout:"La richiesta di accesso ha impiegato troppo tempo. Riprova.",
+    authGeneric:"Accesso non riuscito. Controlla email e password e riprova.",
+    friendlyExpired:"sessione scaduta: accedi di nuovo",
+    friendlyPerms:"l’account del personale non ha i permessi sulla tabella orders: controlla GRANT e policy RLS per il ruolo authenticated",
+    friendlyTable:"tabella orders non trovata o non esposta nella Data API di Supabase",
+    friendlyNetwork:"errore di rete",
+    supabaseError:function(status){ return "Supabase ha risposto con errore " + status; },
+    requestTimeout:"tempo scaduto durante la richiesta",
+    unexpectedOrders:"risposta inattesa dalla tabella orders",
+    patchNotConfirmed:"Supabase non ha confermato l’aggiornamento",
+    patchUnexpected:"risposta inattesa dopo l’aggiornamento",
+    reportPickDates:"Scegli entrambe le date del periodo.",
+    reportBadRange:"La data iniziale è dopo quella finale: controlla il periodo.",
+    reportLoading:"Caricamento ordini chiusi…",
+    reportPeriod:function(range, time){ return "Periodo: " + range + " · aggiornato alle " + time; },
+    reportFailed:function(err){ return "Report non caricato: " + err; },
+    menuTitle:"Menu", menuReload:"Ricarica menu", menuAddTitle:"Aggiungi una voce",
+    menuAddSubmit:"Aggiungi al menu", menuName:"Nome", menuPrice:"Prezzo (€)",
+    menuCategory:"Categoria", menuDescIt:"Descrizione (italiano)", menuDescEn:"Descrizione (inglese)",
+    menuImage:"URL foto", menuSort:"Ordine di visualizzazione",
+    cat_classic:"Pizze classiche", cat_special:"Pizze speciali", cat_drinks:"Bevande", cat_desserts:"Dolci",
+    menuAvailable:"Disponibile", menuUnavailable:"Esaurita", menuSave:"Salva modifiche",
+    menuDelete:"Elimina", menuSaving:"Salvataggio…",
+    menuConfirmDelete:function(name){ return "Eliminare definitivamente \u201c" + name + "\u201d dal menu?"; },
+    menuDeleteYes:"Sì, elimina", menuDeleteNo:"No, tienila",
+    menuLoading:"Caricamento menu dal database…",
+    menuLoaded:function(n){ return n + (n === 1 ? " voce nel menu" : " voci nel menu") + " · le modifiche valgono subito per i clienti"; },
+    menuEmpty:"Il menu è vuoto: aggiungi la prima voce qui sopra.",
+    menuFailed:function(err){ return "Menu non caricato: " + err; },
+    menuTableMissing:"tabella menu_items non trovata: crea la tabella in Supabase con il SQL fornito, poi riprova",
+    menuPerms:"l’account del personale non ha i permessi sulla tabella menu_items: controlla GRANT e policy RLS per il ruolo authenticated",
+    menuNeedNamePrice:"Inserisci almeno nome e prezzo valido (0 o più).",
+    toastMenuAdded:function(name){ return "\u201c" + name + "\u201d aggiunta al menu"; },
+    toastMenuSaved:function(name){ return "\u201c" + name + "\u201d aggiornata"; },
+    toastMenuDeleted:function(name){ return "\u201c" + name + "\u201d eliminata dal menu"; },
+    toastMenuAvail:function(name, on){ return "\u201c" + name + "\u201d ora è " + (on ? "disponibile" : "esaurita"); },
+    toastMenuFailed:function(err){ return "Operazione sul menu non riuscita: " + err; },
+  },
+  en:{
+    staffBadge:"Management area", logout:"Log out", loggingOut:"Logging out…", clockLabel:"current time",
+    loginTitle:"Management area sign-in", email:"Email", password:"Password",
+    loginSubmit:"Sign in to Manage", loginBusy:"Signing in…",
+    introTitle:"Management area", listenInitial:"Signed in · connecting to Supabase…",
+    statsAria:"Order summary", statNuovi:"New to accept", statPrep:"In preparation",
+    statPronti:"Ready to deliver", statAttivi:"Active / in-preparation orders",
+    reportTitle:"Closed orders", presetsAria:"Quick period",
+    preset_oggi:"Today", preset_7giorni:"Last 7 days", preset_mese:"This month",
+    from:"From", to:"To", reportTotalLabel:"Delivered orders total",
+    reportCountLabel:"Delivered orders", reportCancelledLabel:"Cancelled (excluded from total)",
+    retry:"Retry", retryNow:"Retry now",
+    filtersAria:"Filter orders by status",
+    searchPlaceholder:"Search by code, table or name…", searchAria:"Search for an order",
+    sound:"Sound alert", sync:"Refresh", queueAria:"Order queue", langAria:"Language",
+    accountFallback:"Staff account",
+    status_nuovo:"New", status_preparazione:"In preparation", status_pronto:"Ready",
+    status_completato:"Delivered", status_annullato:"Cancelled",
+    next_nuovo:"Accept and prepare", next_preparazione:"Mark as ready",
+    next_pronto:"Delivered — close order",
+    filter_attivi:"Active", filter_nuovo:"New", filter_preparazione:"In preparation",
+    filter_pronto:"Ready", filter_chiusi:"Closed",
+    takeaway:"Takeaway", table:"Table", atTable:"At the table",
+    nameLabel:"Name", pickupLabel:"Pickup at", phoneLabel:"Tel.",
+    arrivedAt:function(time){ return "Arrived at " + time; },
+    arrivedOn:function(day, time){ return "Arrived on " + day + " at " + time; },
+    arrivedUnknown:"Arrival time unavailable",
+    timesAria:"Order times", timeCreated:"Created", timeAccepted:"Accepted",
+    timeReady:"Ready", timeDelivered:"Delivered",
+    waitJust:"just arrived",
+    waitMins:function(m){ return "waiting " + m + " min"; },
+    waitHours:function(h, m){ return "waiting " + h + " h" + (m ? " " + m + " min" : ""); },
+    waitDays:function(d){ return "waiting " + d + (d === 1 ? " day" : " days"); },
+    noItems:"No items recorded",
+    confirmCancel:function(code, dest){ return "Cancel order " + code + " for " + dest + "?"; },
+    cancelYes:"Yes, cancel", cancelNo:"No, keep it", updating:"Updating…",
+    reopen:"Reopen order", back:"Go back", cancelOrder:"Cancel order",
+    kitchenNotes:"Kitchen notes", total:"Total",
+    emptyConnTitle:"Can't connect to Supabase",
+    emptyConnBody:function(err){ return "The orders table could not be loaded (" + err + "). Check the connection and the read policies, then try again: the page keeps retrying on its own every 5 seconds anyway."; },
+    emptyLoadTitle:"Loading orders…",
+    emptyLoadBody:"Reading the real orders from the Supabase orders table.",
+    emptySearchTitle:"No orders found",
+    emptySearchBody:function(q){ return "No order matches “" + q + "” in this view. Check the order number, table or name."; },
+    emptyActiveTitle:"Queue empty, oven free",
+    emptyActiveBody:"There are no active orders in the database. When a customer places an order, it appears here automatically within a few seconds.",
+    emptyViewTitle:"Nothing in this view",
+    emptyViewBody:"There are no orders with this status right now.",
+    connConnected:function(time){ return "Connected to Supabase" + (time ? " · updated at " + time : ""); },
+    connUpdating:"Refreshing from Supabase…", connConnecting:"Connecting to Supabase…",
+    connLost:"Connection lost · showing the last orders received · retrying automatically",
+    connFailed:"Connection to Supabase failed · retrying automatically",
+    toastNewOrder:function(code, dest){ return "New order " + code + " · " + dest; },
+    toastNewOrders:function(n){ return n + " new orders arrived"; },
+    toastSyncBusy:"Refresh already in progress", toastSynced:"Orders refreshed from Supabase",
+    toastSyncFailed:function(err){ return "Refresh failed: " + err; },
+    toastLoginOk:"Signed in",
+    toastSoundOn:"Sound alert on: it will ring for every new order",
+    toastSoundOff:"Sound alert off",
+    toastStatusMoved:function(code, dest, label){ return code + " · " + dest + " → " + label; },
+    toastStatusBack:function(code, label){ return code + " moved back to: " + label; },
+    toastCancelled:function(code){ return "Order " + code + " cancelled"; },
+    toastStatusFailed:function(err){ return "Status not updated on Supabase: " + err; },
+    loginMissing:"Enter your email and password to sign in.",
+    loginCheckingSession:"Checking saved session…",
+    loginCheckingCreds:"Checking credentials…",
+    loggedOut:"You have signed out of the management area. Sign in again to see the orders.",
+    sessionExpired:"Your session has expired. Sign in again to see the orders.",
+    sessionExpiredShort:"Your session has expired. Sign in again.",
+    sessionNoRenew:"Your session has expired and could not be renewed. Sign in again.",
+    sessionInvalid:"Supabase did not return a valid session. Sign in again.",
+    sessionInvalidShort:"Supabase did not return a valid session",
+    authInvalidCreds:"Incorrect email or password. Check your details and try again.",
+    authNotConfirmed:"This account is not confirmed in Supabase yet. Confirm it from the dashboard and try again.",
+    authRate:"Too many sign-in attempts. Wait a few minutes and try again.",
+    authNetwork:"Connection failed. Check the network and try again.",
+    authTimeout:"The sign-in request took too long. Try again.",
+    authGeneric:"Sign-in failed. Check your email and password and try again.",
+    friendlyExpired:"session expired: sign in again",
+    friendlyPerms:"the staff account has no permissions on the orders table: check GRANT and RLS policies for the authenticated role",
+    friendlyTable:"orders table not found or not exposed in the Supabase Data API",
+    friendlyNetwork:"network error",
+    supabaseError:function(status){ return "Supabase responded with error " + status; },
+    requestTimeout:"request timed out",
+    unexpectedOrders:"unexpected response from the orders table",
+    patchNotConfirmed:"Supabase did not confirm the update",
+    patchUnexpected:"unexpected response after the update",
+    reportPickDates:"Choose both dates for the period.",
+    reportBadRange:"The start date is after the end date: check the period.",
+    reportLoading:"Loading closed orders…",
+    reportPeriod:function(range, time){ return "Period: " + range + " · updated at " + time; },
+    reportFailed:function(err){ return "Report not loaded: " + err; },
+    menuTitle:"Menu", menuReload:"Reload menu", menuAddTitle:"Add an item",
+    menuAddSubmit:"Add to menu", menuName:"Name", menuPrice:"Price (€)",
+    menuCategory:"Category", menuDescIt:"Description (Italian)", menuDescEn:"Description (English)",
+    menuImage:"Photo URL", menuSort:"Display order",
+    cat_classic:"Classic pizzas", cat_special:"Special pizzas", cat_drinks:"Drinks", cat_desserts:"Desserts",
+    menuAvailable:"Available", menuUnavailable:"Sold out", menuSave:"Save changes",
+    menuDelete:"Delete", menuSaving:"Saving…",
+    menuConfirmDelete:function(name){ return "Permanently delete \u201c" + name + "\u201d from the menu?"; },
+    menuDeleteYes:"Yes, delete", menuDeleteNo:"No, keep it",
+    menuLoading:"Loading menu from the database…",
+    menuLoaded:function(n){ return n + (n === 1 ? " menu item" : " menu items") + " · changes apply to customers right away"; },
+    menuEmpty:"The menu is empty: add the first item above.",
+    menuFailed:function(err){ return "Menu not loaded: " + err; },
+    menuTableMissing:"menu_items table not found: create it in Supabase with the provided SQL, then retry",
+    menuPerms:"the staff account has no permissions on the menu_items table: check GRANT and RLS policies for the authenticated role",
+    menuNeedNamePrice:"Enter at least a name and a valid price (0 or more).",
+    toastMenuAdded:function(name){ return "\u201c" + name + "\u201d added to the menu"; },
+    toastMenuSaved:function(name){ return "\u201c" + name + "\u201d updated"; },
+    toastMenuDeleted:function(name){ return "\u201c" + name + "\u201d deleted from the menu"; },
+    toastMenuAvail:function(name, on){ return "\u201c" + name + "\u201d is now " + (on ? "available" : "sold out"); },
+    toastMenuFailed:function(err){ return "Menu operation failed: " + err; },
+  }
+};
+function t(key){
+  var value = (STR[lang] && STR[lang][key]) || STR.it[key] || key;
+  if(typeof value === "function") return value.apply(null, Array.prototype.slice.call(arguments, 1));
+  return value;
+}
+function locale(){ return lang === "en" ? "en-GB" : "it-IT"; }
+function statusLabel(status){ return t("status_" + status); }
+function nextLabel(status){ return t("next_" + status); }
+function filterLabel(id){ return t("filter_" + id); }
+/* Testi dinamici correnti, tenuti come funzioni così al cambio lingua
+   si ri-renderizzano nella nuova lingua senza perdere lo stato. */
+var connState = "loading";
+var connRender = function(){ return t("listenInitial"); };
+var reportStatusRender = null;
+var reportStatusIsError = false;
+var lastReport = null;
+var loginBusyState = false;
+var loginBusyRender = null;
+var loginMsgRender = null;
+var loginMsgIsError = false;
+function renderLoginTexts(){
+  $("loginSubmit").textContent = loginBusyState ? t("loginBusy") : t("loginSubmit");
+  var statusText = loginBusyState && loginBusyRender ? loginBusyRender()
+    : (!loginMsgIsError && loginMsgRender ? loginMsgRender() : "");
+  $("loginStatus").textContent = statusText;
+  $("loginStatus").hidden = !statusText;
+  var errorText = loginMsgIsError && loginMsgRender ? loginMsgRender() : "";
+  $("loginError").textContent = errorText;
+  $("loginError").hidden = !errorText;
+}
+function setLoginError(renderFn){
+  loginMsgRender = renderFn;
+  loginMsgIsError = true;
+  renderLoginTexts();
+}
+function renderReportFigures(){
+  if(!lastReport) return;
+  $("reportTotal").textContent = euro(lastReport.total);
+  $("reportCount").textContent = lastReport.count;
+  $("reportCancelled").textContent = lastReport.cancelled;
+}
+function applyLanguage(){
+  document.documentElement.lang = lang;
+  $("langName").textContent = lang === "en" ? "English" : "Italiano";
+  $("langBtn").setAttribute("aria-label", t("langAria"));
+  $("langMenu").setAttribute("aria-label", t("langAria"));
+  Array.prototype.forEach.call($("langMenu").querySelectorAll("[data-lang]"), function(b){
+    var on = b.getAttribute("data-lang") === lang;
+    b.setAttribute("aria-selected", on ? "true" : "false");
+    b.querySelector(".check").textContent = on ? "✓" : "";
+  });
+  $("staffBadge").textContent = t("staffBadge");
+  $("logoutBtn").textContent = logoutInFlight ? t("loggingOut") : t("logout");
+  $("clockLabel").textContent = t("clockLabel");
+  $("loginTitle").textContent = t("loginTitle");
+  $("loginEmailLabel").textContent = t("email");
+  $("loginPasswordLabel").textContent = t("password");
+  $("introTitle").textContent = t("introTitle");
+  $("qrLink").href = "qr.html?lang=" + lang;
+  $("statsBox").setAttribute("aria-label", t("statsAria"));
+  $("statNuoviLabel").textContent = t("statNuovi");
+  $("statPrepLabel").textContent = t("statPrep");
+  $("statProntiLabel").textContent = t("statPronti");
+  $("statAttiviLabel").textContent = t("statAttivi");
+  $("reportTitle").textContent = t("reportTitle");
+  $("reportPresets").setAttribute("aria-label", t("presetsAria"));
+  Array.prototype.forEach.call($("reportPresets").querySelectorAll("[data-preset]"), function(b){
+    b.textContent = t("preset_" + b.dataset.preset);
+  });
+  $("reportFromLabel").textContent = t("from");
+  $("reportToLabel").textContent = t("to");
+  $("reportTotalLabel").textContent = t("reportTotalLabel");
+  $("reportCountLabel").textContent = t("reportCountLabel");
+  $("reportCancelledLabel").textContent = t("reportCancelledLabel");
+  $("reportRetry").textContent = t("retry");
+  $("filters").setAttribute("aria-label", t("filtersAria"));
+  $("search").placeholder = t("searchPlaceholder");
+  $("search").setAttribute("aria-label", t("searchAria"));
+  $("soundLabel").textContent = t("sound");
+  $("syncLabel").textContent = t("sync");
+  $("queue").setAttribute("aria-label", t("queueAria"));
+  renderMenuTexts();
+  if(session && !session.user_email) $("accountEmail").textContent = t("accountFallback");
+  $("listenDot").className = "dot" + (connState ? " " + connState : "");
+  $("listenText").textContent = connRender ? connRender() : "";
+  if(reportStatusRender) setReportStatus(reportStatusRender, reportStatusIsError);
+  renderReportFigures();
+  renderLoginTexts();
+  tickClock();
+  render();
+}
+function syncLangUrl(){
+  try{
+    var url = new URL(window.location.href);
+    url.searchParams.set("lang", lang);
+    window.history.replaceState(null, "", url.toString());
+  }catch(e){}
+}
+function setLang(next){
+  if(next !== "en" && next !== "it") return;
+  lang = next;
+  try{ window.localStorage.setItem(LANG_STORAGE_KEY, lang); }catch(e){}
+  syncLangUrl();
+  applyLanguage();
+}
+
 
 /* ---------- Menu di esempio (stesse voci della pagina clienti) ---------- */
 var ITEMS = {
@@ -350,21 +802,22 @@ var ITEMS = {
   "panna-cotta":{name:"Panna cotta ai frutti di bosco",cat:"Dolci",price:5.00}
 };
 
-/* Le chiavi interne restano brevi; nel database scriviamo gli stati
-   leggibili concordati: nuovo / in preparazione / pronto / consegnato / annullato. */
+/* Le chiavi interne restano brevi; nel database (tabella orders, colonna
+   status) scriviamo i valori inglesi: new / preparing / ready / delivered /
+   cancelled. */
 var STATUS = {
-  nuovo:       {label:"Nuovo",           db:"nuovo",           next:"preparazione", nextLabel:"Accetta e prepara",          btnClass:""},
-  preparazione:{label:"In preparazione", db:"in preparazione", next:"pronto",       nextLabel:"Segna come pronto",          btnClass:"to-pronto"},
-  pronto:      {label:"Pronto",          db:"pronto",          next:"completato",   nextLabel:"Consegnato — chiudi ordine", btnClass:"to-chiuso"},
-  completato:  {label:"Consegnato",      db:"consegnato",      next:null,           nextLabel:null,                         btnClass:""},
-  annullato:   {label:"Annullato",       db:"annullato",       next:null,           nextLabel:null,                         btnClass:""}
+  nuovo:       {db:"new",       next:"preparazione", btnClass:""},
+  preparazione:{db:"preparing", next:"pronto",       btnClass:"to-pronto"},
+  pronto:      {db:"ready",     next:"completato",   btnClass:"to-chiuso"},
+  completato:  {db:"delivered", next:null,           btnClass:""},
+  annullato:   {db:"cancelled", next:null,           btnClass:""}
 };
 var STATUS_ALIASES = {
-  "nuovo":"nuovo", "ricevuto":"nuovo", "in attesa":"nuovo",
-  "preparazione":"preparazione", "in preparazione":"preparazione", "in forno":"preparazione",
-  "pronto":"pronto", "pronta":"pronto",
-  "consegnato":"completato", "completato":"completato", "chiuso":"completato",
-  "annullato":"annullato", "cancellato":"annullato"
+  "new":"nuovo",
+  "preparing":"preparazione",
+  "ready":"pronto",
+  "delivered":"completato",
+  "cancelled":"annullato"
 };
 function normalizeStatus(value){
   var key = String(value == null ? "nuovo" : value).trim().toLowerCase().replace(/[_-]+/g, " ");
@@ -372,11 +825,7 @@ function normalizeStatus(value){
 }
 var PREV = {preparazione:"nuovo", pronto:"preparazione", completato:"pronto", annullato:"nuovo"};
 var FILTERS = [
-  {id:"attivi",      label:"Attivi"},
-  {id:"nuovo",       label:"Nuovi"},
-  {id:"preparazione",label:"In preparazione"},
-  {id:"pronto",      label:"Pronti"},
-  {id:"chiusi",      label:"Chiusi"}
+  {id:"attivi"}, {id:"nuovo"}, {id:"preparazione"}, {id:"pronto"}, {id:"chiusi"}
 ];
 
 /* ---------- Stato ---------- */
@@ -407,10 +856,20 @@ var reportQueued = false;
 var reportLoadedKey = "";
 var reportRefreshTimer = null;
 var reportDirty = false;
+var menuItems = [];
+var menuLoaded = false;
+var menuInFlight = false;
+var menuPending = {};
+var menuConfirmDeleteId = null;
+var menuStatusRender = null;
+var menuStatusIsError = false;
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
-function euro(n){ return Number(n||0).toFixed(2).replace(".",",") + " €"; }
+function euro(n){
+  var amount = Number(n||0).toFixed(2);
+  return lang === "en" ? "€" + amount : amount.replace(".", ",") + " €";
+}
 function numberValue(value){
   if(typeof value === "number") return isFinite(value) ? value : null;
   if(value == null || value === "") return null;
@@ -418,13 +877,27 @@ function numberValue(value){
   return isFinite(n) ? n : null;
 }
 function timeOf(ts){
-  return new Date(ts).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Rome"});
+  return new Date(ts).toLocaleTimeString(locale(),{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Rome"});
 }
 function arrivedLabel(ts){
-  if(!isFinite(ts)) return "orario di arrivo non disponibile";
-  var day = new Date(ts).toLocaleDateString("it-IT",{timeZone:"Europe/Rome"});
-  var today = new Date().toLocaleDateString("it-IT",{timeZone:"Europe/Rome"});
-  return day === today ? "alle " + timeOf(ts) : "il " + day + " alle " + timeOf(ts);
+  if(!isFinite(ts)) return t("arrivedUnknown");
+  var day = new Date(ts).toLocaleDateString(locale(),{timeZone:"Europe/Rome"});
+  var today = new Date().toLocaleDateString(locale(),{timeZone:"Europe/Rome"});
+  return day === today ? t("arrivedAt", timeOf(ts)) : t("arrivedOn", day, timeOf(ts));
+}
+/* Destinazione e dettagli sono composti dai campi del database al momento
+   del rendering, così seguono la lingua; nome, telefono e orario restano
+   quelli registrati nell'ordine. */
+function destOf(o){
+  if(o.takeaway) return t("takeaway") + (o.name ? " — " + o.name : "");
+  return o.hasTable ? t("table") + " " + o.table : t("atTable");
+}
+function detailOf(o){
+  var parts = [];
+  if(!o.takeaway && o.name) parts.push(t("nameLabel") + ": " + o.name);
+  if(o.pickup) parts.push(t("pickupLabel") + " " + o.pickup);
+  if(o.phone) parts.push(t("phoneLabel") + " " + o.phone);
+  return parts.join(" · ");
 }
 function isActive(o){ return o.status==="nuovo" || o.status==="preparazione" || o.status==="pronto"; }
 function lineTotal(l){
@@ -449,7 +922,8 @@ function toast(msg){
    gli ordini usiamo invece l'access token dell'account del personale autenticato. */
 var SUPABASE_URL = "https://efemlxggdaakkgqmajuf.supabase.co";
 var SUPABASE_KEY = "sb_publishable_WC4Sbeyy7NM_GvdkhQhubw_b1lV6kxH";
-var ORDERS_ENDPOINT = SUPABASE_URL + "/rest/v1/ordini";
+var ORDERS_ENDPOINT = SUPABASE_URL + "/rest/v1/orders";
+var MENU_ENDPOINT = SUPABASE_URL + "/rest/v1/menu_items";
 var AUTH_TOKEN_ENDPOINT = SUPABASE_URL + "/auth/v1/token";
 var AUTH_LOGOUT_ENDPOINT = SUPABASE_URL + "/auth/v1/logout";
 /* Chiave condivisa con qr.html: il login fatto qui vale anche lì (e viceversa). */
@@ -478,7 +952,7 @@ function parseSupabaseResponse(response){
       var message = data && typeof data === "object"
         ? (data.msg || data.message || data.error_description || data.error || data.hint)
         : "";
-      var error = new Error(message || ("Supabase ha risposto con errore " + response.status));
+      var error = new Error(message || t("supabaseError", response.status));
       if(data && typeof data === "object") error.code = data.error_code || data.code;
       error.status = response.status;
       throw error;
@@ -487,7 +961,7 @@ function parseSupabaseResponse(response){
   });
 }
 function normalizeRequestError(err){
-  if(err && err.name === "AbortError") return new Error("tempo scaduto durante la richiesta");
+  if(err && err.name === "AbortError") return new Error(t("requestTimeout"));
   return err;
 }
 function authRequest(grantType, body){
@@ -554,7 +1028,7 @@ function sessionIsFresh(bufferMs){
   return !!(session && session.access_token && session.expires_at_ms > Date.now() + bufferMs);
 }
 function authExpiredError(message){
-  var error = new Error(message || "La sessione è scaduta. Accedi di nuovo.");
+  var error = new Error(message || t("sessionExpiredShort"));
   error.authExpired = true;
   return error;
 }
@@ -600,7 +1074,7 @@ function refreshSession(){
   refreshPromise = authRequest("refresh_token", {refresh_token:refreshToken})
     .then(function(data){
       var nextSession = normalizeSession(data, fallbackEmail);
-      if(!nextSession) throw authExpiredError("Supabase non ha restituito una sessione valida. Accedi di nuovo.");
+      if(!nextSession) throw authExpiredError(t("sessionInvalid"));
       if(generation !== authGeneration || !session || session.refresh_token !== refreshToken){
         throw authExpiredError();
       }
@@ -609,7 +1083,7 @@ function refreshSession(){
     })
     .catch(function(err){
       if(generation === authGeneration && isInvalidRefreshError(err)){
-        expireSession("La sessione è scaduta. Accedi di nuovo per vedere gli ordini.");
+        expireSession(function(){ return t("sessionExpired"); });
         throw authExpiredError();
       }
       throw err;
@@ -634,7 +1108,7 @@ function ensureValidSession(forceRefresh){
       scheduleSessionRefresh(30000);
       return session;
     }
-    expireSession("La sessione è scaduta e non è stato possibile rinnovarla. Accedi di nuovo.");
+    expireSession(function(){ return t("sessionNoRenew"); });
     throw authExpiredError();
   });
 }
@@ -667,13 +1141,13 @@ function supabaseRequest(url, options, retryAfterRefresh){
   });
 }
 function friendlyError(err){
-  if(err && err.authExpired) return "sessione scaduta: accedi di nuovo";
-  var message = err && err.message ? err.message : "errore di rete";
+  if(err && err.authExpired) return t("friendlyExpired");
+  var message = err && err.message ? err.message : t("friendlyNetwork");
   if((err && err.code === "42501") || /permission denied/i.test(message)){
-    return "l’account del personale non ha i permessi sulla tabella ordini: controlla GRANT e policy RLS per il ruolo authenticated";
+    return t("friendlyPerms");
   }
   if(err && err.code === "PGRST205"){
-    return "tabella ordini non trovata o non esposta nella Data API di Supabase";
+    return t("friendlyTable");
   }
   return message;
 }
@@ -681,21 +1155,21 @@ function authErrorMessage(err){
   var code = String(err && err.code || "").toLowerCase();
   var message = String(err && err.message || "").toLowerCase();
   if(code === "invalid_credentials" || message.indexOf("invalid login credentials") !== -1){
-    return "Email o password non corretti. Controlla i dati e riprova.";
+    return t("authInvalidCreds");
   }
   if(code === "email_not_confirmed" || message.indexOf("email not confirmed") !== -1){
-    return "Questo account non è ancora confermato in Supabase. Confermalo dalla dashboard e riprova.";
+    return t("authNotConfirmed");
   }
   if(err && err.status === 429 || code.indexOf("rate") !== -1 || message.indexOf("rate limit") !== -1){
-    return "Troppi tentativi di accesso. Aspetta qualche minuto e riprova.";
+    return t("authRate");
   }
   if(message.indexOf("failed to fetch") !== -1 || message.indexOf("network") !== -1){
-    return "Connessione non riuscita. Controlla la rete e riprova.";
+    return t("authNetwork");
   }
-  if(message.indexOf("tempo scaduto") !== -1){
-    return "La richiesta di accesso ha impiegato troppo tempo. Riprova.";
+  if(message.indexOf("tempo scaduto") !== -1 || message.indexOf("timed out") !== -1){
+    return t("authTimeout");
   }
-  return "Accesso non riuscito. Controlla email e password e riprova.";
+  return t("authGeneric");
 }
 function firstDefined(){
   for(var i=0;i<arguments.length;i++){
@@ -708,25 +1182,25 @@ function normalizeLine(raw, fallbackId){
     return {id:"", name:raw, cat:"", qty:1, unitPrice:null, total:null};
   }
   if(!raw || typeof raw !== "object") return null;
-  var id = String(firstDefined(raw.id, raw.item_id, raw.codice, fallbackId, ""));
+  var id = String(firstDefined(raw.id, raw.item_id, fallbackId, ""));
   var menuItem = ITEMS[id] || null;
-  var qty = parseInt(firstDefined(raw.quantita, raw["quantità"], raw.qty, raw.qta, raw.quantity, raw.numero), 10);
+  var qty = parseInt(firstDefined(raw.quantity, raw.qty), 10);
   if(!isFinite(qty)) qty = 1;
   if(qty <= 0) return null;
   var unitPrice = numberValue(firstDefined(
-    raw.prezzo_unitario, raw.prezzoUnitario, raw.unit_price, raw.unitPrice, raw.prezzo, raw.price
+    raw.unit_price, raw.unitPrice, raw.price
   ));
   if(unitPrice === null && menuItem) unitPrice = menuItem.price;
   return {
     id:id,
-    name:String(firstDefined(raw.nome, raw.name, raw.titolo, raw.descrizione, menuItem ? menuItem.name : null, id, "Articolo")),
-    cat:String(firstDefined(raw.categoria, raw.cat, raw.category, menuItem ? menuItem.cat : null, "")),
+    name:String(firstDefined(raw.name, menuItem ? menuItem.name : null, id, "Articolo")),
+    cat:String(firstDefined(raw.category, raw.cat, menuItem ? menuItem.cat : null, "")),
     qty:qty,
     unitPrice:unitPrice,
-    total:numberValue(firstDefined(raw.totale, raw.subtotale, raw.totale_riga, raw.line_total, raw.total))
+    total:numberValue(firstDefined(raw.line_total, raw.subtotal, raw.total))
   };
 }
-function normalizeArticoli(raw){
+function normalizeItems(raw){
   var value = raw;
   while(typeof value === "string"){
     try{ value = JSON.parse(value); }catch(e){ return []; }
@@ -735,7 +1209,7 @@ function normalizeArticoli(raw){
     return value.map(function(item){ return normalizeLine(item, ""); }).filter(Boolean);
   }
   if(value && typeof value === "object"){
-    if(value.id || value.item_id || value.codice || value.nome || value.name){
+    if(value.id || value.item_id || value.name){
       var single = normalizeLine(value, "");
       return single ? [single] : [];
     }
@@ -743,56 +1217,63 @@ function normalizeArticoli(raw){
       var item = value[id];
       if(typeof item === "number") return normalizeLine({id:id, qty:item}, id);
       if(item && typeof item === "object") return normalizeLine(item, id);
-      return normalizeLine({id:id, nome:String(item)}, id);
+      return normalizeLine({id:id, name:String(item)}, id);
     }).filter(Boolean);
   }
   return [];
 }
 function normalizeOrder(row){
   if(!row || row.id === undefined || row.id === null) return null;
-  var tipo = String(row.tipo || "").trim().toLowerCase();
-  var table = parseInt(row.tavolo, 10);
+  var type = String(row.type || "").trim().toLowerCase();
+  var table = parseInt(row.table_number, 10);
   var hasTable = isFinite(table);
-  var takeaway = tipo.indexOf("asporto") !== -1 || (!hasTable && tipo.indexOf("tavolo") === -1);
-  var name = String(row.nome || "").trim();
-  var phone = String(row.telefono || "").trim();
-  var pickup = String(row.orario_ritiro || "").trim();
-  var dest = takeaway
-    ? ("Asporto" + (name ? " — " + name : ""))
-    : (hasTable ? "Tavolo " + table : "Al tavolo");
-  var detailParts = [];
-  if(!takeaway && name) detailParts.push("Nome: " + name);
-  if(pickup) detailParts.push("Ritiro alle " + pickup);
-  if(phone) detailParts.push("Tel. " + phone);
-  var createdAt = Date.parse(row.creato_il);
-  var lines = normalizeArticoli(row.articoli);
+  var takeaway = type === "takeaway" || (!hasTable && type !== "table");
+  var name = String(row.name || "").trim();
+  var phone = String(row.phone || "").trim();
+  var pickup = String(row.pickup_time || "").trim();
+  var createdAt = Date.parse(row.created_at);
+  var acceptedAt = Date.parse(row.accepted_at);
+  var readyAt = Date.parse(row.prepared_at);
+  var deliveredAt = Date.parse(row.delivered_at);
+  var lines = normalizeItems(row.items);
   var order = {
     uid:String(row.id),
     code:"#" + row.id,
-    dest:dest,
-    detail:detailParts.join(" · "),
-    status:normalizeStatus(row.stato),
+    takeaway:takeaway,
+    table:table,
+    hasTable:hasTable,
+    name:name,
+    phone:phone,
+    pickup:pickup,
+    status:normalizeStatus(row.status),
     createdAt:isFinite(createdAt) ? createdAt : null,
+    acceptedAt:isFinite(acceptedAt) ? acceptedAt : null,
+    readyAt:isFinite(readyAt) ? readyAt : null,
+    deliveredAt:isFinite(deliveredAt) ? deliveredAt : null,
     lines:lines,
-    note:String(row.note || "").trim(),
-    total:numberValue(row.totale)
+    note:String(row.notes || "").trim(),
+    total:numberValue(row.total)
   };
+  /* La ricerca funziona in entrambe le lingue, qualunque sia quella attiva. */
   order.searchText = [
-    order.code, order.dest, order.detail, order.note, tipo,
+    order.code, "tavolo table asporto takeaway",
+    hasTable ? String(table) : "", name, phone, pickup, order.note, type,
     lines.map(function(l){ return l.name; }).join(" ")
   ].join(" ").toLowerCase();
   return order;
 }
 function signatureOf(list){ return JSON.stringify(list); }
-function setConnection(state, text){
+function setConnection(state, renderFn){
+  connState = state;
+  connRender = renderFn;
   $("listenDot").className = "dot" + (state ? " " + state : "");
-  $("listenText").textContent = text;
+  $("listenText").textContent = renderFn ? renderFn() : "";
 }
 function connectionSuccessText(){
   var time = lastSyncAt
-    ? new Date(lastSyncAt).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",second:"2-digit",timeZone:"Europe/Rome"})
+    ? new Date(lastSyncAt).toLocaleTimeString(locale(),{hour:"2-digit",minute:"2-digit",second:"2-digit",timeZone:"Europe/Rome"})
     : "";
-  return "Collegato a Supabase" + (time ? " · aggiornato alle " + time : "");
+  return t("connConnected", time);
 }
 function applyOrders(rows, announceNew){
   var normalized = rows.map(normalizeOrder).filter(Boolean);
@@ -800,7 +1281,12 @@ function applyOrders(rows, announceNew){
   orders.forEach(function(o){ previousById[o.uid] = o; });
   normalized.forEach(function(o){
     /* Mentre una PATCH è in corso, un polling non deve far tornare indietro lo stato. */
-    if(pendingStatus[o.uid] && previousById[o.uid]) o.status = previousById[o.uid].status;
+    if(pendingStatus[o.uid] && previousById[o.uid]){
+      o.status = previousById[o.uid].status;
+      o.acceptedAt = previousById[o.uid].acceptedAt;
+      o.readyAt = previousById[o.uid].readyAt;
+      o.deliveredAt = previousById[o.uid].deliveredAt;
+    }
   });
   var newOrders = announceNew
     ? normalized.filter(function(o){ return !knownIds[o.uid]; })
@@ -815,8 +1301,8 @@ function applyOrders(rows, announceNew){
   if(newOrders.length){
     newOrders.forEach(function(o){ freshUids[o.uid] = true; });
     toast(newOrders.length === 1
-      ? "Nuovo ordine " + newOrders[0].code + " · " + newOrders[0].dest
-      : "Arrivati " + newOrders.length + " nuovi ordini");
+      ? t("toastNewOrder", newOrders[0].code, destOf(newOrders[0]))
+      : t("toastNewOrders", newOrders.length));
     beep();
     setTimeout(function(){
       newOrders.forEach(function(o){ delete freshUids[o.uid]; });
@@ -829,7 +1315,7 @@ function loadOrders(manual){
   if(!session) return Promise.resolve(false);
   if(loadInFlight){
     if(loadGeneration !== authGeneration) loadQueued = true;
-    else if(manual) toast("Aggiornamento già in corso");
+    else if(manual) toast(t("toastSyncBusy"));
     return Promise.resolve(false);
   }
   var generation = authGeneration;
@@ -837,29 +1323,28 @@ function loadOrders(manual){
   loadInFlight = true;
   $("syncBtn").setAttribute("aria-busy", "true");
   if(manual || !hasLoaded){
-    setConnection("loading", manual ? "Aggiornamento da Supabase…" : "Collegamento a Supabase…");
+    setConnection("loading", function(){ return t(manual ? "connUpdating" : "connConnecting"); });
   }
-  return supabaseRequest(ORDERS_ENDPOINT + "?order=creato_il.desc", {method:"GET"})
+  return supabaseRequest(ORDERS_ENDPOINT + "?order=created_at.desc", {method:"GET"})
     .then(function(rows){
       if(generation !== authGeneration || !session) return false;
-      if(!Array.isArray(rows)) throw new Error("risposta inattesa dalla tabella ordini");
+      if(!Array.isArray(rows)) throw new Error(t("unexpectedOrders"));
       var announceNew = hasLoaded;
       hasLoaded = true;
       connectionError = "";
       lastSyncAt = Date.now();
       applyOrders(rows, announceNew);
-      setConnection("", connectionSuccessText());
-      if(manual) toast("Ordini aggiornati da Supabase");
+      setConnection("", function(){ return connectionSuccessText(); });
+      if(manual) toast(t("toastSynced"));
       return true;
     })
     .catch(function(err){
       if(generation !== authGeneration || !session || (err && err.authExpired)) return false;
       connectionError = friendlyError(err);
-      setConnection("off", hasLoaded
-        ? "Connessione interrotta · mostro gli ultimi ordini ricevuti · riprovo automaticamente"
-        : "Connessione a Supabase non riuscita · riprovo automaticamente");
+      var wasLoaded = hasLoaded;
+      setConnection("off", function(){ return t(wasLoaded ? "connLost" : "connFailed"); });
       if(!hasLoaded) render();
-      if(manual) toast("Aggiornamento non riuscito: " + connectionError);
+      if(manual) toast(t("toastSyncFailed", connectionError));
       return false;
     })
     .then(function(result){
@@ -873,17 +1358,48 @@ function loadOrders(manual){
       return result;
     });
 }
-function patchStatus(order, status){
+/* Ogni transizione registra il suo momento in database:
+   preparing -> accepted_at, ready -> prepared_at,
+   delivered -> delivered_at. Tornando indietro di stato, i timestamp
+   degli stati successivi vengono azzerati (null), così in tabella resta
+   solo la storia coerente con lo stato attuale. L'annullamento non ha un
+   timestamp dedicato: i tempi già registrati restano come sono, e se
+   l'ordine viene riaperto (torna nuovo) vengono azzerati tutti. */
+function statusTimePayload(status){
+  var nowIso = new Date().toISOString();
+  var payload = {status:STATUS[status].db};
+  if(status === "nuovo"){
+    payload.accepted_at = null;
+    payload.prepared_at = null;
+    payload.delivered_at = null;
+  }else if(status === "preparazione"){
+    payload.accepted_at = nowIso;
+    payload.prepared_at = null;
+    payload.delivered_at = null;
+  }else if(status === "pronto"){
+    payload.prepared_at = nowIso;
+    payload.delivered_at = null;
+  }else if(status === "completato"){
+    payload.delivered_at = nowIso;
+  }
+  return payload;
+}
+function applyTimePayload(order, payload){
+  if("accepted_at" in payload) order.acceptedAt = payload.accepted_at ? Date.parse(payload.accepted_at) : null;
+  if("prepared_at" in payload) order.readyAt = payload.prepared_at ? Date.parse(payload.prepared_at) : null;
+  if("delivered_at" in payload) order.deliveredAt = payload.delivered_at ? Date.parse(payload.delivered_at) : null;
+}
+function patchStatus(order, status, payload){
   return supabaseRequest(ORDERS_ENDPOINT + "?id=eq." + encodeURIComponent(order.uid), {
     method:"PATCH",
     headers:{"Content-Type":"application/json", "Prefer":"return=representation"},
-    body:JSON.stringify({stato:STATUS[status].db})
+    body:JSON.stringify(payload || statusTimePayload(status))
   }).then(function(rows){
     if(!Array.isArray(rows) || !rows.length){
-      throw new Error("Supabase non ha confermato l'aggiornamento");
+      throw new Error(t("patchNotConfirmed"));
     }
     var updated = normalizeOrder(rows[0]);
-    if(!updated) throw new Error("risposta inattesa dopo l'aggiornamento");
+    if(!updated) throw new Error(t("patchUnexpected"));
     return updated;
   });
 }
@@ -911,50 +1427,56 @@ function clearOrderState(){
   $("reportTotal").textContent = "—";
   $("reportCount").textContent = "—";
   $("reportCancelled").textContent = "—";
-  setReportStatus("", false);
+  lastReport = null;
+  setReportStatus(null, false);
+  menuItems = [];
+  menuLoaded = false;
+  menuPending = {};
+  menuConfirmDeleteId = null;
+  setMenuStatus(null, false);
+  renderMenu();
   renderFilters();
   renderStats();
 }
-function setLoginBusy(busy, statusText){
+function setLoginBusy(busy, renderFn){
+  loginBusyState = busy;
+  loginBusyRender = typeof renderFn === "function" ? renderFn : null;
   $("loginEmail").disabled = busy;
   $("loginPassword").disabled = busy;
   $("loginSubmit").disabled = busy;
-  $("loginSubmit").textContent = busy ? "Accesso in corso…" : "Accedi a Manage";
-  $("loginStatus").textContent = statusText || "";
-  $("loginStatus").hidden = !statusText;
+  renderLoginTexts();
 }
-function showLogin(message, isError){
+function showLogin(renderFn, isError){
   $("appView").hidden = true;
   $("loginView").hidden = false;
   $("account").hidden = true;
   $("accountEmail").textContent = "";
   $("loginPassword").value = "";
-  setLoginBusy(false, "");
-  $("loginError").textContent = isError && message ? message : "";
-  $("loginError").hidden = !(isError && message);
-  $("loginStatus").textContent = !isError && message ? message : "";
-  $("loginStatus").hidden = !(!isError && message);
+  loginMsgRender = typeof renderFn === "function" ? renderFn : null;
+  loginMsgIsError = !!isError;
+  setLoginBusy(false, null);
 }
 function showApp(){
   $("loginView").hidden = true;
   $("appView").hidden = false;
   $("account").hidden = false;
-  $("accountEmail").textContent = session && session.user_email ? session.user_email : "Account personale";
+  $("accountEmail").textContent = session && session.user_email ? session.user_email : t("accountFallback");
   $("loginPassword").value = "";
-  $("loginError").hidden = true;
-  $("loginStatus").hidden = true;
-  setLoginBusy(false, "");
+  loginMsgRender = null;
+  loginMsgIsError = false;
+  setLoginBusy(false, null);
   render();
   if(reportLoadedKey !== currentReportKey()) loadReport();
+  if(!menuLoaded) loadMenu();
 }
-function expireSession(message){
+function expireSession(renderFn){
   authGeneration++;
   clearStoredSession();
   clearOrderState();
   logoutInFlight = false;
   $("logoutBtn").disabled = false;
-  $("logoutBtn").textContent = "Esci";
-  showLogin(message || "La sessione è scaduta. Accedi di nuovo per vedere gli ordini.", true);
+  $("logoutBtn").textContent = t("logout");
+  showLogin(typeof renderFn === "function" ? renderFn : function(){ return t("sessionExpired"); }, true);
 }
 function initializeAuth(){
   session = readStoredSession();
@@ -970,7 +1492,7 @@ function initializeAuth(){
   }
   var generation = authGeneration;
   showLogin();
-  setLoginBusy(true, "Verifica della sessione salvata…");
+  setLoginBusy(true, function(){ return t("loginCheckingSession"); });
   ensureValidSession(false).then(function(){
     if(generation !== authGeneration || !session) return;
     showApp();
@@ -978,7 +1500,7 @@ function initializeAuth(){
   }).catch(function(err){
     if(generation !== authGeneration) return;
     if(!session) return; /* expireSession ha già mostrato il messaggio giusto */
-    showLogin(authErrorMessage(err), true);
+    showLogin(function(){ return authErrorMessage(err); }, true);
   });
 }
 $("loginForm").addEventListener("submit", function(e){
@@ -987,34 +1509,33 @@ $("loginForm").addEventListener("submit", function(e){
   var email = $("loginEmail").value.trim();
   var password = $("loginPassword").value;
   if(!email || !password){
-    $("loginError").textContent = "Inserisci email e password per accedere.";
-    $("loginError").hidden = false;
+    setLoginError(function(){ return t("loginMissing"); });
     (!email ? $("loginEmail") : $("loginPassword")).focus();
     return;
   }
   loginInFlight = true;
   var generation = ++authGeneration;
-  $("loginError").hidden = true;
-  setLoginBusy(true, "Verifica delle credenziali…");
+  loginMsgRender = null;
+  loginMsgIsError = false;
+  setLoginBusy(true, function(){ return t("loginCheckingCreds"); });
   authRequest("password", {email:email, password:password}).then(function(data){
     if(generation !== authGeneration) return;
     var nextSession = normalizeSession(data, email);
-    if(!nextSession) throw new Error("Supabase non ha restituito una sessione valida");
+    if(!nextSession) throw new Error(t("sessionInvalidShort"));
     clearOrderState();
     storeSession(nextSession);
     showApp();
-    toast("Accesso effettuato");
+    toast(t("toastLoginOk"));
     loadOrders(false);
   }).catch(function(err){
     if(generation !== authGeneration) return;
     $("loginPassword").value = "";
-    $("loginError").textContent = authErrorMessage(err);
-    $("loginError").hidden = false;
-    setLoginBusy(false, "");
+    setLoginError(function(){ return authErrorMessage(err); });
+    setLoginBusy(false, null);
     $("loginPassword").focus();
   }).then(function(){
     loginInFlight = false;
-    setLoginBusy(false, "");
+    setLoginBusy(false, null);
   });
 });
 $("logoutBtn").addEventListener("click", function(){
@@ -1023,7 +1544,7 @@ $("logoutBtn").addEventListener("click", function(){
   var generation = authGeneration;
   var accessToken = session.access_token;
   this.disabled = true;
-  this.textContent = "Uscita…";
+  this.textContent = t("loggingOut");
   fetchWithTimeout(AUTH_LOGOUT_ENDPOINT + "?scope=local", {
     method:"POST",
     headers:{
@@ -1041,8 +1562,8 @@ $("logoutBtn").addEventListener("click", function(){
     clearOrderState();
     logoutInFlight = false;
     $("logoutBtn").disabled = false;
-    $("logoutBtn").textContent = "Esci";
-    showLogin("Sei uscito dall’area manageriale. Accedi di nuovo per vedere gli ordini.", false);
+    $("logoutBtn").textContent = t("logout");
+    showLogin(function(){ return t("loggedOut"); }, false);
   });
 });
 
@@ -1071,9 +1592,9 @@ $("soundBtn").addEventListener("click", function(){
       if(audioCtx.state === "suspended") audioCtx.resume();
     }catch(e){ audioCtx = null; }
     beep();
-    toast("Avviso sonoro attivo: suonerà a ogni nuovo ordine");
+    toast(t("toastSoundOn"));
   }else{
-    toast("Avviso sonoro disattivato");
+    toast(t("toastSoundOff"));
   }
 });
 
@@ -1081,6 +1602,7 @@ $("soundBtn").addEventListener("click", function(){
 $("syncBtn").addEventListener("click", function(){
   loadOrders(true);
   loadReport();
+  loadMenu();
 });
 $("search").addEventListener("input", function(){
   query = this.value.trim().toLowerCase();
@@ -1101,7 +1623,7 @@ function renderFilters(){
   var c = counts();
   $("filters").innerHTML = FILTERS.map(function(f){
     return '<button class="chip" data-filter="' + f.id + '" aria-pressed="' + (activeFilter === f.id) + '">'
-      + esc(f.label) + '<span class="cnt">' + c[f.id] + '</span></button>';
+      + esc(filterLabel(f.id)) + '<span class="cnt">' + c[f.id] + '</span></button>';
   }).join("");
 }
 $("filters").addEventListener("click", function(e){
@@ -1114,17 +1636,36 @@ function waitInfo(o){
   if(!o.createdAt) return {label:"", cls:""};
   var mins = Math.max(0, Math.floor((Date.now() - o.createdAt) / 60000));
   var label;
-  if(mins < 1) label = "appena arrivato";
-  else if(mins < 60) label = "in attesa da " + mins + " min";
+  if(mins < 1) label = t("waitJust");
+  else if(mins < 60) label = t("waitMins", mins);
   else if(mins < 1440){
-    var hours = Math.floor(mins / 60), rest = mins % 60;
-    label = "in attesa da " + hours + " h" + (rest ? " " + rest + " min" : "");
+    label = t("waitHours", Math.floor(mins / 60), mins % 60);
   }else{
-    var days = Math.floor(mins / 1440);
-    label = "in attesa da " + days + (days === 1 ? " giorno" : " giorni");
+    label = t("waitDays", Math.floor(mins / 1440));
   }
   var cls = mins >= 25 ? "very-late" : (mins >= 15 ? "late" : "");
   return {label:label, cls:cls};
+}
+function stampLabel(ts){
+  var day = new Date(ts).toLocaleDateString(locale(),{timeZone:"Europe/Rome"});
+  var today = new Date().toLocaleDateString(locale(),{timeZone:"Europe/Rome"});
+  if(day === today) return timeOf(ts);
+  var shortDay = new Date(ts).toLocaleDateString(locale(),{day:"2-digit",month:"short",timeZone:"Europe/Rome"});
+  return shortDay + " " + timeOf(ts);
+}
+function timesHtml(o){
+  var rows = [];
+  if(o.createdAt) rows.push([t("timeCreated"), o.createdAt]);
+  if(o.acceptedAt) rows.push([t("timeAccepted"), o.acceptedAt]);
+  if(o.readyAt) rows.push([t("timeReady"), o.readyAt]);
+  if(o.deliveredAt) rows.push([t("timeDelivered"), o.deliveredAt]);
+  if(!rows.length) return "";
+  return '<div class="o-times" aria-label="' + esc(t("timesAria")) + '">'
+    + rows.map(function(r){
+        return '<div><span>' + esc(r[0]) + '</span><time datetime="'
+          + new Date(r[1]).toISOString() + '">' + esc(stampLabel(r[1])) + '</time></div>';
+      }).join("")
+    + '</div>';
 }
 function orderCard(o){
   var st = STATUS[o.status];
@@ -1135,38 +1676,39 @@ function orderCard(o){
     return '<div class="line"><span class="q">' + l.qty + '×</span>'
       + '<span class="n">' + esc(l.name) + (l.cat ? '<small>' + esc(l.cat) + '</small>' : '') + '</span>'
       + '<span class="p">' + euro(lineTotal(l)) + '</span></div>';
-  }).join("") : '<div class="line"><span class="n">Nessun articolo registrato</span></div>';
+  }).join("") : '<div class="line"><span class="n">' + esc(t("noItems")) + '</span></div>';
   var actions = "";
   if(confirmingUid === o.uid){
-    actions = '<div class="confirm-box"><p>Annullare l\'ordine ' + esc(o.code) + ' di ' + esc(o.dest) + '?</p>'
-      + '<div class="row"><button class="yes" data-act="cancel-yes" data-uid="' + esc(o.uid) + '"' + disabled + '>Sì, annulla</button>'
-      + '<button data-act="cancel-no" data-uid="' + esc(o.uid) + '"' + disabled + '>No, tienilo</button></div></div>';
+    actions = '<div class="confirm-box"><p>' + esc(t("confirmCancel", o.code, destOf(o))) + '</p>'
+      + '<div class="row"><button class="yes" data-act="cancel-yes" data-uid="' + esc(o.uid) + '"' + disabled + '>' + esc(t("cancelYes")) + '</button>'
+      + '<button data-act="cancel-no" data-uid="' + esc(o.uid) + '"' + disabled + '>' + esc(t("cancelNo")) + '</button></div></div>';
   }else{
     if(st.next){
       actions += '<button class="next-btn ' + st.btnClass + '" data-act="next" data-uid="' + esc(o.uid) + '"' + disabled + '>'
-        + esc(pending ? "Aggiornamento in corso…" : st.nextLabel) + '</button>';
+        + esc(pending ? t("updating") : nextLabel(o.status)) + '</button>';
     }
     var secondary = "";
     if(PREV[o.status] && o.status !== "nuovo"){
       secondary += '<button data-act="prev" data-uid="' + esc(o.uid) + '"' + disabled + '>'
-        + (o.status === "completato" || o.status === "annullato" ? "Riapri ordine" : "Torna indietro") + '</button>';
+        + esc(o.status === "completato" || o.status === "annullato" ? t("reopen") : t("back")) + '</button>';
     }
     if(isActive(o)){
-      secondary += '<button class="cancel" data-act="cancel" data-uid="' + esc(o.uid) + '"' + disabled + '>Annulla ordine</button>';
+      secondary += '<button class="cancel" data-act="cancel" data-uid="' + esc(o.uid) + '"' + disabled + '>' + esc(t("cancelOrder")) + '</button>';
     }
     if(secondary) actions += '<div class="o-secondary">' + secondary + '</div>';
   }
   return '<article class="order' + (o.status === "pronto" ? " is-pronto" : "") + (!isActive(o) ? " is-chiuso" : "")
     + (freshUids[o.uid] ? " fresh" : "") + '">'
-    + '<div class="o-head"><h2 class="o-dest">' + esc(o.dest) + '</h2><span class="o-code">' + esc(o.code) + '</span></div>'
-    + '<div class="o-meta"><span class="pill ' + o.status + '">' + esc(st.label) + '</span>'
-    + '<span>Arrivato ' + esc(arrivedLabel(o.createdAt)) + '</span>'
+    + '<div class="o-head"><h2 class="o-dest">' + esc(destOf(o)) + '</h2><span class="o-code">' + esc(o.code) + '</span></div>'
+    + '<div class="o-meta"><span class="pill ' + o.status + '">' + esc(statusLabel(o.status)) + '</span>'
+    + (o.createdAt ? '' : '<span>' + esc(arrivedLabel(o.createdAt)) + '</span>')
     + (isActive(o) && wait.label ? '<span class="wait ' + wait.cls + '" data-wait-uid="' + esc(o.uid) + '">' + esc(wait.label) + '</span>' : '')
     + '</div>'
-    + (o.detail ? '<p class="o-detail">' + esc(o.detail) + '</p>' : '')
+    + (detailOf(o) ? '<p class="o-detail">' + esc(detailOf(o)) + '</p>' : '')
+    + timesHtml(o)
     + '<div class="lines">' + lines + '</div>'
-    + (o.note ? '<div class="note"><b>Note per la cucina</b>' + esc(o.note) + '</div>' : '')
-    + '<div class="o-total"><span>Totale</span><span class="amt">' + euro(orderTotal(o)) + '</span></div>'
+    + (o.note ? '<div class="note"><b>' + esc(t("kitchenNotes")) + '</b>' + esc(o.note) + '</div>' : '')
+    + '<div class="o-total"><span>' + esc(t("total")) + '</span><span class="amt">' + euro(orderTotal(o)) + '</span></div>'
     + '<div class="o-actions">' + actions + '</div>'
     + '</article>';
 }
@@ -1191,20 +1733,18 @@ function renderQueue(){
   if(!list.length){
     var msg;
     if(!hasLoaded && connectionError){
-      msg = {t:"Non riesco a collegarmi a Supabase",
-             p:"La tabella ordini non è stata caricata (" + connectionError + "). Controlla la connessione e le policy di lettura, poi riprova: la pagina continua comunque a riprovare da sola ogni 5 secondi.",
-             retry:true};
+      msg = {t:t("emptyConnTitle"), p:t("emptyConnBody", connectionError), retry:true};
     }else if(!hasLoaded){
-      msg = {t:"Caricamento ordini…", p:"Sto leggendo gli ordini veri dalla tabella ordini di Supabase."};
+      msg = {t:t("emptyLoadTitle"), p:t("emptyLoadBody")};
     }else if(query){
-      msg = {t:"Nessun ordine trovato", p:"Nessun ordine corrisponde a “" + query + "” in questa vista. Controlla il numero d’ordine, il tavolo o il nome."};
+      msg = {t:t("emptySearchTitle"), p:t("emptySearchBody", query)};
     }else if(activeFilter === "attivi"){
-      msg = {t:"Coda vuota, forno libero", p:"Nel database non ci sono ordini attivi. Quando un cliente invia un ordine, compare qui automaticamente entro pochi secondi."};
+      msg = {t:t("emptyActiveTitle"), p:t("emptyActiveBody")};
     }else{
-      msg = {t:"Niente in questa vista", p:"Non ci sono ordini con questo stato in questo momento."};
+      msg = {t:t("emptyViewTitle"), p:t("emptyViewBody")};
     }
     $("queue").innerHTML = '<div class="empty"><h2>' + esc(msg.t) + '</h2><p>' + esc(msg.p) + '</p>'
-      + (msg.retry ? '<button class="btn" data-act="retry">Riprova ora</button>' : '')
+      + (msg.retry ? '<button class="btn" data-act="retry">' + esc(t("retryNow")) + '</button>' : '')
       + '</div>';
     return;
   }
@@ -1224,15 +1764,17 @@ function render(){
 }
 
 /* ---------- Azioni sugli ordini ---------- */
-function setStatus(o, status, successMessage){
+function setStatus(o, status, successRender){
   if(!session || pendingStatus[o.uid] || o.status === status) return;
   var generation = authGeneration;
-  var previousStatus = o.status;
+  var previous = {status:o.status, acceptedAt:o.acceptedAt, readyAt:o.readyAt, deliveredAt:o.deliveredAt};
+  var payload = statusTimePayload(status);
   o.status = status;
+  applyTimePayload(o, payload);
   pendingStatus[o.uid] = status;
   ordersSignature = signatureOf(orders);
   render();
-  patchStatus(o, status).then(function(updated){
+  patchStatus(o, status, payload).then(function(updated){
     if(generation !== authGeneration || !session) return;
     delete pendingStatus[o.uid];
     for(var i=0;i<orders.length;i++){
@@ -1241,9 +1783,9 @@ function setStatus(o, status, successMessage){
     ordersSignature = signatureOf(orders);
     connectionError = "";
     lastSyncAt = Date.now();
-    setConnection("", connectionSuccessText());
+    setConnection("", function(){ return connectionSuccessText(); });
     render();
-    toast(successMessage);
+    toast(successRender());
     /* Il cambio di stato è già riflesso in locale e nella firma degli
        ordini, quindi il ricaricamento qui sotto non rileva differenze e
        non farebbe ripartire il report: lo aggiorniamo esplicitamente,
@@ -1254,10 +1796,13 @@ function setStatus(o, status, successMessage){
   }).catch(function(err){
     if(generation !== authGeneration || !session || (err && err.authExpired)) return;
     delete pendingStatus[o.uid];
-    o.status = previousStatus;
+    o.status = previous.status;
+    o.acceptedAt = previous.acceptedAt;
+    o.readyAt = previous.readyAt;
+    o.deliveredAt = previous.deliveredAt;
     ordersSignature = signatureOf(orders);
     render();
-    toast("Stato non aggiornato su Supabase: " + friendlyError(err));
+    toast(t("toastStatusFailed", friendlyError(err)));
     loadOrders(false);
   });
 }
@@ -1273,10 +1818,10 @@ $("queue").addEventListener("click", function(e){
   if(!o) return;
   if(act === "next" && STATUS[o.status].next){
     var next = STATUS[o.status].next;
-    setStatus(o, next, o.code + " · " + o.dest + " → " + STATUS[next].label);
+    setStatus(o, next, function(){ return t("toastStatusMoved", o.code, destOf(o), statusLabel(next)); });
   }else if(act === "prev" && PREV[o.status]){
     var prev = PREV[o.status];
-    setStatus(o, prev, o.code + " riportato a: " + STATUS[prev].label);
+    setStatus(o, prev, function(){ return t("toastStatusBack", o.code, statusLabel(prev)); });
   }else if(act === "cancel"){
     confirmingUid = o.uid;
     render();
@@ -1285,15 +1830,291 @@ $("queue").addEventListener("click", function(e){
     render();
   }else if(act === "cancel-yes"){
     confirmingUid = null;
-    setStatus(o, "annullato", "Ordine " + o.code + " annullato");
+    setStatus(o, "annullato", function(){ return t("toastCancelled", o.code); });
   }
 });
 
+
+/* ---------- Gestione menu (tabella menu_items) ----------
+   Lettura e scrittura con il token autenticato del personale, come gli
+   ordini. La pagina clienti legge la stessa tabella in sola lettura. */
+var MENU_CATEGORIES = ["classic", "special", "drinks", "desserts"];
+function menuFriendlyError(err){
+  if(err && err.authExpired) return t("friendlyExpired");
+  var message = err && err.message ? err.message : t("friendlyNetwork");
+  if((err && err.code === "42501") || /permission denied/i.test(message)) return t("menuPerms");
+  if(err && err.code === "PGRST205") return t("menuTableMissing");
+  return message;
+}
+function setMenuStatus(renderFn, isError){
+  menuStatusRender = typeof renderFn === "function" ? renderFn : null;
+  menuStatusIsError = !!isError;
+  var el = $("menuStatusText");
+  if(!el) return;
+  el.textContent = menuStatusRender ? menuStatusRender() : "";
+  $("menuStatus").className = "menu-status" + (isError ? " is-error" : "");
+  $("menuRetry").hidden = !isError;
+}
+function menuFieldsHtml(prefix, item){
+  item = item || {};
+  var catOptions = MENU_CATEGORIES.map(function(c){
+    return '<option value="' + c + '"' + (item.category === c ? " selected" : "") + '>'
+      + esc(t("cat_" + c)) + '</option>';
+  }).join("");
+  function field(name, label, control, wide){
+    return '<div class="mfield' + (wide ? " wide" : "") + '"><label for="' + prefix + "-" + name + '">'
+      + esc(label) + '</label>' + control + '</div>';
+  }
+  return field("name", t("menuName"),
+      '<input id="' + prefix + '-name" data-mfield="name" type="text" value="' + esc(item.name || "") + '">', false)
+    + field("price", t("menuPrice"),
+      '<input id="' + prefix + '-price" data-mfield="price" type="number" min="0" step="0.10" inputmode="decimal" value="'
+      + (item.price == null ? "" : esc(item.price)) + '">', false)
+    + field("category", t("menuCategory"),
+      '<select id="' + prefix + '-category" data-mfield="category">' + catOptions + '</select>', false)
+    + field("sort_order", t("menuSort"),
+      '<input id="' + prefix + '-sort_order" data-mfield="sort_order" type="number" step="1" inputmode="numeric" value="'
+      + (item.sort_order == null ? "" : esc(item.sort_order)) + '">', false)
+    + field("description_it", t("menuDescIt"),
+      '<textarea id="' + prefix + '-description_it" data-mfield="description_it">' + esc(item.description_it || "") + '</textarea>', true)
+    + field("description_en", t("menuDescEn"),
+      '<textarea id="' + prefix + '-description_en" data-mfield="description_en">' + esc(item.description_en || "") + '</textarea>', true)
+    + field("image_url", t("menuImage"),
+      '<input id="' + prefix + '-image_url" data-mfield="image_url" type="url" inputmode="url" placeholder="https://…" value="'
+      + esc(item.image_url || "") + '">', true);
+}
+function collectMenuDrafts(){
+  var drafts = {};
+  Array.prototype.forEach.call(document.querySelectorAll("[data-menu-id]"), function(card){
+    var draft = {};
+    Array.prototype.forEach.call(card.querySelectorAll("[data-mfield]"), function(input){
+      draft[input.getAttribute("data-mfield")] = input.value;
+    });
+    drafts[card.getAttribute("data-menu-id")] = draft;
+  });
+  var addDraft = {};
+  Array.prototype.forEach.call($("menuAddFields").querySelectorAll("[data-mfield]"), function(input){
+    addDraft[input.getAttribute("data-mfield")] = input.value;
+  });
+  return {items:drafts, add:addDraft};
+}
+function renderMenu(){
+  var drafts = collectMenuDrafts();
+  $("menuAddFields").innerHTML = menuFieldsHtml("menu-add", drafts.add);
+  if(!menuLoaded){
+    $("menuGrid").innerHTML = "";
+    return;
+  }
+  if(!menuItems.length){
+    $("menuGrid").innerHTML = '<div class="empty"><p>' + esc(t("menuEmpty")) + '</p></div>';
+    return;
+  }
+  $("menuGrid").innerHTML = menuItems.map(function(item){
+    var draft = drafts.items[String(item.id)];
+    var shown = draft ? Object.assign({}, item, draft) : item;
+    var pending = !!menuPending[item.id];
+    var disabled = pending ? " disabled" : "";
+    var actions;
+    if(menuConfirmDeleteId === String(item.id)){
+      actions = '<div class="confirm-box"><p>' + esc(t("menuConfirmDelete", item.name)) + '</p>'
+        + '<div class="row"><button class="yes" type="button" data-mact="delete-yes" data-id="' + esc(item.id) + '"' + disabled + '>' + esc(t("menuDeleteYes")) + '</button>'
+        + '<button type="button" data-mact="delete-no" data-id="' + esc(item.id) + '"' + disabled + '>' + esc(t("menuDeleteNo")) + '</button></div></div>';
+    }else{
+      actions = '<div class="menu-actions">'
+        + '<button class="btn btn-save" type="button" data-mact="save" data-id="' + esc(item.id) + '"' + disabled + '>'
+        + esc(pending ? t("menuSaving") : t("menuSave")) + '</button>'
+        + '<button class="btn btn-del" type="button" data-mact="delete" data-id="' + esc(item.id) + '"' + disabled + '>'
+        + esc(t("menuDelete")) + '</button></div>';
+    }
+    return '<article class="menu-item' + (item.available ? "" : " is-unavailable") + '" data-menu-id="' + esc(item.id) + '">'
+      + '<div class="menu-item-top">'
+      + (item.image_url ? '<img class="menu-thumb" src="' + esc(item.image_url) + '" alt="" loading="lazy" onerror="this.remove()">' : '')
+      + '<h3 class="menu-item-name">' + esc(item.name) + '</h3>'
+      + '<button class="avail-btn" type="button" data-mact="avail" data-id="' + esc(item.id) + '" aria-pressed="'
+      + (item.available ? "true" : "false") + '"' + disabled + '>'
+      + esc(item.available ? t("menuAvailable") : t("menuUnavailable")) + '</button>'
+      + '</div>'
+      + '<div class="menu-fields">' + menuFieldsHtml("menu-" + item.id, shown) + '</div>'
+      + actions
+      + '</article>';
+  }).join("");
+}
+function renderMenuTexts(){
+  $("menuTitle").textContent = t("menuTitle");
+  $("menuReload").textContent = t("menuReload");
+  $("menuAddTitle").textContent = t("menuAddTitle");
+  $("menuAddSubmit").textContent = t("menuAddSubmit");
+  $("menuRetry").textContent = t("retry");
+  setMenuStatus(menuStatusRender, menuStatusIsError);
+  renderMenu();
+}
+function normalizeMenuItem(row){
+  if(!row || row.id === undefined || row.id === null) return null;
+  return {
+    id: row.id,
+    name: String(row.name || ""),
+    description_it: String(row.description_it || ""),
+    description_en: String(row.description_en || ""),
+    price: numberValue(row.price),
+    category: MENU_CATEGORIES.indexOf(row.category) !== -1 ? row.category : "classic",
+    image_url: String(row.image_url || ""),
+    available: row.available !== false,
+    sort_order: parseInt(row.sort_order, 10) || 0
+  };
+}
+function sortMenuItems(){
+  menuItems.sort(function(a, b){
+    var ca = MENU_CATEGORIES.indexOf(a.category), cb = MENU_CATEGORIES.indexOf(b.category);
+    if(ca !== cb) return ca - cb;
+    if(a.sort_order !== b.sort_order) return a.sort_order - b.sort_order;
+    return a.name.localeCompare(b.name);
+  });
+}
+function loadMenu(){
+  if(!session || menuInFlight) return Promise.resolve(false);
+  var generation = authGeneration;
+  menuInFlight = true;
+  if(!menuLoaded) setMenuStatus(function(){ return t("menuLoading"); }, false);
+  return supabaseRequest(MENU_ENDPOINT + "?select=*&order=sort_order.asc,name.asc", {method:"GET"})
+    .then(function(rows){
+      if(generation !== authGeneration || !session) return false;
+      if(!Array.isArray(rows)) throw new Error(t("menuTableMissing"));
+      menuItems = rows.map(normalizeMenuItem).filter(Boolean);
+      sortMenuItems();
+      menuLoaded = true;
+      setMenuStatus(function(){ return t("menuLoaded", menuItems.length); }, false);
+      renderMenu();
+      return true;
+    })
+    .catch(function(err){
+      if(generation !== authGeneration || !session || (err && err.authExpired)) return false;
+      setMenuStatus(function(){ return t("menuFailed", menuFriendlyError(err)); }, true);
+      renderMenu();
+      return false;
+    })
+    .then(function(result){ menuInFlight = false; return result; });
+}
+function readMenuPayload(container){
+  function val(name){
+    var input = container.querySelector('[data-mfield="' + name + '"]');
+    return input ? input.value.trim() : "";
+  }
+  var name = val("name");
+  var price = numberValue(val("price"));
+  if(!name || price === null || price < 0) return null;
+  var sortOrder = parseInt(val("sort_order"), 10);
+  return {
+    name: name,
+    price: price,
+    category: MENU_CATEGORIES.indexOf(val("category")) !== -1 ? val("category") : "classic",
+    sort_order: isFinite(sortOrder) ? sortOrder : 0,
+    description_it: val("description_it") || null,
+    description_en: val("description_en") || null,
+    image_url: val("image_url") || null
+  };
+}
+function menuRequest(method, url, payload){
+  var options = {method:method, headers:{"Prefer":"return=representation"}};
+  if(payload !== undefined){
+    options.headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(payload);
+  }
+  return supabaseRequest(url, options);
+}
+function findMenuItem(id){
+  for(var i=0;i<menuItems.length;i++){
+    if(String(menuItems[i].id) === String(id)) return menuItems[i];
+  }
+  return null;
+}
+$("menuReload").addEventListener("click", function(){ loadMenu(); });
+$("menuRetry").addEventListener("click", function(){ loadMenu(); });
+$("menuAddForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  if(!session || menuPending.add) return;
+  var payload = readMenuPayload($("menuAddFields"));
+  if(!payload){ toast(t("menuNeedNamePrice")); return; }
+  payload.available = true;
+  var generation = authGeneration;
+  menuPending.add = true;
+  $("menuAddSubmit").disabled = true;
+  menuRequest("POST", MENU_ENDPOINT, payload).then(function(rows){
+    if(generation !== authGeneration || !session) return;
+    var created = Array.isArray(rows) && rows.length ? normalizeMenuItem(rows[0]) : null;
+    if(created){ menuItems.push(created); sortMenuItems(); }
+    menuLoaded = true;
+    setMenuStatus(function(){ return t("menuLoaded", menuItems.length); }, false);
+    $("menuAddFields").innerHTML = menuFieldsHtml("menu-add", {});
+    renderMenu();
+    toast(t("toastMenuAdded", payload.name));
+    if(!created) loadMenu();
+  }).catch(function(err){
+    if(generation !== authGeneration || !session || (err && err.authExpired)) return;
+    toast(t("toastMenuFailed", menuFriendlyError(err)));
+  }).then(function(){
+    delete menuPending.add;
+    $("menuAddSubmit").disabled = false;
+  });
+});
+$("menuGrid").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-mact]");
+  if(!b || b.disabled || !session) return;
+  var item = findMenuItem(b.dataset.id);
+  if(!item) return;
+  var act = b.dataset.mact;
+  if(act === "delete"){ menuConfirmDeleteId = String(item.id); renderMenu(); return; }
+  if(act === "delete-no"){ menuConfirmDeleteId = null; renderMenu(); return; }
+  if(menuPending[item.id]) return;
+  var generation = authGeneration;
+  var card = b.closest("[data-menu-id]");
+  var payload, method = "PATCH", url = MENU_ENDPOINT + "?id=eq." + encodeURIComponent(item.id);
+  if(act === "avail"){
+    payload = {available: !item.available};
+  }else if(act === "save"){
+    payload = readMenuPayload(card);
+    if(!payload){ toast(t("menuNeedNamePrice")); return; }
+  }else if(act === "delete-yes"){
+    method = "DELETE";
+    payload = undefined;
+  }else return;
+  menuPending[item.id] = true;
+  renderMenu();
+  menuRequest(method, url, payload).then(function(rows){
+    if(generation !== authGeneration || !session) return;
+    delete menuPending[item.id];
+    if(act === "delete-yes"){
+      menuItems = menuItems.filter(function(x){ return String(x.id) !== String(item.id); });
+      menuConfirmDeleteId = null;
+      setMenuStatus(function(){ return t("menuLoaded", menuItems.length); }, false);
+      renderMenu();
+      toast(t("toastMenuDeleted", item.name));
+      return;
+    }
+    var updated = Array.isArray(rows) && rows.length ? normalizeMenuItem(rows[0]) : null;
+    if(updated){
+      for(var i=0;i<menuItems.length;i++){
+        if(String(menuItems[i].id) === String(item.id)){ menuItems[i] = updated; break; }
+      }
+      sortMenuItems();
+    }
+    renderMenu();
+    toast(act === "avail"
+      ? t("toastMenuAvail", item.name, updated ? updated.available : payload.available)
+      : t("toastMenuSaved", payload.name));
+    if(!updated) loadMenu();
+  }).catch(function(err){
+    if(generation !== authGeneration || !session || (err && err.authExpired)) return;
+    delete menuPending[item.id];
+    renderMenu();
+    toast(t("toastMenuFailed", menuFriendlyError(err)));
+  });
+});
+
 /* ---------- Report ordini chiusi ----------
-   Query dedicata su Supabase: solo ordini consegnati e annullati con
-   creato_il nel range scelto. Gli annullati sono conteggiati a parte e
+   Query dedicata su Supabase: solo ordini delivered e cancelled con
+   created_at nel range scelto. Gli annullati sono conteggiati a parte e
    non entrano nella somma. Le date sono giorni Europe/Rome: convertiamo
-   la mezzanotte locale in UTC per il filtro su creato_il. */
+   la mezzanotte locale in UTC per il filtro su created_at. */
 function romeTodayStr(){
   var parts = {};
   new Intl.DateTimeFormat("en-US",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit"})
@@ -1322,13 +2143,15 @@ function romeDayStartIso(dateStr){
 function reportDateLabel(dateStr){
   var p = dateStr.split("-");
   return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]))
-    .toLocaleDateString("it-IT",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+    .toLocaleDateString(locale(),{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
 }
 function currentReportKey(){
   return $("reportFrom").value + "|" + $("reportTo").value;
 }
-function setReportStatus(text, isError){
-  $("reportStatusText").textContent = text || "";
+function setReportStatus(renderFn, isError){
+  reportStatusRender = typeof renderFn === "function" ? renderFn : null;
+  reportStatusIsError = !!isError;
+  $("reportStatusText").textContent = reportStatusRender ? reportStatusRender() : "";
   $("reportStatus").className = "report-status" + (isError ? " is-error" : "");
   $("reportRetry").hidden = !isError;
 }
@@ -1370,26 +2193,26 @@ function loadReport(){
   var to = $("reportTo").value;
   var validDate = /^\d{4}-\d{2}-\d{2}$/;
   if(!validDate.test(from) || !validDate.test(to)){
-    setReportStatus("Scegli entrambe le date del periodo.", true);
+    setReportStatus(function(){ return t("reportPickDates"); }, true);
     return Promise.resolve(false);
   }
   if(from > to){
-    setReportStatus("La data iniziale è dopo quella finale: controlla il periodo.", true);
+    setReportStatus(function(){ return t("reportBadRange"); }, true);
     return Promise.resolve(false);
   }
   var generation = authGeneration;
   reportInFlight = true;
-  setReportStatus("Caricamento ordini chiusi…", false);
+  setReportStatus(function(){ return t("reportLoading"); }, false);
   var url = ORDERS_ENDPOINT
-    + "?select=id,stato,totale,creato_il,articoli"
-    + "&stato=in.(consegnato,completato,chiuso,annullato,cancellato)"
-    + "&creato_il=gte." + encodeURIComponent(romeDayStartIso(from))
-    + "&creato_il=lt." + encodeURIComponent(romeDayStartIso(addDaysStr(to, 1)))
-    + "&order=creato_il.asc&limit=10000";
+    + "?select=id,status,total,created_at,items"
+    + "&status=in.(delivered,cancelled)"
+    + "&created_at=gte." + encodeURIComponent(romeDayStartIso(from))
+    + "&created_at=lt." + encodeURIComponent(romeDayStartIso(addDaysStr(to, 1)))
+    + "&order=created_at.asc&limit=10000";
   return supabaseRequest(url, {method:"GET"})
     .then(function(rows){
       if(generation !== authGeneration || !session) return false;
-      if(!Array.isArray(rows)) throw new Error("risposta inattesa dalla tabella ordini");
+      if(!Array.isArray(rows)) throw new Error(t("unexpectedOrders"));
       var deliveredCount = 0, deliveredTotal = 0, cancelledCount = 0;
       rows.forEach(function(row){
         var o = normalizeOrder(row);
@@ -1401,24 +2224,26 @@ function loadReport(){
           cancelledCount++;
         }
       });
-      $("reportTotal").textContent = euro(deliveredTotal);
-      $("reportCount").textContent = deliveredCount;
-      $("reportCancelled").textContent = cancelledCount;
+      lastReport = {total:deliveredTotal, count:deliveredCount, cancelled:cancelledCount};
+      renderReportFigures();
       reportLoadedKey = from + "|" + to;
       /* Se nel frattempo un altro cambio di stato ha già programmato un
          nuovo aggiornamento, lasciamo attivo il segnale di report da
          ricaricare: ci penserà quel timer (o il ritorno in primo piano). */
       if(!reportRefreshTimer && !reportQueued) reportDirty = false;
-      var range = from === to
-        ? reportDateLabel(from)
-        : reportDateLabel(from) + " – " + reportDateLabel(to);
-      setReportStatus("Periodo: " + range + " · aggiornato alle "
-        + new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",second:"2-digit",timeZone:"Europe/Rome"}), false);
+      var updatedAt = Date.now();
+      setReportStatus(function(){
+        var range = from === to
+          ? reportDateLabel(from)
+          : reportDateLabel(from) + " – " + reportDateLabel(to);
+        return t("reportPeriod", range,
+          new Date(updatedAt).toLocaleTimeString(locale(),{hour:"2-digit",minute:"2-digit",second:"2-digit",timeZone:"Europe/Rome"}));
+      }, false);
       return true;
     })
     .catch(function(err){
       if(generation !== authGeneration || !session || (err && err.authExpired)) return false;
-      setReportStatus("Report non caricato: " + friendlyError(err), true);
+      setReportStatus(function(){ return t("reportFailed", friendlyError(err)); }, true);
       return false;
     })
     .then(function(result){
@@ -1445,7 +2270,7 @@ applyReportPreset("oggi", false);
 
 /* ---------- Orologio e tempi di attesa ---------- */
 function tickClock(){
-  $("clock").textContent = new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Rome"});
+  $("clock").textContent = new Date().toLocaleTimeString(locale(),{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Rome"});
 }
 tickClock();
 setInterval(tickClock, 1000);
@@ -1471,6 +2296,45 @@ document.addEventListener("visibilitychange", function(){
   }
 });
 
+/* Tendina lingua personalizzata, stesso comportamento dei Savegame Tools:
+   si apre sul valore selezionato, frecce per muoversi, Esc chiude,
+   click fuori chiude. */
+function closeLangMenu(refocus){
+  if($("langMenu").hidden) return;
+  $("langMenu").hidden = true;
+  $("langBtn").setAttribute("aria-expanded", "false");
+  if(refocus) $("langBtn").focus();
+}
+$("langBtn").addEventListener("click", function(){
+  if($("langMenu").hidden){
+    $("langMenu").hidden = false;
+    $("langBtn").setAttribute("aria-expanded", "true");
+    var sel = $("langMenu").querySelector('[aria-selected="true"]') ||
+              $("langMenu").querySelector("[data-lang]");
+    if(sel) sel.focus();
+  } else closeLangMenu(false);
+});
+Array.prototype.forEach.call($("langMenu").querySelectorAll("[data-lang]"), function(b){
+  b.addEventListener("click", function(){
+    closeLangMenu(true);
+    setLang(b.getAttribute("data-lang"));
+  });
+});
+$("langMenu").addEventListener("keydown", function(e){
+  var opts = Array.prototype.slice.call($("langMenu").querySelectorAll("[data-lang]"));
+  var i = opts.indexOf(document.activeElement);
+  if(e.key === "Escape"){ e.preventDefault(); closeLangMenu(true); }
+  else if(e.key === "ArrowDown"){
+    e.preventDefault(); opts[(i + 1) % opts.length].focus();
+  } else if(e.key === "ArrowUp"){
+    e.preventDefault(); opts[(i - 1 + opts.length) % opts.length].focus();
+  } else if(e.key === "Tab") closeLangMenu(false);
+});
+document.addEventListener("click", function(e){
+  if(!$("langMenu").hidden && !e.target.closest(".langwrap")) closeLangMenu(false);
+});
+syncLangUrl();
+applyLanguage();
 initializeAuth();
 })();
 </script>

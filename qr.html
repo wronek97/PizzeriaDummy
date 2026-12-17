@@ -59,7 +59,32 @@ button{cursor:pointer}
 .top-btn svg{width:16px;height:16px;flex:none}
 .top-btn:hover{border-color:var(--red);color:var(--red)}
 .top-btn[disabled]{opacity:.58;cursor:wait}
-@media(max-width:640px){.account{width:100%}.account-email{max-width:none;margin-right:auto}}
+/* Selettore lingua come nei Savegame Tools: pillola tondeggiante con
+   menu personalizzato; la freccetta resta staccata dal bordo destro
+   grazie al padding destro generoso (20px). */
+.langwrap{position:relative;flex:none}
+.langbtn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:10px 20px;
+  background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;
+  cursor:pointer;font-size:.92rem;font-weight:600;line-height:1.2}
+.langbtn:hover{border-color:var(--red);color:var(--red)}
+.langbtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* Larghezza fissa sul nome più lungo (Italiano): la pillola non
+   cambia misura cambiando lingua. */
+.langlabel{display:grid;text-align:left}
+.langlabel>*{grid-area:1/1}
+.langsizer{visibility:hidden}
+.langbtn .chev{color:var(--muted);font-size:16px;width:16px;height:16px;line-height:16px;
+  text-align:center;flex:none}
+.langmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:196px;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  box-shadow:var(--shadow);padding:6px}
+.langmenu button{display:flex;align-items:center;gap:10px;width:100%;background:transparent;
+  border:0;border-radius:9px;padding:10px 12px;cursor:pointer;color:var(--ink);
+  font-weight:600;text-align:left;font-size:.92rem;line-height:1.2}
+.langmenu button:hover,.langmenu button:focus-visible{background:var(--surface2);outline:none}
+.langmenu button[aria-selected="true"]{background:var(--gold-soft)}
+.langmenu .check{margin-left:auto;color:var(--red);font-weight:700}
+@media(max-width:640px){.account{width:100%}.account-email{max-width:none;margin-right:auto}.staff{display:none}}
 
 /* Accesso personale (stesso login Supabase di manage.html) */
 .login-shell{min-height:calc(100svh - 76px);display:grid;place-items:center;padding:34px 0 52px}
@@ -183,14 +208,23 @@ body.print-mode .grid{grid-template-columns:1fr 1fr}
       </span>
       <span id="brandName">Pizzeria</span> — QR code
     </div>
-    <span class="staff">Solo personale</span>
+    <span class="staff" data-i18n="staffOnly">Solo personale</span>
     <div class="account" id="account" hidden>
       <span class="account-email" id="accountEmail"></span>
-      <a class="top-btn" href="manage.html">
+      <a class="top-btn manage-link" href="manage.html?lang=it">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-        Torna a Manage
+        <span data-i18n="backToManage">Torna a Manage</span>
       </a>
       <button class="top-btn" id="logoutBtn" type="button">Esci</button>
+    </div>
+    <div class="langwrap">
+      <button type="button" class="langbtn" id="langbtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Lingua">
+        <span class="langlabel"><span id="langname">Italiano</span><span class="langsizer" aria-hidden="true">Italiano</span></span><span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="langmenu" id="langmenu" role="listbox" aria-label="Lingua" hidden>
+        <button type="button" role="option" data-lang="it" aria-selected="true"><span>Italiano</span><span class="check" aria-hidden="true">✓</span></button>
+        <button type="button" role="option" data-lang="en" aria-selected="false"><span>English</span><span class="check" aria-hidden="true"></span></button>
+      </div>
     </div>
   </div>
 </header>
@@ -201,8 +235,8 @@ body.print-mode .grid{grid-template-columns:1fr 1fr}
       <div class="login-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg>
       </div>
-      <h1 id="loginTitle">Accesso QR code</h1>
-      <p class="sub">Il generatore QR è riservato al personale. Accedi con lo stesso account dell’area manageriale: se sei già loggato in Manage, entri direttamente.</p>
+      <h1 id="loginTitle" data-i18n="loginTitle">Accesso QR code</h1>
+      <p class="sub" data-i18n="loginSub">Il generatore QR è riservato al personale. Accedi con lo stesso account dell’area manageriale: se sei già loggato in Manage, entri direttamente.</p>
       <div class="login-status" id="loginStatus" role="status">Verifica della sessione…</div>
       <form class="login-form" id="loginForm" novalidate hidden>
         <div class="field">
@@ -216,8 +250,8 @@ body.print-mode .grid{grid-template-columns:1fr 1fr}
         <div class="login-error" id="loginError" role="alert" hidden></div>
         <button class="login-submit" id="loginSubmit" type="submit">Accedi ai QR code</button>
       </form>
-      <p class="login-note">La sessione resta attiva su questo dispositivo finché non premi “Esci”.</p>
-      <a class="login-back" href="manage.html">← Torna all’area manageriale</a>
+      <p class="login-note" data-i18n="loginNote">La sessione resta attiva su questo dispositivo finché non premi “Esci”.</p>
+      <a class="login-back manage-link" href="manage.html?lang=it" data-i18n="backToManageArea">← Torna all’area manageriale</a>
     </div>
   </section>
 </div>
@@ -225,52 +259,52 @@ body.print-mode .grid{grid-template-columns:1fr 1fr}
 <div id="appView" hidden>
 <div class="wrap">
   <div class="printbar" role="status">
-    <p><b>Foglio pronto.</b> Ora usa il comando <b>Stampa</b> del browser (menu ⋯ oppure Ctrl+P / Cmd+P): verranno stampati solo i cartellini QR, due per riga.</p>
-    <button class="btn small" id="exitPrint">Torna alle impostazioni</button>
+    <p data-i18n-html="printBarText"><b>Foglio pronto.</b> Ora usa il comando <b>Stampa</b> del browser (menu ⋯ oppure Ctrl+P / Cmd+P): verranno stampati solo i cartellini QR, due per riga.</p>
+    <button class="btn small" id="exitPrint" data-i18n="backToSettings">Torna alle impostazioni</button>
   </div>
 
   <div class="layout">
-    <section class="panel controls no-print" aria-label="Impostazioni QR">
-      <h2>Impostazioni</h2>
+    <section class="panel controls no-print" aria-label="Impostazioni QR" data-i18n-aria="settingsAria">
+      <h2 data-i18n="settings">Impostazioni</h2>
 
-      <label class="f">Indirizzo della pagina clienti
-        <input type="url" id="baseUrl" value="https://wronek97.github.io/Pizzeria/index.html" spellcheck="false" autocomplete="off">
-        <small>È l’indirizzo pubblico di <b>index.html</b>, la pagina con il menu, già impostato sul sito GitHub Pages. Non mettere qui l’indirizzo dell’area manageriale.</small>
+      <label class="f"><span data-i18n="baseUrlLabel">Indirizzo della pagina clienti</span>
+        <input type="url" id="baseUrl" value="https://wronek97.github.io/PizzeriaDummy/index.html" spellcheck="false" autocomplete="off">
+        <small data-i18n-html="baseUrlHint">È l’indirizzo pubblico di <b>index.html</b>, la pagina con il menu, già impostato sul sito GitHub Pages. Non mettere qui l’indirizzo dell’area manageriale.</small>
       </label>
       <div class="err" id="urlErr" role="alert"></div>
 
-      <label class="f">Nome sul cartellino
+      <label class="f"><span data-i18n="shopNameLabel">Nome sul cartellino</span>
         <input type="text" id="shopName" value="Pizzeria" maxlength="40" autocomplete="off">
-        <small>Compare in alto su ogni QR stampato.</small>
+        <small data-i18n="shopNameHint">Compare in alto su ogni QR stampato.</small>
       </label>
 
       <div class="rowline">
-        <span class="lab">Tavoli<small>La pagina clienti gestisce da 1 a 12 tavoli.</small></span>
+        <span class="lab"><span data-i18n="tables">Tavoli</span><small data-i18n="tablesHint">Seleziona quanti tavoli hai a disposizione</small></span>
         <span class="stepper">
-          <button class="step-btn" id="tablesMinus" aria-label="Un tavolo in meno">−</button>
-          <span class="qty" id="tablesQty" aria-label="Numero di tavoli">12</span>
-          <button class="step-btn plus" id="tablesPlus" aria-label="Un tavolo in più">+</button>
+          <button class="step-btn" id="tablesMinus" aria-label="Un tavolo in meno" data-i18n-aria="tablesMinus">−</button>
+          <span class="qty" id="tablesQty" aria-label="Numero di tavoli" data-i18n-aria="tablesCount">12</span>
+          <button class="step-btn plus" id="tablesPlus" aria-label="Un tavolo in più" data-i18n-aria="tablesPlus">+</button>
         </span>
       </div>
 
       <div class="rowline">
-        <span class="lab">QR asporto<small>Da mettere al banco o in vetrina.</small></span>
+        <span class="lab"><span data-i18n="takeawayQr">QR asporto</span><small data-i18n="takeawayHint">Da mettere al banco o in vetrina.</small></span>
         <button class="toggle" id="takeawayToggle" aria-pressed="true">Incluso</button>
       </div>
 
       <div class="actions">
-        <button class="btn primary" id="printBtn">Prepara foglio da stampare</button>
-        <button class="btn wide" id="sheetBtn">Scarica tutti in un’immagine PNG</button>
+        <button class="btn primary" id="printBtn" data-i18n="printBtn">Prepara foglio da stampare</button>
+        <button class="btn wide" id="sheetBtn" data-i18n="sheetBtn">Scarica tutti in un’immagine PNG</button>
       </div>
     </section>
 
-    <section aria-label="Cartellini QR generati">
+    <section aria-label="Cartellini QR generati" data-i18n-aria="cardsAria">
       <div class="sheet-head no-print">
-        <h2>Cartellini pronti</h2>
+        <h2 data-i18n="cardsReady">Cartellini pronti</h2>
         <p id="sheetCount"></p>
       </div>
       <div class="grid" id="qrGrid"></div>
-      <div class="empty" id="qrEmpty" hidden>Inserisci un indirizzo valido della pagina clienti per generare i QR code.</div>
+      <div class="empty" id="qrEmpty" hidden data-i18n="qrEmpty">Inserisci un indirizzo valido della pagina clienti per generare i QR code.</div>
     </section>
   </div>
 
@@ -292,6 +326,211 @@ function toast(msg){
   clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3000);
 }
 
+
+/* ---------- Lingua (italiano / English) ----------
+   Meccanismo condiviso con le altre pagine: prima ?lang=en|it nell'URL,
+   poi localStorage "pizzeria-lang", altrimenti italiano. Al cambio si
+   salvano localStorage e ?lang= (senza ricaricare), così la pagina che
+   si apre dopo eredita la lingua di partenza. */
+var LANG_STORAGE_KEY = "pizzeria-lang";
+var STRINGS = {
+  it: {
+    docTitle: "Pizzeria — QR code tavoli e asporto (area manageriale)",
+    language: "Lingua",
+    staffOnly: "Solo personale",
+    backToManage: "Torna a Manage",
+    logout: "Esci",
+    loggingOut: "Uscita…",
+    personalAccount: "Account personale",
+    loginTitle: "Accesso QR code",
+    loginSub: "Il generatore QR è riservato al personale. Accedi con lo stesso account dell’area manageriale: se sei già loggato in Manage, entri direttamente.",
+    checkingSession: "Verifica della sessione…",
+    checkingSavedSession: "Verifica della sessione salvata…",
+    checkingCredentials: "Verifica delle credenziali…",
+    loginSubmit: "Accedi ai QR code",
+    loggingIn: "Accesso in corso…",
+    loginNote: "La sessione resta attiva su questo dispositivo finché non premi “Esci”.",
+    backToManageArea: "← Torna all’area manageriale",
+    enterEmailPassword: "Inserisci email e password per accedere.",
+    loggedIn: "Accesso effettuato",
+    loggedOut: "Sei uscito. Accedi di nuovo per generare i QR code.",
+    sessionExpired: "La sessione è scaduta. Accedi di nuovo per generare i QR code.",
+    errInvalidCredentials: "Email o password non corretti. Controllali e riprova.",
+    errEmailNotConfirmed: "Questo account non è ancora confermato in Supabase. Confermalo dalla dashboard e riprova.",
+    errTimeout: "Tempo scaduto durante l’accesso: controlla la connessione e riprova.",
+    errGeneric: "Accesso non riuscito: controlla la connessione e riprova.",
+    printBarText: "<b>Foglio pronto.</b> Ora usa il comando <b>Stampa</b> del browser (menu ⋯ oppure Ctrl+P / Cmd+P): verranno stampati solo i cartellini QR, due per riga.",
+    backToSettings: "Torna alle impostazioni",
+    settingsAria: "Impostazioni QR",
+    settings: "Impostazioni",
+    baseUrlLabel: "Indirizzo della pagina clienti",
+    baseUrlHint: "È l’indirizzo pubblico di <b>index.html</b>, la pagina con il menu, già impostato sul sito GitHub Pages. Non mettere qui l’indirizzo dell’area manageriale.",
+    shopNameLabel: "Nome sul cartellino",
+    shopNameHint: "Compare in alto su ogni QR stampato.",
+    tables: "Tavoli",
+    tablesHint: "Seleziona quanti tavoli hai a disposizione",
+    tablesMinus: "Un tavolo in meno",
+    tablesPlus: "Un tavolo in più",
+    tablesCount: "Numero di tavoli",
+    takeawayQr: "QR asporto",
+    takeawayHint: "Da mettere al banco o in vetrina.",
+    included: "Incluso",
+    excluded: "Escluso",
+    printBtn: "Prepara foglio da stampare",
+    sheetBtn: "Scarica tutti in un’immagine PNG",
+    cardsAria: "Cartellini QR generati",
+    cardsReady: "Cartellini pronti",
+    qrEmpty: "Inserisci un indirizzo valido della pagina clienti per generare i QR code.",
+    noCards: "Nessun cartellino: aggiungi almeno un tavolo o includi il QR asporto.",
+    invalidUrl: "Indirizzo non valido: incolla l’indirizzo completo della pagina clienti.",
+    cardCountOne: "{n} cartellino",
+    cardCountMany: "{n} cartellini",
+    tableTitle: "Tavolo {n}",
+    tableHow: "Inquadra il codice per ordinare dal tavolo",
+    takeawayTitle: "Ordina da asporto",
+    takeawayHow: "Inquadra il codice, ordina e ritira al banco",
+    qrAria: "QR code {title}",
+    downloadPng: "Scarica PNG",
+    copyLink: "Copia link",
+    preview: "Anteprima",
+    qrLibMissing: "Libreria QR non caricata: controlla la connessione e ricarica la pagina.",
+    downloaded: "Scaricato {file}",
+    sheetDownloaded: "Scaricato il foglio con {n} QR code",
+    sheetFile: "qr-pizzeria-tutti.png",
+    linkCopied: "Link copiato: {url}",
+    copyFailed: "Copia non riuscita: il link è scritto sotto il QR.",
+    printReady: "Foglio pronto: usa Stampa dal browser per stamparlo."
+  },
+  en: {
+    docTitle: "Pizzeria — Table & takeaway QR codes (management area)",
+    language: "Language",
+    staffOnly: "Staff only",
+    backToManage: "Back to Manage",
+    logout: "Log out",
+    loggingOut: "Logging out…",
+    personalAccount: "Staff account",
+    loginTitle: "QR code access",
+    loginSub: "The QR generator is for staff only. Sign in with the same account as the management area: if you’re already logged in to Manage, you’ll go straight in.",
+    checkingSession: "Checking your session…",
+    checkingSavedSession: "Checking your saved session…",
+    checkingCredentials: "Checking your credentials…",
+    loginSubmit: "Log in to QR codes",
+    loggingIn: "Logging in…",
+    loginNote: "You stay signed in on this device until you press “Log out”.",
+    backToManageArea: "← Back to the management area",
+    enterEmailPassword: "Enter your email and password to log in.",
+    loggedIn: "Logged in",
+    loggedOut: "You’ve logged out. Log in again to generate QR codes.",
+    sessionExpired: "Your session has expired. Log in again to generate QR codes.",
+    errInvalidCredentials: "Incorrect email or password. Check them and try again.",
+    errEmailNotConfirmed: "This account isn’t confirmed in Supabase yet. Confirm it from the dashboard and try again.",
+    errTimeout: "Login timed out: check your connection and try again.",
+    errGeneric: "Login failed: check your connection and try again.",
+    printBarText: "<b>Sheet ready.</b> Now use your browser’s <b>Print</b> command (⋯ menu or Ctrl+P / Cmd+P): only the QR cards will print, two per row.",
+    backToSettings: "Back to settings",
+    settingsAria: "QR settings",
+    settings: "Settings",
+    baseUrlLabel: "Customer page address",
+    baseUrlHint: "This is the public address of <b>index.html</b>, the menu page, already set to the GitHub Pages site. Don’t put the management area address here.",
+    shopNameLabel: "Name on the card",
+    shopNameHint: "Shown at the top of every printed QR code.",
+    tables: "Tables",
+    tablesHint: "Select how many tables you have available",
+    tablesMinus: "One table fewer",
+    tablesPlus: "One more table",
+    tablesCount: "Number of tables",
+    takeawayQr: "Takeaway QR",
+    takeawayHint: "For the counter or the window.",
+    included: "Included",
+    excluded: "Excluded",
+    printBtn: "Prepare printable sheet",
+    sheetBtn: "Download all as one PNG image",
+    cardsAria: "Generated QR cards",
+    cardsReady: "Cards ready",
+    qrEmpty: "Enter a valid customer page address to generate the QR codes.",
+    noCards: "No cards: add at least one table or include the takeaway QR.",
+    invalidUrl: "Invalid address: paste the full address of the customer page.",
+    cardCountOne: "{n} card",
+    cardCountMany: "{n} cards",
+    tableTitle: "Table {n}",
+    tableHow: "Scan the code to order from your table",
+    takeawayTitle: "Order takeaway",
+    takeawayHow: "Scan the code, order and pick up at the counter",
+    qrAria: "QR code for {title}",
+    downloadPng: "Download PNG",
+    copyLink: "Copy link",
+    preview: "Preview",
+    qrLibMissing: "QR library not loaded: check your connection and reload the page.",
+    downloaded: "Downloaded {file}",
+    sheetDownloaded: "Downloaded the sheet with {n} QR codes",
+    sheetFile: "qr-pizzeria-all.png",
+    linkCopied: "Link copied: {url}",
+    copyFailed: "Copy failed: the link is written under the QR code.",
+    printReady: "Sheet ready: use your browser’s Print command to print it."
+  }
+};
+function resolveLang(){
+  try{
+    var fromUrl = new URLSearchParams(window.location.search).get("lang");
+    if(fromUrl === "en" || fromUrl === "it") return fromUrl;
+  }catch(e){}
+  try{
+    var stored = window.localStorage.getItem(LANG_STORAGE_KEY);
+    if(stored === "en" || stored === "it") return stored;
+  }catch(e){}
+  return "it";
+}
+var currentLang = resolveLang();
+var loginBusyState = false, loginStatusKey = "", loginErrorKey = "";
+function t(key, vars){
+  var text = (STRINGS[currentLang] && STRINGS[currentLang][key]) || STRINGS.it[key] || key;
+  if(vars) Object.keys(vars).forEach(function(name){
+    text = text.split("{" + name + "}").join(String(vars[name]));
+  });
+  return text;
+}
+function applyLanguage(lang){
+  currentLang = lang === "en" ? "en" : "it";
+  document.documentElement.lang = currentLang;
+  document.title = t("docTitle");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function(el){
+    el.textContent = t(el.getAttribute("data-i18n"));
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-html]"), function(el){
+    el.innerHTML = t(el.getAttribute("data-i18n-html"));
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-aria]"), function(el){
+    el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
+  });
+  $("langname").textContent = currentLang === "en" ? "English" : "Italiano";
+  $("langbtn").setAttribute("aria-label", t("language"));
+  $("langmenu").setAttribute("aria-label", t("language"));
+  Array.prototype.forEach.call($("langmenu").querySelectorAll("[data-lang]"), function(btn){
+    var on = btn.getAttribute("data-lang") === currentLang;
+    btn.setAttribute("aria-selected", on ? "true" : "false");
+    btn.querySelector(".check").textContent = on ? "✓" : "";
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".manage-link"), function(link){
+    link.href = "manage.html?lang=" + currentLang;
+  });
+  try{ window.localStorage.setItem(LANG_STORAGE_KEY, currentLang); }catch(e){}
+  try{
+    var params = new URLSearchParams(window.location.search);
+    params.set("lang", currentLang);
+    window.history.replaceState(null, "", window.location.pathname + "?" + params.toString());
+  }catch(e){}
+  $("loginSubmit").textContent = loginBusyState ? t("loggingIn") : t("loginSubmit");
+  $("loginStatus").textContent = loginStatusKey ? t(loginStatusKey) : "";
+  $("loginStatus").hidden = !loginStatusKey;
+  $("loginError").textContent = loginErrorKey ? t(loginErrorKey) : "";
+  $("loginError").hidden = !loginErrorKey;
+  if(typeof logoutInFlight === "undefined" || !logoutInFlight) $("logoutBtn").textContent = t("logout");
+  if(typeof session !== "undefined" && session && !session.user_email && !$("account").hidden){
+    $("accountEmail").textContent = t("personalAccount");
+  }
+  render();
+}
+
 /* Costruisce l'URL cliente per un tavolo o per l'asporto,
    ripulendo eventuali parametri tavolo/asporto già presenti. */
 function buildUrl(kind, n){
@@ -304,9 +543,11 @@ function buildUrl(kind, n){
   if(!u.hostname || u.hostname.indexOf(" ") !== -1) return null;
   u.searchParams.delete("tavolo");
   u.searchParams.delete("asporto");
+  u.searchParams.delete("lang");
   u.hash = "";
   if(kind === "tavolo") u.searchParams.set("tavolo", String(n));
   else u.searchParams.set("asporto", "1");
+  u.searchParams.set("lang", currentLang);
   return u.toString();
 }
 function baseIsValid(){ return buildUrl("tavolo", 1) !== null; }
@@ -333,45 +574,49 @@ function render(){
   var shop = $("shopName").value.trim() || "Pizzeria";
   $("brandName").textContent = shop;
   $("tablesQty").textContent = tables;
-  $("tablesMinus").disabled = tables <= 1;
-  $("tablesPlus").disabled = tables >= 12;
+  $("tablesMinus").disabled = tables <= 0;
+  $("tablesPlus").disabled = false;
   var tw = $("takeawayToggle");
   tw.setAttribute("aria-pressed", includeTakeaway ? "true" : "false");
-  tw.textContent = includeTakeaway ? "Incluso" : "Escluso";
+  tw.textContent = includeTakeaway ? t("included") : t("excluded");
 
   var valid = baseIsValid();
   $("baseUrl").setAttribute("aria-invalid", valid ? "false" : "true");
   var err = $("urlErr");
   if(!valid){
-    err.textContent = "Indirizzo non valido: incolla l’indirizzo completo della pagina clienti.";
+    err.textContent = t("invalidUrl");
     err.classList.add("show");
   } else err.classList.remove("show");
   $("printBtn").disabled = !valid;
   $("sheetBtn").disabled = !valid;
-  $("qrEmpty").hidden = valid;
   $("qrGrid").hidden = !valid;
-  if(!valid){ cards = []; $("sheetCount").textContent = ""; return; }
+  if(!valid){ cards = []; $("sheetCount").textContent = "";
+    $("qrEmpty").textContent = t("qrEmpty"); $("qrEmpty").hidden = false; return; }
 
   cards = [];
-  for(var i=1;i<=tables;i++) cards.push({kind:"tavolo", n:i, title:"Tavolo "+i,
-    how:"Inquadra il codice per ordinare dal tavolo", url:buildUrl("tavolo", i),
-    file:"qr-tavolo-"+i+".png"});
-  if(includeTakeaway) cards.push({kind:"asporto", n:0, title:"Ordina da asporto",
-    how:"Inquadra il codice, ordina e ritira al banco", url:buildUrl("asporto", 0),
-    file:"qr-asporto.png"});
+  for(var i=1;i<=tables;i++) cards.push({kind:"tavolo", n:i, title:t("tableTitle", {n:i}),
+    how:t("tableHow"), url:buildUrl("tavolo", i),
+    file:(currentLang === "en" ? "qr-table-" : "qr-tavolo-") + i + ".png"});
+  if(includeTakeaway) cards.push({kind:"asporto", n:0, title:t("takeawayTitle"),
+    how:t("takeawayHow"), url:buildUrl("asporto", 0),
+    file:currentLang === "en" ? "qr-takeaway.png" : "qr-asporto.png"});
 
-  $("sheetCount").textContent = cards.length + (cards.length===1 ? " cartellino" : " cartellini");
+  $("printBtn").disabled = cards.length === 0;
+  $("sheetBtn").disabled = cards.length === 0;
+  $("qrEmpty").textContent = t("noCards");
+  $("qrEmpty").hidden = cards.length > 0;
+  $("sheetCount").textContent = t(cards.length===1 ? "cardCountOne" : "cardCountMany", {n:cards.length});
   $("qrGrid").innerHTML = cards.map(function(card, idx){
     return '<article class="card'+(card.kind==="asporto"?" takeaway":"")+'">'
       + '<p class="shop">'+esc(shop)+'</p>'
       + '<h3>'+esc(card.title)+'</h3>'
       + '<p class="how">'+esc(card.how)+'</p>'
-      + '<canvas data-qr="'+idx+'" role="img" aria-label="QR code '+esc(card.title)+'"></canvas>'
+      + '<canvas data-qr="'+idx+'" role="img" aria-label="'+esc(t("qrAria", {title:card.title}))+'"></canvas>'
       + '<p class="url">'+esc(card.url)+'</p>'
       + '<div class="card-actions">'
-      +   '<button class="btn small dl" data-act="download" data-idx="'+idx+'">Scarica PNG</button>'
-      +   '<button class="btn small" data-act="copy" data-idx="'+idx+'">Copia link</button>'
-      +   '<a class="btn small" href="'+esc(card.url)+'" target="_blank" rel="noopener">Anteprima</a>'
+      +   '<button class="btn small dl" data-act="download" data-idx="'+idx+'">'+esc(t("downloadPng"))+'</button>'
+      +   '<button class="btn small" data-act="copy" data-idx="'+idx+'">'+esc(t("copyLink"))+'</button>'
+      +   '<a class="btn small" href="'+esc(card.url)+'" target="_blank" rel="noopener">'+esc(t("preview"))+'</a>'
       + '</div></article>';
   }).join("");
 
@@ -379,7 +624,7 @@ function render(){
   Array.prototype.forEach.call($("qrGrid").querySelectorAll("canvas[data-qr]"), function(cv){
     if(!drawQr(cv, cards[Number(cv.dataset.qr)].url, 560)) ok = false;
   });
-  if(!ok) toast("Libreria QR non caricata: controlla la connessione e ricarica la pagina.");
+  if(!ok) toast(t("qrLibMissing"));
 }
 
 /* Disegna un cartellino completo su un canvas, per i PNG scaricabili. */
@@ -430,7 +675,7 @@ function downloadCard(idx){
   ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,cv.width,cv.height);
   paintCard(ctx, 24, 24, cv.width-48, cv.height-48, card, shop);
   downloadCanvas(cv, card.file);
-  toast("Scaricato " + card.file);
+  toast(t("downloaded", {file:card.file}));
 }
 function downloadSheet(){
   if(!cards.length) return;
@@ -445,12 +690,12 @@ function downloadSheet(){
   cards.forEach(function(card, i){
     paintCard(ctx, gap+(i%cols)*(cw+gap), gap+Math.floor(i/cols)*(ch+gap), cw, ch, card, shop);
   });
-  downloadCanvas(cv, "qr-pizzeria-tutti.png");
-  toast("Scaricato il foglio con " + cards.length + " QR code");
+  downloadCanvas(cv, t("sheetFile"));
+  toast(t("sheetDownloaded", {n:cards.length}));
 }
 function copyLink(idx){
   var card = cards[idx]; if(!card) return;
-  function done(){ toast("Link copiato: " + card.url); }
+  function done(){ toast(t("linkCopied", {url:card.url})); }
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(card.url).then(done, function(){ fallback(); });
   } else fallback();
@@ -459,7 +704,7 @@ function copyLink(idx){
     ta.value = card.url; ta.style.position = "fixed"; ta.style.opacity = "0";
     document.body.appendChild(ta); ta.select();
     try{ document.execCommand("copy"); done(); }
-    catch(e){ toast("Copia non riuscita: il link è scritto sotto il QR."); }
+    catch(e){ toast(t("copyFailed")); }
     ta.remove();
   }
 }
@@ -472,14 +717,14 @@ $("qrGrid").addEventListener("click", function(e){
 });
 $("baseUrl").addEventListener("input", render);
 $("shopName").addEventListener("input", render);
-$("tablesMinus").addEventListener("click", function(){ if(tables>1){ tables--; render(); } });
-$("tablesPlus").addEventListener("click", function(){ if(tables<12){ tables++; render(); } });
+$("tablesMinus").addEventListener("click", function(){ if(tables>0){ tables--; render(); } });
+$("tablesPlus").addEventListener("click", function(){ tables++; render(); });
 $("takeawayToggle").addEventListener("click", function(){ includeTakeaway = !includeTakeaway; render(); });
 $("sheetBtn").addEventListener("click", downloadSheet);
 $("printBtn").addEventListener("click", function(){
   document.body.classList.add("print-mode");
   window.scrollTo({top:0, behavior:"smooth"});
-  toast("Foglio pronto: usa Stampa dal browser per stamparlo.");
+  toast(t("printReady"));
 });
 $("exitPrint").addEventListener("click", function(){
   document.body.classList.remove("print-mode");
@@ -584,23 +829,25 @@ function authErrorMessage(err){
   var code = String(err && err.code || "").toLowerCase();
   var message = String(err && err.message || "").toLowerCase();
   if(code === "invalid_credentials" || message.indexOf("invalid login credentials") !== -1){
-    return "Email o password non corretti. Controllali e riprova.";
+    return "errInvalidCredentials";
   }
   if(message.indexOf("email not confirmed") !== -1){
-    return "Questo account non è ancora confermato in Supabase. Confermalo dalla dashboard e riprova.";
+    return "errEmailNotConfirmed";
   }
-  if(err && err.name === "AbortError") return "Tempo scaduto durante l’accesso: controlla la connessione e riprova.";
-  return "Accesso non riuscito: controlla la connessione e riprova.";
+  if(err && err.name === "AbortError") return "errTimeout";
+  return "errGeneric";
 }
-function setLoginBusy(busy, statusText){
+function setLoginBusy(busy, statusKey){
+  loginBusyState = busy;
+  loginStatusKey = statusKey || "";
   $("loginEmail").disabled = busy;
   $("loginPassword").disabled = busy;
   $("loginSubmit").disabled = busy;
-  $("loginSubmit").textContent = busy ? "Accesso in corso…" : "Accedi ai QR code";
-  $("loginStatus").textContent = statusText || "";
-  $("loginStatus").hidden = !statusText;
+  $("loginSubmit").textContent = busy ? t("loggingIn") : t("loginSubmit");
+  $("loginStatus").textContent = loginStatusKey ? t(loginStatusKey) : "";
+  $("loginStatus").hidden = !loginStatusKey;
 }
-function showLogin(message, isError){
+function showLogin(messageKey, isError){
   $("appView").hidden = true;
   $("loginView").hidden = false;
   $("loginForm").hidden = false;
@@ -609,16 +856,19 @@ function showLogin(message, isError){
   $("loginPassword").value = "";
   document.body.classList.remove("print-mode");
   setLoginBusy(false, "");
-  $("loginError").textContent = isError && message ? message : "";
-  $("loginError").hidden = !(isError && message);
-  if(!isError && message) setLoginBusy(false, message);
+  loginErrorKey = isError && messageKey ? messageKey : "";
+  $("loginError").textContent = loginErrorKey ? t(loginErrorKey) : "";
+  $("loginError").hidden = !loginErrorKey;
+  if(!isError && messageKey) setLoginBusy(false, messageKey);
 }
 function showApp(){
   $("loginView").hidden = true;
   $("appView").hidden = false;
   $("account").hidden = false;
-  $("accountEmail").textContent = session && session.user_email ? session.user_email : "Account personale";
+  $("accountEmail").textContent = session && session.user_email ? session.user_email : t("personalAccount");
   $("loginPassword").value = "";
+  loginBusyState = false; loginStatusKey = ""; loginErrorKey = "";
+  $("logoutBtn").textContent = t("logout");
   render();
 }
 function initializeAuth(){
@@ -626,7 +876,7 @@ function initializeAuth(){
   if(!session){ showLogin(); return; }
   if(session.expires_at_ms > Date.now() + 60000){ showApp(); return; }
   /* Sessione scaduta: prova a rinnovarla con il refresh token, come manage. */
-  setLoginBusy(true, "Verifica della sessione salvata…");
+  setLoginBusy(true, "checkingSavedSession");
   authRequest("refresh_token", {refresh_token:session.refresh_token}).then(function(data){
     var nextSession = normalizeSession(data, session.user_email);
     if(!nextSession) throw new Error("Sessione non valida");
@@ -634,7 +884,7 @@ function initializeAuth(){
     showApp();
   }).catch(function(){
     clearStoredSession();
-    showLogin("La sessione è scaduta. Accedi di nuovo per generare i QR code.", true);
+    showLogin("sessionExpired", true);
   });
 }
 $("loginForm").addEventListener("submit", function(e){
@@ -643,23 +893,26 @@ $("loginForm").addEventListener("submit", function(e){
   var email = $("loginEmail").value.trim();
   var password = $("loginPassword").value;
   if(!email || !password){
-    $("loginError").textContent = "Inserisci email e password per accedere.";
+    loginErrorKey = "enterEmailPassword";
+    $("loginError").textContent = t(loginErrorKey);
     $("loginError").hidden = false;
     (!email ? $("loginEmail") : $("loginPassword")).focus();
     return;
   }
   loginInFlight = true;
+  loginErrorKey = "";
   $("loginError").hidden = true;
-  setLoginBusy(true, "Verifica delle credenziali…");
+  setLoginBusy(true, "checkingCredentials");
   authRequest("password", {email:email, password:password}).then(function(data){
     var nextSession = normalizeSession(data, email);
     if(!nextSession) throw new Error("Supabase non ha restituito una sessione valida");
     storeSession(nextSession);
     showApp();
-    toast("Accesso effettuato");
+    toast(t("loggedIn"));
   }).catch(function(err){
     $("loginPassword").value = "";
-    $("loginError").textContent = authErrorMessage(err);
+    loginErrorKey = authErrorMessage(err);
+    $("loginError").textContent = t(loginErrorKey);
     $("loginError").hidden = false;
     $("loginPassword").focus();
   }).then(function(){
@@ -672,7 +925,7 @@ $("logoutBtn").addEventListener("click", function(){
   logoutInFlight = true;
   var btn = this, accessToken = session.access_token;
   btn.disabled = true;
-  btn.textContent = "Uscita…";
+  btn.textContent = t("loggingOut");
   fetch(AUTH_LOGOUT_ENDPOINT + "?scope=local", {
     method:"POST",
     headers:{"apikey":SUPABASE_KEY, "Authorization":"Bearer " + accessToken,
@@ -683,11 +936,45 @@ $("logoutBtn").addEventListener("click", function(){
     clearStoredSession();
     logoutInFlight = false;
     btn.disabled = false;
-    btn.textContent = "Esci";
-    showLogin("Sei uscito. Accedi di nuovo per generare i QR code.", false);
+    btn.textContent = t("logout");
+    showLogin("loggedOut", false);
   });
 });
 
+var langbtn = $("langbtn"), langmenu = $("langmenu");
+function closeLangMenu(refocus){
+  if(langmenu.hidden) return;
+  langmenu.hidden = true;
+  langbtn.setAttribute("aria-expanded", "false");
+  if(refocus) langbtn.focus();
+}
+langbtn.addEventListener("click", function(){
+  if(langmenu.hidden){
+    langmenu.hidden = false;
+    langbtn.setAttribute("aria-expanded", "true");
+    var sel = langmenu.querySelector('[aria-selected="true"]') ||
+              langmenu.querySelector("[data-lang]");
+    if(sel) sel.focus();
+  } else closeLangMenu(false);
+});
+Array.prototype.forEach.call(langmenu.querySelectorAll("[data-lang]"), function(btn){
+  btn.addEventListener("click", function(){
+    closeLangMenu(true);
+    applyLanguage(btn.getAttribute("data-lang"));
+  });
+});
+langmenu.addEventListener("keydown", function(e){
+  var opts = Array.prototype.slice.call(langmenu.querySelectorAll("[data-lang]"));
+  var i = opts.indexOf(document.activeElement);
+  if(e.key === "Escape"){ e.preventDefault(); closeLangMenu(true); }
+  else if(e.key === "ArrowDown"){ e.preventDefault(); opts[(i + 1) % opts.length].focus(); }
+  else if(e.key === "ArrowUp"){ e.preventDefault(); opts[(i - 1 + opts.length) % opts.length].focus(); }
+  else if(e.key === "Tab") closeLangMenu(false);
+});
+document.addEventListener("click", function(e){
+  if(!langmenu.hidden && !e.target.closest(".langwrap")) closeLangMenu(false);
+});
+applyLanguage(currentLang);
 initializeAuth();
 })();
 </script>
