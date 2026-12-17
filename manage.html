@@ -114,21 +114,53 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(1.9rem,5vw,2.7rem)
 .dot.off{background:var(--red);animation:none}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 
-/* Contatori */
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:20px 0 6px}
+/* Le tre sezioni dell'area manageriale, ben marcate dalle iconcine
+   personalizzate: moneta con € per il Riepilogo vendite, nastro
+   trasportatore con le pizze per la Coda, dischetto editor (come nel
+   Savegame Editor) per l'Aggiornamento menù. Ogni sezione è un pannello
+   con testata scura, icona colorata e titolo grande; in alto una
+   scorciatoia con la stessa icona per saltare da una sezione all'altra. */
+.section-nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 2px}
+.section-nav a{display:inline-flex;align-items:center;gap:9px;min-height:44px;
+  padding:6px 16px 6px 7px;border:1px solid var(--line);border-radius:999px;
+  background:var(--surface);color:var(--ink);font-weight:800;font-size:.94rem;text-decoration:none}
+.section-nav a:hover{border-color:var(--gold)}
+.panel-icon{display:grid;place-items:center;flex:none}
+.panel-icon svg{width:100%;height:100%;display:block}
+.section-nav .panel-icon{width:31px;height:31px}
+.panel{margin-top:30px;background:var(--surface);border:1px solid var(--line);
+  border-radius:22px;box-shadow:var(--shadow);scroll-margin-top:96px}
+.panel-menu{margin-bottom:30px}
+.panel-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  background:var(--header);color:var(--header-ink);
+  border-radius:21px 21px 0 0;padding:18px 20px}
+.panel-head .panel-icon{width:48px;height:48px}
+.panel-head-text{flex:1 1 220px;min-width:0}
+.panel-head h2{font-family:var(--display);font-weight:800;letter-spacing:-.01em;
+  font-size:clamp(1.65rem,4.5vw,2.15rem);line-height:1.05;margin:0}
+.panel-sub{margin:3px 0 0;color:var(--header-muted);font-size:.94rem;font-weight:600}
+.panel-head .btn{background:transparent;border-color:var(--header-muted);color:var(--header-ink)}
+.panel-head .btn:hover{border-color:#f0b64a;color:#f0b64a}
+.panel-body{padding:18px 20px 20px}
+@media(max-width:640px){
+  .panel-head{padding:16px}
+  .panel-head .panel-icon{width:42px;height:42px}
+  .panel-body{padding:16px}
+}
+
+/* Contatori (in testa alla sezione Coda) */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 16px}
 @media(min-width:760px){.stats{grid-template-columns:repeat(4,1fr)}}
-.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
+.stat{background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
 .stat .n{font-family:var(--display);font-weight:800;font-size:2rem;line-height:1;display:block}
 .stat .l{color:var(--muted);font-size:.85rem;font-weight:600;margin-top:4px;display:block}
 .stat.s-nuovo .n{color:var(--red)}
 .stat.s-prep .n{color:var(--gold)}
 .stat.s-pronto .n{color:var(--green)}
 
-/* Report ordini chiusi */
-.report{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
-  padding:16px;margin:14px 0 4px}
+/* Report ordini chiusi (dentro la sezione Riepilogo vendite) */
 .report-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.report-head h2{font-family:var(--display);font-weight:800;font-size:1.3rem;margin:0;margin-right:auto}
+.report-head h3{font-family:var(--display);font-weight:800;font-size:1.25rem;margin:0;margin-right:auto}
 .report-presets{display:flex;gap:8px;flex-wrap:wrap}
 .report-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:14px}
 .date-field{display:flex;flex-direction:column;gap:6px;flex:1 1 150px;max-width:220px}
@@ -145,8 +177,8 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(1.9rem,5vw,2.7rem)
 .report-status.is-error{color:var(--red)}
 .report-status .btn{min-height:40px;padding:6px 14px}
 
-/* Strumenti */
-.toolbar{display:flex;flex-direction:column;gap:12px;margin:18px 0 16px}
+/* Strumenti e filtri della sezione Coda */
+.toolbar{display:flex;flex-direction:column;gap:12px;margin:0 0 16px}
 .filters{display:flex;gap:8px;flex-wrap:wrap}
 .chip{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:.94rem;display:inline-flex;align-items:center;gap:8px}
 .chip .cnt{font-family:var(--mono);font-size:.8rem;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:0 8px;line-height:1.5}
@@ -165,8 +197,21 @@ a.btn{text-decoration:none}
 .btn[aria-pressed="true"]{background:var(--green-soft);border-color:var(--green);color:var(--green)}
 .btn:disabled,.next-btn:disabled,.o-secondary button:disabled,.confirm-box button:disabled{opacity:.58;cursor:wait}
 
+/* Periodo di visualizzazione della coda: di default solo gli ordini
+   creati oggi (giorno Europe/Rome), con preset e date personalizzate. */
+.range-bar{background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.range-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.range-title{font-family:var(--display);font-weight:800;font-size:1.08rem;margin:0;margin-right:auto}
+.range-presets{display:flex;gap:8px;flex-wrap:wrap}
+.range-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:12px}
+.range-active{margin:0;flex:1 1 240px;color:var(--muted);font-weight:600;padding-bottom:12px}
+.range-active strong{color:var(--ink)}
+.range-error{margin:10px 0 0;color:var(--red);font-weight:700}
+.range-outside{display:block;margin-top:12px;min-height:44px;padding:9px 14px;border-radius:11px;
+  border:1px solid var(--gold);background:var(--gold-soft);color:var(--ink);font-weight:800;text-align:left}
+
 /* Coda ordini */
-.queue{display:grid;gap:14px;grid-template-columns:1fr;padding-bottom:8px}
+.queue{display:grid;gap:14px;grid-template-columns:1fr}
 @media(min-width:700px){.queue{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:1080px){.queue{grid-template-columns:repeat(3,1fr)}}
 .order{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);
@@ -232,12 +277,8 @@ a.btn{text-decoration:none}
   z-index:60;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:min(92vw,34rem);text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-/* Gestione menu (tabella menu_items) */
-.menu-section{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
-  padding:16px;margin:22px 0 8px}
-.menu-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.menu-head h2{font-family:var(--display);font-weight:800;font-size:1.3rem;margin:0;margin-right:auto}
-.menu-status{color:var(--muted);font-size:.9rem;font-weight:600;margin:12px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+/* Gestione menu (tabella menu_items, sezione Aggiornamento menù) */
+.menu-status{color:var(--muted);font-size:.9rem;font-weight:600;margin:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .menu-status.is-error{color:var(--red)}
 .menu-status .btn{min-height:40px;padding:6px 14px}
 .menu-add{border:1px dashed var(--line);border-radius:14px;padding:14px;margin-top:14px;background:var(--surface2)}
@@ -246,6 +287,10 @@ a.btn{text-decoration:none}
 @media(min-width:860px){.menu-grid{grid-template-columns:repeat(2,1fr)}}
 .menu-item{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
 .menu-item.is-unavailable{opacity:.65}
+.menu-item.is-dirty{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.menu-unsaved{margin:0;font-size:.88rem;font-weight:800;color:var(--gold)}
+.avail-btn.has-unsaved{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--gold)}
+.btn-save.is-dirty{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--gold)}
 .menu-item-top{display:flex;gap:12px;align-items:center}
 .menu-thumb{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none;border:1px solid var(--line);background:var(--surface2)}
 .menu-item-name{font-family:var(--display);font-weight:800;font-size:1.12rem;margin:0;flex:1;min-width:0;overflow-wrap:anywhere}
@@ -256,17 +301,42 @@ a.btn{text-decoration:none}
 .menu-fields .wide{grid-column:1/-1}
 .mfield{display:flex;flex-direction:column;gap:5px;min-width:0}
 .mfield label{font-weight:800;font-size:.84rem}
-.mfield input,.mfield select,.mfield textarea{min-height:44px;width:100%;padding:9px 11px;border:1px solid var(--line);
+.mfield input,.mfield textarea{min-height:44px;width:100%;padding:9px 11px;border:1px solid var(--line);
   border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:.95rem}
 .mfield textarea{min-height:58px;resize:vertical}
-.mfield input:focus,.mfield select:focus,.mfield textarea:focus{border-color:var(--gold)}
+.mfield input:focus,.mfield textarea:focus{border-color:var(--gold)}
+/* Tendina categoria: stessa forma e comportamento di quella della lingua
+   (pillola tondeggiante, freccetta rientrata dal bordo destro, pannello
+   arrotondato con ombra, opzione attiva in rosso tenue con ✓), adattata
+   ai colori dei campi del menu e larga quanto il campo. */
+.catwrap{position:relative}
+.catbtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+  height:44px;min-height:44px;padding:9px 24px 9px 18px;background:var(--surface);color:var(--ink);
+  border:1px solid var(--line);border-radius:999px;cursor:pointer;
+  font-size:15px;font-weight:700;line-height:1.2;text-align:left}
+.catbtn:hover,.catbtn[aria-expanded="true"]{border-color:var(--gold)}
+.catbtn .catlabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.catbtn .chev{color:var(--muted);font-size:15px;width:15px;height:15px;
+  line-height:15px;text-align:center;flex:none}
+.catbtn:hover .chev{color:var(--gold)}
+.catmenu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 10px 28px rgba(0,0,0,.20);padding:6px}
+.catmenu button{display:flex;align-items:center;gap:10px;width:100%;background:transparent;
+  border:0;border-radius:9px;padding:10px 12px;cursor:pointer;color:var(--ink);
+  font-weight:600;text-align:left;font-size:14.5px;line-height:1.2}
+.catmenu button:hover,.catmenu button:focus-visible{background:var(--surface2);outline:none}
+.catmenu button[aria-selected="true"]{background:var(--red-soft)}
+.catmenu .check{margin-left:auto;color:var(--red);font-weight:700}
 .menu-actions{display:flex;gap:8px;flex-wrap:wrap}
-.menu-actions .btn{flex:1;min-height:46px}
+.menu-actions .btn{flex:1 1 150px;min-height:46px}
 .btn-save{background:var(--red);border-color:var(--red);color:#fff}
 .btn-save:hover{background:var(--red-dark)}
+.btn-cancel-changes{border-color:var(--gold);background:var(--gold-soft);color:var(--gold)}
+.btn-cancel-changes:hover{border-color:var(--gold);background:var(--gold-soft);filter:brightness(.97)}
 .btn-del{color:var(--red)}
 @media(max-width:520px){.menu-fields{grid-template-columns:1fr}}
-@media print{.topbar,.toolbar,.o-actions,.toast,.login-shell,.report-presets,.report-controls,.report-status .btn,.menu-section{display:none!important}}
+@media print{.topbar,.toolbar,.o-actions,.toast,.login-shell,.section-nav,.report-presets,.report-controls,.report-status .btn,.panel-menu,.panel-head .btn{display:none!important}.panel{box-shadow:none}}
 </style>
 </head>
 <body>
@@ -334,16 +404,24 @@ a.btn{text-decoration:none}
     </div>
   </div>
 
-  <div class="stats" id="statsBox" aria-label="Riepilogo ordini">
-    <div class="stat s-nuovo"><span class="n" id="statNuovi">0</span><span class="l" id="statNuoviLabel">Nuovi da accettare</span></div>
-    <div class="stat s-prep"><span class="n" id="statPrep">0</span><span class="l" id="statPrepLabel">In preparazione</span></div>
-    <div class="stat s-pronto"><span class="n" id="statPronti">0</span><span class="l" id="statProntiLabel">Pronti da consegnare</span></div>
-    <div class="stat"><span class="n" id="statAttiviPrep">0 / 0</span><span class="l" id="statAttiviLabel">Ordini attivi / in preparazione</span></div>
-  </div>
+  <nav class="section-nav" id="sectionNav" aria-label="Sezioni area manageriale">
+    <a href="#sezione-vendite"><span class="panel-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21.5" fill="#2e6b3e"/><circle cx="24" cy="24" r="21.5" fill="none" stroke="#1e4d2a" stroke-width="1.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#f0b64a" stroke-width="2.4" stroke-dasharray="3.1 3.5" stroke-linecap="round"/><text x="24" y="32" text-anchor="middle" font-family="'Bricolage Grotesque',sans-serif" font-size="22" font-weight="800" fill="#ffffff">€</text></svg></span><span id="navSales">Riepilogo vendite</span></a>
+    <a href="#sezione-coda"><span class="panel-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="14.5" cy="16" r="9" fill="#d98a3d"/><circle cx="14.5" cy="16" r="7.1" fill="#f6c453"/><circle cx="11.6" cy="13.2" r="1.9" fill="#bf2418"/><circle cx="17.4" cy="14.6" r="1.9" fill="#bf2418"/><circle cx="14.2" cy="19.4" r="1.9" fill="#bf2418"/><ellipse cx="17.8" cy="19.8" rx="1.7" ry="1" fill="#2e6b3e" transform="rotate(-30 17.8 19.8)"/><circle cx="33.5" cy="16" r="9" fill="#d98a3d"/><circle cx="33.5" cy="16" r="7.1" fill="#f6c453"/><circle cx="30.6" cy="13.2" r="1.9" fill="#bf2418"/><circle cx="36.4" cy="14.6" r="1.9" fill="#bf2418"/><circle cx="33.2" cy="19.4" r="1.9" fill="#bf2418"/><ellipse cx="36.8" cy="19.8" rx="1.7" ry="1" fill="#2e6b3e" transform="rotate(-30 36.8 19.8)"/><path d="M11 34.5 8.5 43M37 34.5l2.5 8.5" stroke="#4a3423" stroke-width="3.2" stroke-linecap="round" fill="none"/><rect x="3" y="26.5" width="42" height="8" rx="4" fill="#bf2418"/><rect x="3" y="26.5" width="42" height="3" rx="1.5" fill="#e04a33"/><circle cx="10" cy="31.6" r="1.8" fill="#fdf3e3"/><circle cx="18" cy="31.6" r="1.8" fill="#fdf3e3"/><circle cx="26" cy="31.6" r="1.8" fill="#fdf3e3"/><circle cx="34" cy="31.6" r="1.8" fill="#fdf3e3"/><circle cx="41" cy="31.6" r="1.8" fill="#fdf3e3"/></svg></span><span id="navQueue">Coda</span></a>
+    <a href="#menuSection"><span class="panel-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M12 4.5h20.5L42 14v27.5a2.5 2.5 0 0 1-2.5 2.5H12A2.5 2.5 0 0 1 9.5 41.5v-34A2.5 2.5 0 0 1 12 4.5Z" fill="#2563a8"/><path d="M12 4.5h20.5L42 14v27.5a2.5 2.5 0 0 1-2.5 2.5H12A2.5 2.5 0 0 1 9.5 41.5v-34A2.5 2.5 0 0 1 12 4.5Z" fill="none" stroke="#174a7d" stroke-width="1.6"/><rect x="17" y="4.5" width="17" height="13.5" fill="#d8dee6"/><rect x="27.5" y="7.5" width="4.6" height="10.5" rx="1" fill="#211712"/><rect x="15" y="23.5" width="21.5" height="16" rx="2" fill="#fdf3e3"/><path d="M18.5 28.5h9M18.5 32.5h9M18.5 36.5h6" stroke="#8fa9c4" stroke-width="2.2" stroke-linecap="round"/><g transform="rotate(38 35 34)"><rect x="32.4" y="21" width="5.2" height="13.5" rx="1" fill="#e04a33"/><rect x="32.4" y="21" width="5.2" height="3" fill="#f0b64a"/><path d="M32.4 34.5h5.2L35 40.5Z" fill="#f6c453"/><path d="M34 38.3h2L35 40.5Z" fill="#211712"/></g></svg></span><span id="navMenu">Aggiornamento menù</span></a>
+  </nav>
 
-  <section class="report" aria-labelledby="reportTitle">
+  <section class="panel" id="sezione-vendite" aria-labelledby="salesTitle">
+    <div class="panel-head">
+      <span class="panel-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21.5" fill="#2e6b3e"/><circle cx="24" cy="24" r="21.5" fill="none" stroke="#1e4d2a" stroke-width="1.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#f0b64a" stroke-width="2.4" stroke-dasharray="3.1 3.5" stroke-linecap="round"/><text x="24" y="32" text-anchor="middle" font-family="'Bricolage Grotesque',sans-serif" font-size="22" font-weight="800" fill="#ffffff">€</text></svg></span>
+      <div class="panel-head-text">
+        <h2 id="salesTitle">Riepilogo vendite</h2>
+        <p class="panel-sub" id="salesSub">Ordini chiusi e incasso nel periodo selezionato</p>
+      </div>
+    </div>
+    <div class="panel-body">
+  <div class="report">
     <div class="report-head">
-      <h2 id="reportTitle">Ordini chiusi</h2>
+      <h3 id="reportTitle">Ordini chiusi</h3>
       <div class="report-presets" id="reportPresets" role="group" aria-label="Periodo rapido">
         <button class="chip" type="button" data-preset="oggi" aria-pressed="true">Oggi</button>
         <button class="chip" type="button" data-preset="7giorni" aria-pressed="false">Ultimi 7 giorni</button>
@@ -378,9 +456,50 @@ a.btn{text-decoration:none}
       <span id="reportStatusText"></span>
       <button class="btn" type="button" id="reportRetry" hidden>Riprova</button>
     </p>
+  </div>
+    </div>
   </section>
 
+  <section class="panel" id="sezione-coda" aria-labelledby="queueTitle">
+    <div class="panel-head">
+      <span class="panel-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="14.5" cy="16" r="9" fill="#d98a3d"/><circle cx="14.5" cy="16" r="7.1" fill="#f6c453"/><circle cx="11.6" cy="13.2" r="1.9" fill="#bf2418"/><circle cx="17.4" cy="14.6" r="1.9" fill="#bf2418"/><circle cx="14.2" cy="19.4" r="1.9" fill="#bf2418"/><ellipse cx="17.8" cy="19.8" rx="1.7" ry="1" fill="#2e6b3e" transform="rotate(-30 17.8 19.8)"/><circle cx="33.5" cy="16" r="9" fill="#d98a3d"/><circle cx="33.5" cy="16" r="7.1" fill="#f6c453"/><circle cx="30.6" cy="13.2" r="1.9" fill="#bf2418"/><circle cx="36.4" cy="14.6" r="1.9" fill="#bf2418"/><circle cx="33.2" cy="19.4" r="1.9" fill="#bf2418"/><ellipse cx="36.8" cy="19.8" rx="1.7" ry="1" fill="#2e6b3e" transform="rotate(-30 36.8 19.8)"/><path d="M11 34.5 8.5 43M37 34.5l2.5 8.5" stroke="#4a3423" stroke-width="3.2" stroke-linecap="round" fill="none"/><rect x="3" y="26.5" width="42" height="8" rx="4" fill="#bf2418"/><rect x="3" y="26.5" width="42" height="3" rx="1.5" fill="#e04a33"/><circle cx="10" cy="31.6" r="1.8" fill="#fdf3e3"/><circle cx="18" cy="31.6" r="1.8" fill="#fdf3e3"/><circle cx="26" cy="31.6" r="1.8" fill="#fdf3e3"/><circle cx="34" cy="31.6" r="1.8" fill="#fdf3e3"/><circle cx="41" cy="31.6" r="1.8" fill="#fdf3e3"/></svg></span>
+      <div class="panel-head-text">
+        <h2 id="queueTitle">Coda</h2>
+        <p class="panel-sub" id="queueSub">Ordini in arrivo, filtri e avanzamento in cucina</p>
+      </div>
+    </div>
+    <div class="panel-body">
+  <div class="stats" id="statsBox" aria-label="Riepilogo ordini">
+    <div class="stat s-nuovo"><span class="n" id="statNuovi">0</span><span class="l" id="statNuoviLabel">Nuovi da accettare</span></div>
+    <div class="stat s-prep"><span class="n" id="statPrep">0</span><span class="l" id="statPrepLabel">In preparazione</span></div>
+    <div class="stat s-pronto"><span class="n" id="statPronti">0</span><span class="l" id="statProntiLabel">Pronti da consegnare</span></div>
+    <div class="stat"><span class="n" id="statAttiviPrep">0 / 0</span><span class="l" id="statAttiviLabel">Ordini attivi / in preparazione</span></div>
+  </div>
+
   <div class="toolbar">
+    <div class="range-bar" aria-labelledby="rangeTitle">
+      <div class="range-head">
+        <h3 class="range-title" id="rangeTitle">Visualizzazione ordini</h3>
+        <div class="range-presets" id="rangePresets" role="group" aria-label="Periodo di visualizzazione degli ordini">
+          <button class="chip" type="button" data-range-preset="oggi" aria-pressed="true">Oggi</button>
+          <button class="chip" type="button" data-range-preset="7giorni" aria-pressed="false">Ultimi 7 giorni</button>
+          <button class="chip" type="button" data-range-preset="tutti" aria-pressed="false">Tutti</button>
+        </div>
+      </div>
+      <div class="range-controls">
+        <div class="date-field">
+          <label for="rangeFrom" id="rangeFromLabel">Da</label>
+          <input type="date" id="rangeFrom">
+        </div>
+        <div class="date-field">
+          <label for="rangeTo" id="rangeToLabel">A</label>
+          <input type="date" id="rangeTo">
+        </div>
+        <p class="range-active" id="rangeActive" role="status" aria-live="polite"></p>
+      </div>
+      <p class="range-error" id="rangeError" role="alert" hidden></p>
+      <button class="range-outside" type="button" id="rangeOutside" hidden></button>
+    </div>
     <div class="filters" id="filters" role="group" aria-label="Filtra gli ordini per stato"></div>
     <div class="tools-row">
       <input class="search" type="search" id="search" placeholder="Cerca per codice, tavolo o nome…" aria-label="Cerca un ordine">
@@ -396,12 +515,19 @@ a.btn{text-decoration:none}
   </div>
 
   <section class="queue" id="queue" aria-label="Coda ordini" aria-live="off"></section>
+    </div>
+  </section>
 
-  <section class="menu-section" id="menuSection" aria-labelledby="menuTitle">
-    <div class="menu-head">
-      <h2 id="menuTitle">Menu</h2>
+  <section class="panel panel-menu" id="menuSection" aria-labelledby="menuTitle">
+    <div class="panel-head">
+      <span class="panel-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M12 4.5h20.5L42 14v27.5a2.5 2.5 0 0 1-2.5 2.5H12A2.5 2.5 0 0 1 9.5 41.5v-34A2.5 2.5 0 0 1 12 4.5Z" fill="#2563a8"/><path d="M12 4.5h20.5L42 14v27.5a2.5 2.5 0 0 1-2.5 2.5H12A2.5 2.5 0 0 1 9.5 41.5v-34A2.5 2.5 0 0 1 12 4.5Z" fill="none" stroke="#174a7d" stroke-width="1.6"/><rect x="17" y="4.5" width="17" height="13.5" fill="#d8dee6"/><rect x="27.5" y="7.5" width="4.6" height="10.5" rx="1" fill="#211712"/><rect x="15" y="23.5" width="21.5" height="16" rx="2" fill="#fdf3e3"/><path d="M18.5 28.5h9M18.5 32.5h9M18.5 36.5h6" stroke="#8fa9c4" stroke-width="2.2" stroke-linecap="round"/><g transform="rotate(38 35 34)"><rect x="32.4" y="21" width="5.2" height="13.5" rx="1" fill="#e04a33"/><rect x="32.4" y="21" width="5.2" height="3" fill="#f0b64a"/><path d="M32.4 34.5h5.2L35 40.5Z" fill="#f6c453"/><path d="M34 38.3h2L35 40.5Z" fill="#211712"/></g></svg></span>
+      <div class="panel-head-text">
+        <h2 id="menuTitle">Aggiornamento menù</h2>
+        <p class="panel-sub" id="menuSub">Voci, prezzi e disponibilità per i clienti</p>
+      </div>
       <button class="btn" type="button" id="menuReload">Ricarica menu</button>
     </div>
+    <div class="panel-body">
     <p class="menu-status" id="menuStatus" role="status" aria-live="polite">
       <span id="menuStatusText"></span>
       <button class="btn" type="button" id="menuRetry" hidden>Riprova</button>
@@ -414,6 +540,7 @@ a.btn{text-decoration:none}
       </div>
     </form>
     <div class="menu-grid" id="menuGrid"></div>
+    </div>
   </section>
 
   </div>
@@ -448,16 +575,34 @@ var lang = (function(){
 })();
 var STR = {
   it:{
-    staffBadge:"Area manageriale", logout:"Esci", loggingOut:"Uscita…", clockLabel:"ora attuale",
+    staffBadge:"Area manageriale", logout:"Esci", loggingOut:"Uscita…",
     loginTitle:"Accesso area manageriale", email:"Email", password:"Password",
     loginSubmit:"Accedi a Manage", loginBusy:"Accesso in corso…",
     introTitle:"Area manageriale", listenInitial:"Accesso effettuato · collegamento a Supabase…",
+    sectionsNavAria:"Sezioni area manageriale",
+    salesTitle:"Riepilogo vendite", salesSub:"Ordini chiusi e incasso nel periodo selezionato",
+    queueTitle:"Coda", queueSub:"Ordini in arrivo, filtri e avanzamento in cucina",
+    menuSub:"Voci, prezzi e disponibilità per i clienti",
     statsAria:"Riepilogo ordini", statNuovi:"Nuovi da accettare", statPrep:"In preparazione",
     statPronti:"Pronti da consegnare", statAttivi:"Ordini attivi / in preparazione",
     reportTitle:"Ordini chiusi", presetsAria:"Periodo rapido",
-    preset_oggi:"Oggi", preset_7giorni:"Ultimi 7 giorni", preset_mese:"Questo mese",
+    preset_oggi:"Oggi", preset_7giorni:"Ultimi 7 giorni", preset_mese:"Questo mese", preset_tutti:"Tutti",
     from:"Da", to:"A", reportTotalLabel:"Totale ordini consegnati",
     reportCountLabel:"Ordini consegnati", reportCancelledLabel:"Annullati (esclusi dal totale)",
+    rangeTitle:"Visualizzazione ordini", rangePresetsAria:"Periodo di visualizzazione degli ordini",
+    rangeActiveToday:function(day){ return "Stai visualizzando gli ordini di oggi, " + day; },
+    rangeActive7:function(from, to){ return "Stai visualizzando gli ordini degli ultimi 7 giorni, dal " + from + " al " + to; },
+    rangeActiveAll:"Stai visualizzando tutti gli ordini, senza limite di data",
+    rangeActiveCustomDay:function(day){ return "Stai visualizzando gli ordini del " + day; },
+    rangeActiveCustom:function(from, to){ return "Stai visualizzando gli ordini dal " + from + " al " + to; },
+    rangeCount:function(n){ return " · " + n + (n === 1 ? " ordine" : " ordini") + " nel periodo"; },
+    rangeOutside:function(n){ return n + (n === 1 ? " ordine attivo è" : " ordini attivi sono") + " fuori dal periodo selezionato — tocca per vedere tutti gli ordini"; },
+    rangePickDates:"Scegli entrambe le date: il periodo personalizzato non è stato applicato.",
+    rangeBadRange:"La data iniziale è dopo quella finale: il periodo personalizzato non è stato applicato.",
+    rangeShortToday:function(day){ return "oggi, " + day; },
+    rangeShortDay:function(day){ return "il " + day; },
+    rangeShortBetween:function(from, to){ return "tra il " + from + " e il " + to; },
+    showAllOrders:"Mostra tutti gli ordini",
     retry:"Riprova", retryNow:"Riprova ora",
     filtersAria:"Filtra gli ordini per stato",
     searchPlaceholder:"Cerca per codice, tavolo o nome…", searchAria:"Cerca un ordine",
@@ -490,11 +635,13 @@ var STR = {
     emptyLoadTitle:"Caricamento ordini…",
     emptyLoadBody:"Sto leggendo gli ordini veri dalla tabella orders di Supabase.",
     emptySearchTitle:"Nessun ordine trovato",
-    emptySearchBody:function(q){ return "Nessun ordine corrisponde a “" + q + "” in questa vista. Controlla il numero d’ordine, il tavolo o il nome."; },
+    emptySearchBody:function(q){ return "Nessun ordine corrisponde a “" + q + "” nel periodo selezionato. Controlla il numero d’ordine, il tavolo o il nome, oppure allarga il periodo."; },
     emptyActiveTitle:"Coda vuota, forno libero",
-    emptyActiveBody:"Nel database non ci sono ordini attivi. Quando un cliente invia un ordine, compare qui automaticamente entro pochi secondi.",
+    emptyActiveBody:"Nel periodo selezionato non ci sono ordini attivi. Quando un cliente invia un ordine, compare qui automaticamente entro pochi secondi.",
     emptyViewTitle:"Niente in questa vista",
-    emptyViewBody:"Non ci sono ordini con questo stato in questo momento.",
+    emptyViewBody:"Non ci sono ordini con questo stato nel periodo selezionato.",
+    emptyRangeTitle:"Nessun ordine nel periodo selezionato",
+    emptyRangeBody:function(range){ return "Non ci sono ordini creati " + range + ". Cambia periodo qui sopra oppure mostra tutti gli ordini."; },
     connConnected:function(time){ return "Collegato a Supabase" + (time ? " · aggiornato alle " + time : ""); },
     connUpdating:"Aggiornamento da Supabase…", connConnecting:"Collegamento a Supabase…",
     connLost:"Connessione interrotta · mostro gli ultimi ordini ricevuti · riprovo automaticamente",
@@ -539,17 +686,19 @@ var STR = {
     reportLoading:"Caricamento ordini chiusi…",
     reportPeriod:function(range, time){ return "Periodo: " + range + " · aggiornato alle " + time; },
     reportFailed:function(err){ return "Report non caricato: " + err; },
-    menuTitle:"Menu", menuReload:"Ricarica menu", menuAddTitle:"Aggiungi una voce",
+    menuTitle:"Aggiornamento menù", menuReload:"Ricarica menu", menuAddTitle:"Aggiungi una voce",
     menuAddSubmit:"Aggiungi al menu", menuName:"Nome", menuPrice:"Prezzo (€)",
     menuCategory:"Categoria", menuDescIt:"Descrizione (italiano)", menuDescEn:"Descrizione (inglese)",
-    menuImage:"URL foto", menuSort:"Ordine di visualizzazione",
+    menuSort:"Ordine di visualizzazione",
     cat_classic:"Pizze classiche", cat_special:"Pizze speciali", cat_drinks:"Bevande", cat_desserts:"Dolci",
     menuAvailable:"Disponibile", menuUnavailable:"Esaurita", menuSave:"Salva modifiche",
+    menuCancelChanges:"Annulla modifiche",
+    menuUnsaved:"Modifiche non salvate",
     menuDelete:"Elimina", menuSaving:"Salvataggio…",
     menuConfirmDelete:function(name){ return "Eliminare definitivamente \u201c" + name + "\u201d dal menu?"; },
     menuDeleteYes:"Sì, elimina", menuDeleteNo:"No, tienila",
     menuLoading:"Caricamento menu dal database…",
-    menuLoaded:function(n){ return n + (n === 1 ? " voce nel menu" : " voci nel menu") + " · le modifiche valgono subito per i clienti"; },
+    menuLoaded:function(n){ return n + (n === 1 ? " voce nel menu" : " voci nel menu") + " · le modifiche valgono per i clienti solo dopo \u201cSalva modifiche\u201d"; },
     menuEmpty:"Il menu è vuoto: aggiungi la prima voce qui sopra.",
     menuFailed:function(err){ return "Menu non caricato: " + err; },
     menuTableMissing:"tabella menu_items non trovata: crea la tabella in Supabase con il SQL fornito, poi riprova",
@@ -557,21 +706,39 @@ var STR = {
     menuNeedNamePrice:"Inserisci almeno nome e prezzo valido (0 o più).",
     toastMenuAdded:function(name){ return "\u201c" + name + "\u201d aggiunta al menu"; },
     toastMenuSaved:function(name){ return "\u201c" + name + "\u201d aggiornata"; },
+    toastMenuReset:function(name){ return "Modifiche a \u201c" + name + "\u201d annullate"; },
     toastMenuDeleted:function(name){ return "\u201c" + name + "\u201d eliminata dal menu"; },
-    toastMenuAvail:function(name, on){ return "\u201c" + name + "\u201d ora è " + (on ? "disponibile" : "esaurita"); },
     toastMenuFailed:function(err){ return "Operazione sul menu non riuscita: " + err; },
   },
   en:{
-    staffBadge:"Management area", logout:"Log out", loggingOut:"Logging out…", clockLabel:"current time",
+    staffBadge:"Management area", logout:"Log out", loggingOut:"Logging out…",
     loginTitle:"Management area sign-in", email:"Email", password:"Password",
     loginSubmit:"Sign in to Manage", loginBusy:"Signing in…",
     introTitle:"Management area", listenInitial:"Signed in · connecting to Supabase…",
+    sectionsNavAria:"Management area sections",
+    salesTitle:"Sales summary", salesSub:"Closed orders and revenue for the selected period",
+    queueTitle:"Queue", queueSub:"Incoming orders, filters and kitchen progress",
+    menuSub:"Items, prices and availability for customers",
     statsAria:"Order summary", statNuovi:"New to accept", statPrep:"In preparation",
     statPronti:"Ready to deliver", statAttivi:"Active / in-preparation orders",
     reportTitle:"Closed orders", presetsAria:"Quick period",
-    preset_oggi:"Today", preset_7giorni:"Last 7 days", preset_mese:"This month",
+    preset_oggi:"Today", preset_7giorni:"Last 7 days", preset_mese:"This month", preset_tutti:"All",
     from:"From", to:"To", reportTotalLabel:"Delivered orders total",
     reportCountLabel:"Delivered orders", reportCancelledLabel:"Cancelled (excluded from total)",
+    rangeTitle:"Orders view", rangePresetsAria:"Order display period",
+    rangeActiveToday:function(day){ return "Showing today's orders, " + day; },
+    rangeActive7:function(from, to){ return "Showing orders from the last 7 days, " + from + " to " + to; },
+    rangeActiveAll:"Showing all orders, with no date limit",
+    rangeActiveCustomDay:function(day){ return "Showing orders from " + day; },
+    rangeActiveCustom:function(from, to){ return "Showing orders from " + from + " to " + to; },
+    rangeCount:function(n){ return " · " + n + (n === 1 ? " order" : " orders") + " in this period"; },
+    rangeOutside:function(n){ return n + (n === 1 ? " active order is" : " active orders are") + " outside the selected period — tap to see all orders"; },
+    rangePickDates:"Choose both dates: the custom period has not been applied.",
+    rangeBadRange:"The start date is after the end date: the custom period has not been applied.",
+    rangeShortToday:function(day){ return "today, " + day; },
+    rangeShortDay:function(day){ return "on " + day; },
+    rangeShortBetween:function(from, to){ return "between " + from + " and " + to; },
+    showAllOrders:"Show all orders",
     retry:"Retry", retryNow:"Retry now",
     filtersAria:"Filter orders by status",
     searchPlaceholder:"Search by code, table or name…", searchAria:"Search for an order",
@@ -604,11 +771,13 @@ var STR = {
     emptyLoadTitle:"Loading orders…",
     emptyLoadBody:"Reading the real orders from the Supabase orders table.",
     emptySearchTitle:"No orders found",
-    emptySearchBody:function(q){ return "No order matches “" + q + "” in this view. Check the order number, table or name."; },
+    emptySearchBody:function(q){ return "No order matches “" + q + "” in the selected period. Check the order number, table or name, or widen the period."; },
     emptyActiveTitle:"Queue empty, oven free",
-    emptyActiveBody:"There are no active orders in the database. When a customer places an order, it appears here automatically within a few seconds.",
+    emptyActiveBody:"There are no active orders in the selected period. When a customer places an order, it appears here automatically within a few seconds.",
     emptyViewTitle:"Nothing in this view",
-    emptyViewBody:"There are no orders with this status right now.",
+    emptyViewBody:"There are no orders with this status in the selected period.",
+    emptyRangeTitle:"No orders in the selected period",
+    emptyRangeBody:function(range){ return "There are no orders created " + range + ". Change the period above or show all orders."; },
     connConnected:function(time){ return "Connected to Supabase" + (time ? " · updated at " + time : ""); },
     connUpdating:"Refreshing from Supabase…", connConnecting:"Connecting to Supabase…",
     connLost:"Connection lost · showing the last orders received · retrying automatically",
@@ -653,17 +822,19 @@ var STR = {
     reportLoading:"Loading closed orders…",
     reportPeriod:function(range, time){ return "Period: " + range + " · updated at " + time; },
     reportFailed:function(err){ return "Report not loaded: " + err; },
-    menuTitle:"Menu", menuReload:"Reload menu", menuAddTitle:"Add an item",
+    menuTitle:"Menu update", menuReload:"Reload menu", menuAddTitle:"Add an item",
     menuAddSubmit:"Add to menu", menuName:"Name", menuPrice:"Price (€)",
     menuCategory:"Category", menuDescIt:"Description (Italian)", menuDescEn:"Description (English)",
-    menuImage:"Photo URL", menuSort:"Display order",
+    menuSort:"Display order",
     cat_classic:"Classic pizzas", cat_special:"Special pizzas", cat_drinks:"Drinks", cat_desserts:"Desserts",
     menuAvailable:"Available", menuUnavailable:"Sold out", menuSave:"Save changes",
+    menuCancelChanges:"Discard changes",
+    menuUnsaved:"Unsaved changes",
     menuDelete:"Delete", menuSaving:"Saving…",
     menuConfirmDelete:function(name){ return "Permanently delete \u201c" + name + "\u201d from the menu?"; },
     menuDeleteYes:"Yes, delete", menuDeleteNo:"No, keep it",
     menuLoading:"Loading menu from the database…",
-    menuLoaded:function(n){ return n + (n === 1 ? " menu item" : " menu items") + " · changes apply to customers right away"; },
+    menuLoaded:function(n){ return n + (n === 1 ? " menu item" : " menu items") + " · changes apply to customers only after \u201cSave changes\u201d"; },
     menuEmpty:"The menu is empty: add the first item above.",
     menuFailed:function(err){ return "Menu not loaded: " + err; },
     menuTableMissing:"menu_items table not found: create it in Supabase with the provided SQL, then retry",
@@ -671,8 +842,8 @@ var STR = {
     menuNeedNamePrice:"Enter at least a name and a valid price (0 or more).",
     toastMenuAdded:function(name){ return "\u201c" + name + "\u201d added to the menu"; },
     toastMenuSaved:function(name){ return "\u201c" + name + "\u201d updated"; },
+    toastMenuReset:function(name){ return "Changes to \u201c" + name + "\u201d discarded"; },
     toastMenuDeleted:function(name){ return "\u201c" + name + "\u201d deleted from the menu"; },
-    toastMenuAvail:function(name, on){ return "\u201c" + name + "\u201d is now " + (on ? "available" : "sold out"); },
     toastMenuFailed:function(err){ return "Menu operation failed: " + err; },
   }
 };
@@ -729,12 +900,20 @@ function applyLanguage(){
   });
   $("staffBadge").textContent = t("staffBadge");
   $("logoutBtn").textContent = logoutInFlight ? t("loggingOut") : t("logout");
-  $("clockLabel").textContent = t("clockLabel");
   $("loginTitle").textContent = t("loginTitle");
   $("loginEmailLabel").textContent = t("email");
   $("loginPasswordLabel").textContent = t("password");
   $("introTitle").textContent = t("introTitle");
   $("qrLink").href = "qr.html?lang=" + lang;
+  $("sectionNav").setAttribute("aria-label", t("sectionsNavAria"));
+  $("navSales").textContent = t("salesTitle");
+  $("navQueue").textContent = t("queueTitle");
+  $("navMenu").textContent = t("menuTitle");
+  $("salesTitle").textContent = t("salesTitle");
+  $("salesSub").textContent = t("salesSub");
+  $("queueTitle").textContent = t("queueTitle");
+  $("queueSub").textContent = t("queueSub");
+  $("menuSub").textContent = t("menuSub");
   $("statsBox").setAttribute("aria-label", t("statsAria"));
   $("statNuoviLabel").textContent = t("statNuovi");
   $("statPrepLabel").textContent = t("statPrep");
@@ -856,24 +1035,49 @@ var reportQueued = false;
 var reportLoadedKey = "";
 var reportRefreshTimer = null;
 var reportDirty = false;
+/* Periodo di visualizzazione della coda: di default "oggi" (solo ordini
+   creati nel giorno corrente Europe/Rome). Resta attivo tra un polling e
+   l'altro e si azzera a "oggi" a ogni nuovo accesso. */
+var rangePreset = "oggi";
+var rangeCustomFrom = "";
+var rangeCustomTo = "";
+var rangeErrorKey = null;
+var lastRomeDay = "";
 var menuItems = [];
 var menuLoaded = false;
 var menuInFlight = false;
 var menuPending = {};
 var menuConfirmDeleteId = null;
+/* Disponibilità modificata nella scheda ma non ancora salvata, per id voce:
+   l'interruttore Disponibile/Esaurita cambia solo questo valore locale e
+   diventa effettivo nel database solo con "Salva modifiche". */
+var menuAvailDrafts = {};
 var menuStatusRender = null;
 var menuStatusIsError = false;
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+/* Prezzi sempre in formato 0,00 € (anche in inglese): parte intera senza
+   zeri iniziali, virgola decimale, due decimali e simbolo dopo. */
 function euro(n){
-  var amount = Number(n||0).toFixed(2);
-  return lang === "en" ? "€" + amount : amount.replace(".", ",") + " €";
+  var amount = numberValue(n);
+  if(amount === null) amount = 0;
+  var parts = Math.abs(amount).toFixed(2).split(".");
+  var sign = amount < 0 && (parts[0] !== "0" || parts[1] !== "00") ? "-" : "";
+  return sign + parts[0] + "," + parts[1] + " €";
+}
+/* Stesso formato senza simbolo, per il campo prezzo modificabile del menu
+   (l'etichetta dice già "Prezzo (€)"). */
+function priceFieldValue(n){
+  var amount = numberValue(n);
+  return amount === null ? "" : euro(amount).slice(0, -2);
 }
 function numberValue(value){
   if(typeof value === "number") return isFinite(value) ? value : null;
   if(value == null || value === "") return null;
-  var n = parseFloat(String(value).replace(/\s/g, "").replace(",", "."));
+  var text = String(value).replace(/[\s€]/g, "");
+  if(text.indexOf(",") !== -1) text = text.replace(/\./g, "").replace(",", ".");
+  var n = parseFloat(text);
   return isFinite(n) ? n : null;
 }
 function timeOf(ts){
@@ -1408,6 +1612,10 @@ function patchStatus(order, status, payload){
 function clearOrderState(){
   orders = [];
   activeFilter = "attivi";
+  rangePreset = "oggi";
+  rangeCustomFrom = "";
+  rangeCustomTo = "";
+  rangeErrorKey = null;
   query = "";
   confirmingUid = null;
   freshUids = {};
@@ -1433,6 +1641,7 @@ function clearOrderState(){
   menuLoaded = false;
   menuPending = {};
   menuConfirmDeleteId = null;
+  menuAvailDrafts = {};
   setMenuStatus(null, false);
   renderMenu();
   renderFilters();
@@ -1612,7 +1821,7 @@ $("search").addEventListener("input", function(){
 /* ---------- Rendering ---------- */
 function counts(){
   var c = {attivi:0, nuovo:0, preparazione:0, pronto:0, chiusi:0};
-  orders.forEach(function(o){
+  ordersInRange().forEach(function(o){
     if(isActive(o)) c.attivi++;
     if(c[o.status] !== undefined) c[o.status]++;
     if(o.status === "completato" || o.status === "annullato") c.chiusi++;
@@ -1713,7 +1922,7 @@ function orderCard(o){
     + '</article>';
 }
 function visibleOrders(){
-  var list = orders.filter(function(o){
+  var list = ordersInRange().filter(function(o){
     if(activeFilter === "attivi" && !isActive(o)) return false;
     if(activeFilter === "chiusi" && isActive(o)) return false;
     if(activeFilter !== "attivi" && activeFilter !== "chiusi" && o.status !== activeFilter) return false;
@@ -1738,13 +1947,16 @@ function renderQueue(){
       msg = {t:t("emptyLoadTitle"), p:t("emptyLoadBody")};
     }else if(query){
       msg = {t:t("emptySearchTitle"), p:t("emptySearchBody", query)};
+    }else if(orders.length && !ordersInRange().length){
+      msg = {t:t("emptyRangeTitle"), p:t("emptyRangeBody", rangeShortLabel()), showAll:rangePreset !== "tutti"};
     }else if(activeFilter === "attivi"){
       msg = {t:t("emptyActiveTitle"), p:t("emptyActiveBody")};
     }else{
       msg = {t:t("emptyViewTitle"), p:t("emptyViewBody")};
     }
     $("queue").innerHTML = '<div class="empty"><h2>' + esc(msg.t) + '</h2><p>' + esc(msg.p) + '</p>'
-      + (msg.retry ? '<button class="btn" data-act="retry">' + esc(t("retryNow")) + '</button>' : '')
+      + (msg.retry ? '<button class="btn" data-act="retry">' + esc(t("retryNow")) + '</button>'
+        : msg.showAll ? '<button class="btn" data-act="range-all">' + esc(t("showAllOrders")) + '</button>' : '')
       + '</div>';
     return;
   }
@@ -1758,6 +1970,7 @@ function renderStats(){
   $("statAttiviPrep").textContent = c.attivi + " / " + c.preparazione;
 }
 function render(){
+  renderRangeBar();
   renderFilters();
   renderStats();
   renderQueue();
@@ -1813,6 +2026,10 @@ $("queue").addEventListener("click", function(e){
     loadOrders(true);
     return;
   }
+  if(act === "range-all"){
+    setRangePreset("tutti");
+    return;
+  }
   var o = null;
   for(var i=0;i<orders.length;i++){ if(orders[i].uid === b.dataset.uid){ o = orders[i]; break; } }
   if(!o) return;
@@ -1855,12 +2072,34 @@ function setMenuStatus(renderFn, isError){
   $("menuStatus").className = "menu-status" + (isError ? " is-error" : "");
   $("menuRetry").hidden = !isError;
 }
+/* La foto di ogni voce sta sempre nella cartella Images accanto alle
+   pagine, con nome ricavato dal nome della voce (es. "Tiramisù classico"
+   -> Images/tiramisu-classico.jpg): nessun URL da inserire o salvare. */
+function menuPhotoSrc(name){
+  var slug = String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return "Images/" + slug + ".jpg";
+}
 function menuFieldsHtml(prefix, item){
   item = item || {};
+  /* Categoria con tendina personalizzata come quella della lingua, al
+     posto della select nativa. Il valore (classic/special/drinks/desserts)
+     resta in un campo nascosto data-mfield, così bozze, controllo delle
+     modifiche non salvate e payload di salvataggio non cambiano. */
+  var currentCat = MENU_CATEGORIES.indexOf(item.category) !== -1 ? item.category : "classic";
   var catOptions = MENU_CATEGORIES.map(function(c){
-    return '<option value="' + c + '"' + (item.category === c ? " selected" : "") + '>'
-      + esc(t("cat_" + c)) + '</option>';
+    var on = c === currentCat;
+    return '<button type="button" role="option" data-cat="' + c + '" aria-selected="' + (on ? "true" : "false") + '">'
+      + '<span>' + esc(t("cat_" + c)) + '</span>'
+      + '<span class="check" aria-hidden="true">' + (on ? "✓" : "") + '</span></button>';
   }).join("");
+  var catControl = '<div class="catwrap">'
+    + '<button type="button" class="catbtn" id="' + prefix + '-category" aria-haspopup="listbox" aria-expanded="false">'
+    + '<span class="catlabel">' + esc(t("cat_" + currentCat)) + '</span>'
+    + '<span class="chev" aria-hidden="true">▾</span></button>'
+    + '<input type="hidden" data-mfield="category" value="' + currentCat + '">'
+    + '<div class="catmenu" role="listbox" aria-label="' + esc(t("menuCategory")) + '" hidden>'
+    + catOptions + '</div></div>';
   function field(name, label, control, wide){
     return '<div class="mfield' + (wide ? " wide" : "") + '"><label for="' + prefix + "-" + name + '">'
       + esc(label) + '</label>' + control + '</div>';
@@ -1868,20 +2107,16 @@ function menuFieldsHtml(prefix, item){
   return field("name", t("menuName"),
       '<input id="' + prefix + '-name" data-mfield="name" type="text" value="' + esc(item.name || "") + '">', false)
     + field("price", t("menuPrice"),
-      '<input id="' + prefix + '-price" data-mfield="price" type="number" min="0" step="0.10" inputmode="decimal" value="'
-      + (item.price == null ? "" : esc(item.price)) + '">', false)
-    + field("category", t("menuCategory"),
-      '<select id="' + prefix + '-category" data-mfield="category">' + catOptions + '</select>', false)
+      '<input id="' + prefix + '-price" data-mfield="price" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" value="'
+      + (typeof item.price === "string" ? esc(item.price) : esc(priceFieldValue(item.price))) + '">', false)
+    + field("category", t("menuCategory"), catControl, false)
     + field("sort_order", t("menuSort"),
       '<input id="' + prefix + '-sort_order" data-mfield="sort_order" type="number" step="1" inputmode="numeric" value="'
       + (item.sort_order == null ? "" : esc(item.sort_order)) + '">', false)
     + field("description_it", t("menuDescIt"),
       '<textarea id="' + prefix + '-description_it" data-mfield="description_it">' + esc(item.description_it || "") + '</textarea>', true)
     + field("description_en", t("menuDescEn"),
-      '<textarea id="' + prefix + '-description_en" data-mfield="description_en">' + esc(item.description_en || "") + '</textarea>', true)
-    + field("image_url", t("menuImage"),
-      '<input id="' + prefix + '-image_url" data-mfield="image_url" type="url" inputmode="url" placeholder="https://…" value="'
-      + esc(item.image_url || "") + '">', true);
+      '<textarea id="' + prefix + '-description_en" data-mfield="description_en">' + esc(item.description_en || "") + '</textarea>', true);
 }
 function collectMenuDrafts(){
   var drafts = {};
@@ -1897,6 +2132,83 @@ function collectMenuDrafts(){
     addDraft[input.getAttribute("data-mfield")] = input.value;
   });
   return {items:drafts, add:addDraft};
+}
+/* Disponibilità mostrata nella scheda: quella modificata localmente se
+   l'interruttore è stato toccato, altrimenti quella salvata nel database. */
+function menuAvailShown(item){
+  return Object.prototype.hasOwnProperty.call(menuAvailDrafts, item.id)
+    ? menuAvailDrafts[item.id] : item.available;
+}
+/* Una voce ha modifiche non salvate se la disponibilità locale o un campo
+   della scheda differisce dal valore salvato nel database. */
+function menuItemIsDirty(item, draft){
+  if(menuAvailShown(item) !== item.available) return true;
+  if(!draft) return false;
+  var price = numberValue(draft.price);
+  var sortOrder = parseInt(draft.sort_order, 10);
+  return String(draft.name || "").trim() !== item.name
+    || (price === null) !== (item.price === null)
+    || (price !== null && item.price !== null && Math.abs(price - item.price) > 0.004)
+    || draft.category !== item.category
+    || (isFinite(sortOrder) ? sortOrder : 0) !== item.sort_order
+    || String(draft.description_it || "").trim() !== item.description_it.trim()
+    || String(draft.description_en || "").trim() !== item.description_en.trim();
+}
+/* Aggiorna l'indicazione "modifiche non salvate" di una scheda senza
+   ridisegnarla, così non si perde il fuoco mentre si scrive nei campi. */
+function refreshMenuDirty(card){
+  if(!card) return;
+  var item = findMenuItem(card.getAttribute("data-menu-id"));
+  if(!item) return;
+  var draft = {};
+  Array.prototype.forEach.call(card.querySelectorAll("[data-mfield]"), function(input){
+    draft[input.getAttribute("data-mfield")] = input.value;
+  });
+  var dirty = menuItemIsDirty(item, draft);
+  card.classList.toggle("is-dirty", dirty);
+  var badge = card.querySelector("[data-unsaved]");
+  if(badge) badge.hidden = !dirty;
+  var saveBtn = card.querySelector('[data-mact="save"]');
+  if(saveBtn) saveBtn.classList.toggle("is-dirty", dirty);
+  var cancelBtn = card.querySelector('[data-mact="cancel-changes"]');
+  if(cancelBtn) cancelBtn.hidden = !dirty;
+}
+/* "Annulla modifiche": riporta tutti i campi della scheda (nome, prezzo,
+   categoria, ordine, descrizioni) e la disponibilità ai valori salvati
+   nel database. È tutto locale: nessuna chiamata a Supabase, come per le
+   modifiche in attesa che scarta. */
+function resetMenuItemCard(item, card){
+  if(!card) return;
+  delete menuAvailDrafts[item.id];
+  function setField(name, value){
+    var input = card.querySelector('[data-mfield="' + name + '"]');
+    if(input) input.value = value;
+  }
+  setField("name", item.name);
+  setField("price", priceFieldValue(item.price));
+  setField("category", item.category);
+  setField("sort_order", item.sort_order == null ? "" : String(item.sort_order));
+  setField("description_it", item.description_it);
+  setField("description_en", item.description_en);
+  var catWrap = card.querySelector(".catwrap");
+  if(catWrap){
+    var catLabel = catWrap.querySelector(".catlabel");
+    if(catLabel) catLabel.textContent = t("cat_" + item.category);
+    Array.prototype.forEach.call(catWrap.querySelectorAll(".catmenu button[data-cat]"), function(b){
+      var on = b.getAttribute("data-cat") === item.category;
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.querySelector(".check").textContent = on ? "✓" : "";
+    });
+    closeCatMenus(null);
+  }
+  var availBtn = card.querySelector('[data-mact="avail"]');
+  if(availBtn){
+    availBtn.setAttribute("aria-pressed", item.available ? "true" : "false");
+    availBtn.textContent = item.available ? t("menuAvailable") : t("menuUnavailable");
+    availBtn.classList.remove("has-unsaved");
+  }
+  card.classList.toggle("is-unavailable", !item.available);
+  refreshMenuDirty(card);
 }
 function renderMenu(){
   var drafts = collectMenuDrafts();
@@ -1914,6 +2226,8 @@ function renderMenu(){
     var shown = draft ? Object.assign({}, item, draft) : item;
     var pending = !!menuPending[item.id];
     var disabled = pending ? " disabled" : "";
+    var shownAvail = menuAvailShown(item);
+    var dirty = menuItemIsDirty(item, draft);
     var actions;
     if(menuConfirmDeleteId === String(item.id)){
       actions = '<div class="confirm-box"><p>' + esc(t("menuConfirmDelete", item.name)) + '</p>'
@@ -1921,20 +2235,23 @@ function renderMenu(){
         + '<button type="button" data-mact="delete-no" data-id="' + esc(item.id) + '"' + disabled + '>' + esc(t("menuDeleteNo")) + '</button></div></div>';
     }else{
       actions = '<div class="menu-actions">'
-        + '<button class="btn btn-save" type="button" data-mact="save" data-id="' + esc(item.id) + '"' + disabled + '>'
+        + '<button class="btn btn-save' + (dirty ? " is-dirty" : "") + '" type="button" data-mact="save" data-id="' + esc(item.id) + '"' + disabled + '>'
         + esc(pending ? t("menuSaving") : t("menuSave")) + '</button>'
+        + '<button class="btn btn-cancel-changes" type="button" data-mact="cancel-changes" data-id="' + esc(item.id) + '"' + disabled + (dirty ? "" : " hidden") + '>'
+        + esc(t("menuCancelChanges")) + '</button>'
         + '<button class="btn btn-del" type="button" data-mact="delete" data-id="' + esc(item.id) + '"' + disabled + '>'
         + esc(t("menuDelete")) + '</button></div>';
     }
-    return '<article class="menu-item' + (item.available ? "" : " is-unavailable") + '" data-menu-id="' + esc(item.id) + '">'
+    return '<article class="menu-item' + (shownAvail ? "" : " is-unavailable") + (dirty ? " is-dirty" : "") + '" data-menu-id="' + esc(item.id) + '">'
       + '<div class="menu-item-top">'
-      + (item.image_url ? '<img class="menu-thumb" src="' + esc(item.image_url) + '" alt="" loading="lazy" onerror="this.remove()">' : '')
+      + '<img class="menu-thumb" src="' + esc(menuPhotoSrc(item.name)) + '" alt="" loading="lazy" onerror="this.remove()">'
       + '<h3 class="menu-item-name">' + esc(item.name) + '</h3>'
-      + '<button class="avail-btn" type="button" data-mact="avail" data-id="' + esc(item.id) + '" aria-pressed="'
-      + (item.available ? "true" : "false") + '"' + disabled + '>'
-      + esc(item.available ? t("menuAvailable") : t("menuUnavailable")) + '</button>'
+      + '<button class="avail-btn' + (shownAvail !== item.available ? " has-unsaved" : "") + '" type="button" data-mact="avail" data-id="' + esc(item.id) + '" aria-pressed="'
+      + (shownAvail ? "true" : "false") + '"' + disabled + '>'
+      + esc(shownAvail ? t("menuAvailable") : t("menuUnavailable")) + '</button>'
       + '</div>'
       + '<div class="menu-fields">' + menuFieldsHtml("menu-" + item.id, shown) + '</div>'
+      + '<p class="menu-unsaved" data-unsaved role="status"' + (dirty ? "" : " hidden") + '>' + esc(t("menuUnsaved")) + '</p>'
       + actions
       + '</article>';
   }).join("");
@@ -1957,7 +2274,6 @@ function normalizeMenuItem(row){
     description_en: String(row.description_en || ""),
     price: numberValue(row.price),
     category: MENU_CATEGORIES.indexOf(row.category) !== -1 ? row.category : "classic",
-    image_url: String(row.image_url || ""),
     available: row.available !== false,
     sort_order: parseInt(row.sort_order, 10) || 0
   };
@@ -2009,8 +2325,7 @@ function readMenuPayload(container){
     category: MENU_CATEGORIES.indexOf(val("category")) !== -1 ? val("category") : "classic",
     sort_order: isFinite(sortOrder) ? sortOrder : 0,
     description_it: val("description_it") || null,
-    description_en: val("description_en") || null,
-    image_url: val("image_url") || null
+    description_en: val("description_en") || null
   };
 }
 function menuRequest(method, url, payload){
@@ -2027,6 +2342,14 @@ function findMenuItem(id){
   }
   return null;
 }
+/* Appena si lascia il campo prezzo, il valore torna in formato 0,00
+   (accetta anche "7", "7.5" o "7,50 €" mentre si scrive). */
+document.addEventListener("focusout", function(e){
+  var input = e.target;
+  if(!input || !input.matches || !input.matches('[data-mfield="price"]')) return;
+  var price = numberValue(input.value);
+  if(price !== null && price >= 0) input.value = priceFieldValue(price);
+});
 $("menuReload").addEventListener("click", function(){ loadMenu(); });
 $("menuRetry").addEventListener("click", function(){ loadMenu(); });
 $("menuAddForm").addEventListener("submit", function(e){
@@ -2056,6 +2379,80 @@ $("menuAddForm").addEventListener("submit", function(e){
     $("menuAddSubmit").disabled = false;
   });
 });
+/* Mentre si modificano i campi, l'indicazione delle modifiche non salvate
+   si aggiorna subito (senza scrivere nulla nel database). */
+function onMenuFieldEdit(e){
+  var card = e.target && e.target.closest ? e.target.closest("[data-menu-id]") : null;
+  refreshMenuDirty(card);
+}
+$("menuGrid").addEventListener("input", onMenuFieldEdit);
+$("menuGrid").addEventListener("change", onMenuFieldEdit);
+/* Tendina categoria personalizzata, stesso comportamento di quella della
+   lingua: si apre sul valore selezionato, frecce per muoversi, Esc chiude
+   e riporta il fuoco sul pulsante, Tab e click fuori chiudono. I campi
+   del menu vengono ridisegnati spesso, quindi usiamo la delega sul
+   documento. Alla scelta aggiorniamo il campo nascosto e lanciamo un
+   "change" che rinfresca l'indicazione delle modifiche non salvate,
+   senza scrivere nulla nel database finché non si preme "Salva modifiche". */
+function closeCatMenus(except){
+  Array.prototype.forEach.call(document.querySelectorAll(".catmenu:not([hidden])"), function(menu){
+    if(menu === except) return;
+    menu.hidden = true;
+    var btn = menu.closest(".catwrap").querySelector(".catbtn");
+    if(btn) btn.setAttribute("aria-expanded", "false");
+  });
+}
+document.addEventListener("click", function(e){
+  if(!e.target.closest) return;
+  var opt = e.target.closest(".catmenu button[data-cat]");
+  if(opt){
+    var wrap = opt.closest(".catwrap");
+    var btn = wrap.querySelector(".catbtn");
+    var input = wrap.querySelector('[data-mfield="category"]');
+    input.value = opt.getAttribute("data-cat");
+    btn.querySelector(".catlabel").textContent = opt.querySelector("span").textContent;
+    Array.prototype.forEach.call(wrap.querySelectorAll(".catmenu button[data-cat]"), function(b){
+      var on = b === opt;
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.querySelector(".check").textContent = on ? "✓" : "";
+    });
+    wrap.querySelector(".catmenu").hidden = true;
+    btn.setAttribute("aria-expanded", "false");
+    btn.focus();
+    input.dispatchEvent(new Event("change", {bubbles:true}));
+    return;
+  }
+  var catBtn = e.target.closest(".catbtn");
+  if(catBtn){
+    var menu = catBtn.closest(".catwrap").querySelector(".catmenu");
+    var willOpen = menu.hidden;
+    closeCatMenus(menu);
+    menu.hidden = !willOpen;
+    catBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    if(willOpen){
+      var sel = menu.querySelector('[aria-selected="true"]') || menu.querySelector("[data-cat]");
+      if(sel) sel.focus();
+    }
+    return;
+  }
+  if(!e.target.closest(".catwrap")) closeCatMenus(null);
+});
+document.addEventListener("keydown", function(e){
+  if(!e.target.closest) return;
+  var menu = e.target.closest(".catmenu");
+  if(!menu || menu.hidden) return;
+  var opts = Array.prototype.slice.call(menu.querySelectorAll("button[data-cat]"));
+  var i = opts.indexOf(document.activeElement);
+  if(e.key === "Escape"){
+    e.preventDefault();
+    closeCatMenus(null);
+    menu.closest(".catwrap").querySelector(".catbtn").focus();
+  }else if(e.key === "ArrowDown"){
+    e.preventDefault(); opts[(i + 1) % opts.length].focus();
+  }else if(e.key === "ArrowUp"){
+    e.preventDefault(); opts[(i - 1 + opts.length) % opts.length].focus();
+  }else if(e.key === "Tab") closeCatMenus(null);
+});
 $("menuGrid").addEventListener("click", function(e){
   var b = e.target.closest("button[data-mact]");
   if(!b || b.disabled || !session) return;
@@ -2065,14 +2462,36 @@ $("menuGrid").addEventListener("click", function(e){
   if(act === "delete"){ menuConfirmDeleteId = String(item.id); renderMenu(); return; }
   if(act === "delete-no"){ menuConfirmDeleteId = null; renderMenu(); return; }
   if(menuPending[item.id]) return;
+  if(act === "cancel-changes"){
+    var resetCard = b.closest("[data-menu-id]");
+    resetMenuItemCard(item, resetCard);
+    /* Il pulsante appena premuto si nasconde: sposta il fuoco su
+       "Salva modifiche" invece di perderlo. */
+    var saveBtn = resetCard ? resetCard.querySelector('[data-mact="save"]') : null;
+    if(saveBtn) saveBtn.focus();
+    toast(t("toastMenuReset", item.name));
+    return;
+  }
+  if(act === "avail"){
+    /* Solo locale: nessun PATCH. La disponibilità diventa effettiva nel
+       database premendo "Salva modifiche", insieme agli altri campi. */
+    menuAvailDrafts[item.id] = !menuAvailShown(item);
+    var shownAvail = menuAvailDrafts[item.id];
+    b.setAttribute("aria-pressed", shownAvail ? "true" : "false");
+    b.textContent = shownAvail ? t("menuAvailable") : t("menuUnavailable");
+    b.classList.toggle("has-unsaved", shownAvail !== item.available);
+    var availCard = b.closest("[data-menu-id]");
+    if(availCard) availCard.classList.toggle("is-unavailable", !shownAvail);
+    refreshMenuDirty(availCard);
+    return;
+  }
   var generation = authGeneration;
   var card = b.closest("[data-menu-id]");
   var payload, method = "PATCH", url = MENU_ENDPOINT + "?id=eq." + encodeURIComponent(item.id);
-  if(act === "avail"){
-    payload = {available: !item.available};
-  }else if(act === "save"){
+  if(act === "save"){
     payload = readMenuPayload(card);
     if(!payload){ toast(t("menuNeedNamePrice")); return; }
+    payload.available = menuAvailShown(item);
   }else if(act === "delete-yes"){
     method = "DELETE";
     payload = undefined;
@@ -2082,6 +2501,7 @@ $("menuGrid").addEventListener("click", function(e){
   menuRequest(method, url, payload).then(function(rows){
     if(generation !== authGeneration || !session) return;
     delete menuPending[item.id];
+    delete menuAvailDrafts[item.id];
     if(act === "delete-yes"){
       menuItems = menuItems.filter(function(x){ return String(x.id) !== String(item.id); });
       menuConfirmDeleteId = null;
@@ -2098,9 +2518,7 @@ $("menuGrid").addEventListener("click", function(e){
       sortMenuItems();
     }
     renderMenu();
-    toast(act === "avail"
-      ? t("toastMenuAvail", item.name, updated ? updated.available : payload.available)
-      : t("toastMenuSaved", payload.name));
+    toast(t("toastMenuSaved", payload.name));
     if(!updated) loadMenu();
   }).catch(function(err){
     if(generation !== authGeneration || !session || (err && err.authExpired)) return;
@@ -2268,9 +2686,138 @@ $("reportPresets").addEventListener("click", function(e){
 $("reportRetry").addEventListener("click", function(){ loadReport(); });
 applyReportPreset("oggi", false);
 
+/* ---------- Periodo di visualizzazione della coda ----------
+   Il filtro è su created_at e usa gli stessi giorni Europe/Rome del
+   report: "oggi" è il giorno corrente a Roma, "ultimi 7 giorni" va da
+   sei giorni fa a oggi, "tutti" non ha limiti, le date Da/A sono un
+   periodo personalizzato. I preset si ricalcolano a ogni rendering,
+   così a mezzanotte la vista passa da sola al nuovo giorno; lo stato
+   del periodo vive fuori dai dati, quindi il polling ogni 5 secondi
+   non lo resetta mai. Gli ordini senza data compaiono solo in "tutti". */
+function currentRange(){
+  var today = romeTodayStr();
+  if(rangePreset === "oggi") return {from:today, to:today};
+  if(rangePreset === "7giorni") return {from:addDaysStr(today, -6), to:today};
+  if(rangePreset === "custom") return {from:rangeCustomFrom, to:rangeCustomTo};
+  return {from:"", to:""};
+}
+function rangeBounds(){
+  var range = currentRange();
+  if(!range.from || !range.to) return null;
+  return {
+    start:Date.parse(romeDayStartIso(range.from)),
+    end:Date.parse(romeDayStartIso(addDaysStr(range.to, 1)))
+  };
+}
+function inRangeBounds(o, bounds){
+  return !bounds || (!!o.createdAt && o.createdAt >= bounds.start && o.createdAt < bounds.end);
+}
+function ordersInRange(){
+  var bounds = rangeBounds();
+  return orders.filter(function(o){ return inRangeBounds(o, bounds); });
+}
+function rangeDateLong(dateStr){
+  var p = dateStr.split("-");
+  return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]))
+    .toLocaleDateString(locale(),{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+}
+function rangeShortLabel(){
+  var range = currentRange();
+  if(rangePreset === "oggi") return t("rangeShortToday", reportDateLabel(range.from));
+  if(range.from === range.to) return t("rangeShortDay", reportDateLabel(range.from));
+  return t("rangeShortBetween", reportDateLabel(range.from), reportDateLabel(range.to));
+}
+function renderRangeBar(){
+  var range = currentRange();
+  var today = romeTodayStr();
+  $("rangeTitle").textContent = t("rangeTitle");
+  $("rangePresets").setAttribute("aria-label", t("rangePresetsAria"));
+  Array.prototype.forEach.call($("rangePresets").querySelectorAll("[data-range-preset]"), function(b){
+    b.textContent = t("preset_" + b.dataset.rangePreset);
+    b.setAttribute("aria-pressed", b.dataset.rangePreset === rangePreset ? "true" : "false");
+  });
+  $("rangeFromLabel").textContent = t("from");
+  $("rangeToLabel").textContent = t("to");
+  ["rangeFrom", "rangeTo"].forEach(function(id){
+    var input = $(id);
+    input.max = today;
+    /* Non sovrascrivere le date mentre l'utente le sta scegliendo o se
+       il periodo personalizzato non è valido: restano quelle digitate,
+       con l'errore spiegato sotto. */
+    if(rangeErrorKey || document.activeElement === input) return;
+    input.value = id === "rangeFrom" ? range.from : range.to;
+  });
+  var main;
+  if(rangePreset === "oggi") main = t("rangeActiveToday", rangeDateLong(range.from));
+  else if(rangePreset === "7giorni") main = t("rangeActive7", reportDateLabel(range.from), reportDateLabel(range.to));
+  else if(rangePreset === "custom") main = range.from === range.to
+    ? t("rangeActiveCustomDay", rangeDateLong(range.from))
+    : t("rangeActiveCustom", reportDateLabel(range.from), reportDateLabel(range.to));
+  else main = t("rangeActiveAll");
+  var suffix = hasLoaded ? t("rangeCount", ordersInRange().length) : "";
+  $("rangeActive").innerHTML = "<strong>" + esc(main) + "</strong>" + esc(suffix);
+  var errorEl = $("rangeError");
+  errorEl.textContent = rangeErrorKey ? t(rangeErrorKey) : "";
+  errorEl.hidden = !rangeErrorKey;
+  /* Un ordine attivo di un altro giorno non deve sparire in silenzio:
+     lo segnaliamo con un pulsante che allarga la vista a tutti. */
+  var bounds = rangeBounds();
+  var outsideActive = 0;
+  if(bounds) orders.forEach(function(o){
+    if(isActive(o) && !inRangeBounds(o, bounds)) outsideActive++;
+  });
+  var outsideBtn = $("rangeOutside");
+  outsideBtn.hidden = !outsideActive;
+  if(outsideActive) outsideBtn.textContent = t("rangeOutside", outsideActive);
+}
+function setRangePreset(presetId){
+  rangePreset = presetId;
+  rangeErrorKey = null;
+  render();
+}
+$("rangePresets").addEventListener("click", function(e){
+  var b = e.target.closest("[data-range-preset]"); if(!b) return;
+  setRangePreset(b.dataset.rangePreset);
+});
+["rangeFrom", "rangeTo"].forEach(function(id){
+  $(id).addEventListener("change", function(){
+    var from = $("rangeFrom").value;
+    var to = $("rangeTo").value;
+    var validDate = /^\d{4}-\d{2}-\d{2}$/;
+    if(!validDate.test(from) || !validDate.test(to)){
+      rangeErrorKey = "rangePickDates";
+      renderRangeBar();
+      return;
+    }
+    if(from > to){
+      rangeErrorKey = "rangeBadRange";
+      renderRangeBar();
+      return;
+    }
+    rangePreset = "custom";
+    rangeCustomFrom = from;
+    rangeCustomTo = to;
+    rangeErrorKey = null;
+    render();
+  });
+});
+$("rangeOutside").addEventListener("click", function(){ setRangePreset("tutti"); });
+
 /* ---------- Orologio e tempi di attesa ---------- */
 function tickClock(){
-  $("clock").textContent = new Date().toLocaleTimeString(locale(),{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Rome"});
+  var now = new Date();
+  $("clock").textContent = now.toLocaleTimeString(locale(),{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Rome"});
+  $("clockLabel").textContent = now.toLocaleDateString(locale(),
+    {weekday:"short",day:"numeric",month:"short",year:"numeric",timeZone:"Europe/Rome"});
+  /* A mezzanotte (Europe/Rome) i preset relativi al giorno corrente
+     passano da soli al nuovo giorno, sia nella coda sia nel report. */
+  var today = romeTodayStr();
+  if(lastRomeDay && today !== lastRomeDay){
+    var pressed = document.querySelector('#reportPresets [aria-pressed="true"]');
+    if(pressed) applyReportPreset(pressed.dataset.preset, !!session);
+    if(rangePreset === "oggi" || rangePreset === "7giorni") render();
+  }
+  lastRomeDay = today;
 }
 tickClock();
 setInterval(tickClock, 1000);
@@ -2291,6 +2838,7 @@ setInterval(function(){
 }, 5000);
 document.addEventListener("visibilitychange", function(){
   if(session && !document.hidden){
+    render();
     loadOrders(false);
     if(reportDirty) loadReport();
   }
