@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M9 17 Q32 7 55 17 L32 59 Z' fill='%23f6c453'/%3E%3Cpath d='M7 18 Q32 4 57 18' fill='none' stroke='%23d98a3d' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='24' r='5.5' fill='%23bf2418'/%3E%3Ccircle cx='41' cy='25' r='5.5' fill='%23bf2418'/%3E%3Ccircle cx='32' cy='38' r='5.5' fill='%23bf2418'/%3E%3C/svg%3E">
+<title>Pizzeria Dummy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fdfcf9; --surface:#ffffff; --surface2:#faf3e7; --ink:#211712; --muted:#6f5d4f;
+  --line:#e9dcc9; --red:#bf2418; --red-dark:#9c1a10; --red-soft:#fbe3de;
+  --green:#2e6b3e; --green-soft:#e6f2e4; --gold:#b97a08; --gold-soft:#fdf0d3;
+  --header:#211712; --header-ink:#fdf3e3; --header-muted:#d8c3a5;
+  --shadow:0 10px 30px rgba(90,45,10,.10);
+  --display:"Bricolage Grotesque",system-ui,sans-serif;
+  --body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#171210; --surface:#231b16; --surface2:#2b211a; --ink:#f6ecdd; --muted:#c2ab93;
+    --line:#3d2f24; --red:#e04a33; --red-dark:#c93a26; --red-soft:#40201a;
+    --green:#7fc98f; --green-soft:#1e3322; --gold:#f0b64a; --gold-soft:#3a2c12;
+    --header:#100c0a; --shadow:0 10px 30px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media(min-width:760px){.wrap{padding:0 24px}}
+
+/* Barra superiore, come queue.html e manage.html */
+.topbar{position:sticky;top:0;z-index:30;background:var(--header);color:var(--header-ink);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-weight:800;font-size:1.12rem;display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand svg{width:26px;height:26px;flex:none;color:#f0b64a}
+.staff-badge{font-family:var(--mono);font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  border:1px solid #f0b64a;color:#f0b64a;border-radius:999px;padding:4px 11px;white-space:nowrap}
+/* Tendina lingua come nelle altre pagine: pillola a larghezza fissa
+   (quella di "Italiano"), pannello arrotondato, selezionata in rosso tenue. */
+.langwrap{position:relative;flex:none}
+.langbtn{display:inline-flex;align-items:center;gap:10px;height:42px;min-height:42px;
+  padding:9px 24px 9px 18px;background:transparent;color:var(--header-ink);
+  border:1px solid var(--header-muted);border-radius:999px;cursor:pointer;
+  font-size:15px;font-weight:700;line-height:1.2}
+.langbtn:hover{border-color:#f0b64a;color:#f0b64a}
+.langlabel{display:grid}
+.langlabel>*{grid-area:1/1}
+.langsizer{visibility:hidden}
+.langbtn .chev{color:var(--header-muted);font-size:15px;width:15px;height:15px;
+  line-height:15px;text-align:center;flex:none}
+.langbtn:hover .chev{color:#f0b64a}
+.langmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:196px;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 10px 28px rgba(0,0,0,.20);padding:6px}
+@media(max-width:480px){.langmenu{left:0;right:auto}}
+.langmenu button{display:flex;align-items:center;gap:10px;width:100%;background:transparent;
+  border:0;border-radius:9px;padding:10px 12px;cursor:pointer;color:var(--ink);
+  font-weight:600;text-align:left;font-size:14.5px;line-height:1.2;min-height:42px}
+.langmenu button:hover,.langmenu button:focus-visible{background:var(--surface2);outline:none}
+.langmenu button[aria-selected="true"]{background:var(--red-soft)}
+.langmenu .check{margin-left:auto;color:var(--red);font-weight:700}
+
+/* Scelta dell'area: stessa scheda centrata dell'accesso personale.
+   Qui niente login: si sceglie solo la pagina, l'accesso avviene lì. */
+.admin-shell{min-height:calc(100svh - 76px);display:grid;place-items:center;padding:34px 16px 52px}
+.admin-card{width:min(100%,470px);background:var(--surface);border:1px solid var(--line);border-radius:22px;
+  padding:clamp(24px,5vw,38px);box-shadow:var(--shadow)}
+.admin-icon{width:54px;height:54px;border-radius:16px;background:var(--red-soft);color:var(--red);
+  display:grid;place-items:center;margin-bottom:20px}
+.admin-icon svg{width:30px;height:30px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(2rem,7vw,2.65rem);
+  line-height:1.05;margin:0 0 26px;letter-spacing:-.01em;text-align:center}
+.area-choices{display:flex;flex-direction:column;gap:14px}
+.area-btn{display:flex;align-items:center;gap:16px;min-height:84px;padding:16px 18px;
+  border:1px solid var(--line);border-radius:16px;background:var(--surface2);
+  color:var(--ink);text-decoration:none;transition:border-color .15s,background .15s}
+.area-btn:hover{border-color:var(--gold)}
+.area-btn .area-ico{width:50px;height:50px;border-radius:14px;flex:none;
+  display:grid;place-items:center}
+.area-btn .area-ico svg{width:26px;height:26px}
+.area-btn.employees .area-ico{background:var(--green-soft);color:var(--green)}
+.area-btn.owner .area-ico{background:var(--gold-soft);color:var(--gold)}
+.area-btn .area-text{flex:1;min-width:0}
+.area-btn .area-name{display:block;font-family:var(--display);font-weight:800;
+  font-size:1.35rem;line-height:1.1;letter-spacing:-.01em}
+.area-btn .area-sub{display:block;color:var(--muted);font-weight:600;font-size:.94rem;margin-top:3px}
+.area-btn .area-arrow{flex:none;color:var(--muted);font-size:1.4rem;font-weight:800;line-height:1}
+.area-btn:hover .area-arrow{color:var(--red)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M9 17 Q32 7 55 17 L32 59 Z" fill="#f6c453"/><path d="M7 18 Q32 4 57 18" fill="none" stroke="#d98a3d" stroke-width="9" stroke-linecap="round"/><circle cx="24" cy="24" r="5.5" fill="#bf2418"/><circle cx="41" cy="25" r="5.5" fill="#bf2418"/><circle cx="32" cy="38" r="5.5" fill="#bf2418"/></svg>
+      Pizzeria Dummy
+    </div>
+    <span class="staff-badge" id="staffBadge">Area Riservata</span>
+    <div class="langwrap">
+      <button type="button" class="langbtn" id="langBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Lingua">
+        <span class="langlabel"><span id="langName">Italiano</span><span class="langsizer" aria-hidden="true">Italiano</span></span><span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="langmenu" id="langMenu" role="listbox" aria-label="Lingua" hidden>
+        <button type="button" role="option" data-lang="en" aria-selected="false"><span>English</span><span class="check" aria-hidden="true"></span></button>
+        <button type="button" role="option" data-lang="it" aria-selected="true"><span>Italiano</span><span class="check" aria-hidden="true">✓</span></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="admin-shell">
+  <div class="admin-card">
+    <div class="admin-icon" aria-hidden="true">
+      <svg viewBox="0 0 64 64"><path d="M9 17 Q32 7 55 17 L32 59 Z" fill="#f6c453"/><path d="M7 18 Q32 4 57 18" fill="none" stroke="#d98a3d" stroke-width="9" stroke-linecap="round"/><circle cx="24" cy="24" r="5.5" fill="#bf2418"/><circle cx="41" cy="25" r="5.5" fill="#bf2418"/><circle cx="32" cy="38" r="5.5" fill="#bf2418"/></svg>
+    </div>
+    <h1 id="adminTitle">Area Riservata</h1>
+    <nav class="area-choices" id="areaChoices" aria-label="Area Riservata">
+      <a class="area-btn employees" id="employeesLink" href="queue.html?lang=it">
+        <span class="area-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+        <span class="area-text">
+          <span class="area-name" id="employeesName">Dipendenti</span>
+          <span class="area-sub" id="employeesSub">Coda ordini</span>
+        </span>
+        <span class="area-arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="area-btn owner" id="ownerLink" href="manage.html?lang=it">
+        <span class="area-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+        </span>
+        <span class="area-text">
+          <span class="area-name" id="ownerName">Proprietario</span>
+          <span class="area-sub" id="ownerSub">Vendite e menù</span>
+        </span>
+        <span class="area-arrow" aria-hidden="true">→</span>
+      </a>
+    </nav>
+  </div>
+</main>
+
+<script>
+"use strict";
+function $(id){ return document.getElementById(id); }
+
+/* ---------- Lingua (italiano / inglese) ----------
+   Meccanismo condiviso con le altre pagine: la lingua arriva da ?lang=en|it,
+   altrimenti da localStorage "pizzeria-lang", altrimenti italiano (default).
+   Al cambio salviamo in localStorage e aggiorniamo ?lang= senza ricaricare;
+   la lingua scelta viene portata anche nei link a queue.html e manage.html. */
+var LANG_STORAGE_KEY = "pizzeria-lang";
+var lang = (function(){
+  var param = null;
+  try{ param = new URLSearchParams(window.location.search).get("lang"); }catch(e){}
+  if(param === "en" || param === "it"){
+    try{ window.localStorage.setItem(LANG_STORAGE_KEY, param); }catch(e){}
+    return param;
+  }
+  try{
+    var stored = window.localStorage.getItem(LANG_STORAGE_KEY);
+    if(stored === "en" || stored === "it") return stored;
+  }catch(e){}
+  return "it";
+})();
+var STR = {
+  it:{
+    staffBadge:"Area Riservata", langAria:"Lingua",
+    adminTitle:"Area Riservata",
+    employeesName:"Dipendenti", employeesSub:"Coda ordini",
+    ownerName:"Proprietario", ownerSub:"Vendite e menù"
+  },
+  en:{
+    staffBadge:"Reserved area", langAria:"Language",
+    adminTitle:"Reserved area",
+    employeesName:"Employees", employeesSub:"Order queue",
+    ownerName:"Owner", ownerSub:"Sales and menu"
+  }
+};
+function t(key){ return (STR[lang] && STR[lang][key]) || STR.it[key] || key; }
+
+function applyLanguage(){
+  document.documentElement.lang = lang;
+  $("langName").textContent = lang === "en" ? "English" : "Italiano";
+  $("langBtn").setAttribute("aria-label", t("langAria"));
+  $("langMenu").setAttribute("aria-label", t("langAria"));
+  Array.prototype.forEach.call($("langMenu").querySelectorAll("[data-lang]"), function(b){
+    var on = b.getAttribute("data-lang") === lang;
+    b.setAttribute("aria-selected", on ? "true" : "false");
+    b.querySelector(".check").textContent = on ? "✓" : "";
+  });
+  $("staffBadge").textContent = t("staffBadge");
+  $("adminTitle").textContent = t("adminTitle");
+  $("areaChoices").setAttribute("aria-label", t("adminTitle"));
+  $("employeesName").textContent = t("employeesName");
+  $("employeesSub").textContent = t("employeesSub");
+  $("ownerName").textContent = t("ownerName");
+  $("ownerSub").textContent = t("ownerSub");
+  /* La lingua viaggia con i link alle due aree. */
+  $("employeesLink").href = "queue.html?lang=" + lang;
+  $("ownerLink").href = "manage.html?lang=" + lang;
+}
+function syncLangUrl(){
+  try{
+    var url = new URL(window.location.href);
+    url.searchParams.set("lang", lang);
+    window.history.replaceState(null, "", url.toString());
+  }catch(e){}
+}
+function setLang(next){
+  if(next !== "en" && next !== "it") return;
+  lang = next;
+  try{ window.localStorage.setItem(LANG_STORAGE_KEY, lang); }catch(e){}
+  syncLangUrl();
+  applyLanguage();
+}
+
+/* ---------- Tendina lingua ---------- */
+function closeLangMenu(refocus){
+  if($("langMenu").hidden) return;
+  $("langMenu").hidden = true;
+  $("langBtn").setAttribute("aria-expanded", "false");
+  if(refocus) $("langBtn").focus();
+}
+$("langBtn").addEventListener("click", function(){
+  if($("langMenu").hidden){
+    $("langMenu").hidden = false;
+    $("langBtn").setAttribute("aria-expanded", "true");
+    var sel = $("langMenu").querySelector('[aria-selected="true"]') ||
+              $("langMenu").querySelector("[data-lang]");
+    if(sel) sel.focus();
+  }else{
+    closeLangMenu(false);
+  }
+});
+Array.prototype.forEach.call($("langMenu").querySelectorAll("[data-lang]"), function(b){
+  b.addEventListener("click", function(){
+    setLang(b.getAttribute("data-lang"));
+    closeLangMenu(true);
+  });
+});
+$("langMenu").addEventListener("keydown", function(e){
+  var opts = Array.prototype.slice.call($("langMenu").querySelectorAll("[data-lang]"));
+  var i = opts.indexOf(document.activeElement);
+  if(e.key === "Escape"){ closeLangMenu(true); }
+  else if(e.key === "ArrowDown"){ e.preventDefault(); (opts[i + 1] || opts[0]).focus(); }
+  else if(e.key === "ArrowUp"){ e.preventDefault(); (opts[i - 1] || opts[opts.length - 1]).focus(); }
+});
+document.addEventListener("click", function(e){
+  if(!$("langMenu").hidden && !e.target.closest(".langwrap")) closeLangMenu(false);
+});
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape") closeLangMenu(false);
+});
+
+syncLangUrl();
+applyLanguage();
+</script>
+</body>
+</html>

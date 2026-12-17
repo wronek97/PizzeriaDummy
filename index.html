@@ -235,7 +235,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding:22px 0 8px}
 <header class="topbar">
   <div class="wrap">
     <div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M9 17 Q32 7 55 17 L32 59 Z" fill="#f6c453"/><path d="M7 18 Q32 4 57 18" fill="none" stroke="#d98a3d" stroke-width="9" stroke-linecap="round"/><circle cx="24" cy="24" r="5.5" fill="#bf2418"/><circle cx="41" cy="25" r="5.5" fill="#bf2418"/><circle cx="32" cy="38" r="5.5" fill="#bf2418"/></svg></span> Pizzeria Dummy</div>
-    <a class="manage-link" id="manageLink" href="manage.html?lang=it" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span id="manageLinkText">Area manageriale</span></a>
+    <a class="manage-link" id="manageLink" href="admin.html?lang=it" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span id="manageLinkText">Area Riservata</span></a>
     <div class="langwrap">
       <button type="button" class="langbtn" id="langBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Lingua">
         <span class="langlabel"><span id="langName">Italiano</span><span class="langsizer" aria-hidden="true">Italiano</span></span><span class="chev" aria-hidden="true">▾</span>
@@ -378,7 +378,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding:22px 0 8px}
    eredita la lingua di partenza. */
 var STR = {
   it: {
-    title:"Pizzeria Dummy", manage:"Area manageriale", language:"Lingua",
+    title:"Pizzeria Dummy", manage:"Area Riservata", language:"Lingua",
     heroKicker:"Ordina dal telefono",
     heroTitle:"La pizza si ordina dal tavolo, o da asporto.",
     heroText:"Scegli dal menu e invia: l'ordine arriva subito in cucina, senza aspettare il cameriere.<br>Al tavolo inquadra il QR code; da asporto ordini direttamente da qui.",
@@ -442,7 +442,7 @@ var STR = {
     simDbOff:"Simulazione: database non raggiungibile, menu di riserva"
   },
   en: {
-    title:"Pizzeria Dummy", manage:"Management area", language:"Language",
+    title:"Pizzeria Dummy", manage:"Reserved area", language:"Language",
     heroKicker:"Order from your phone",
     heroTitle:"Order your pizza from your table, or for takeaway.",
     heroText:"Choose from the menu and send: your order reaches the kitchen right away, with no waiting for the waiter.<br>At a table scan the QR code; for takeaway you can order right from here.",
@@ -829,7 +829,7 @@ function applyLang(lang, updateUrl){
     btn.querySelector(".check").textContent = on ? "✓" : "";
   });
   $("manageLinkText").textContent = t("manage");
-  $("manageLink").href = "manage.html?lang=" + currentLang;
+  $("manageLink").href = "admin.html?lang=" + currentLang;
   $("heroKicker").textContent = t("heroKicker");
   $("heroTitle").textContent = t("heroTitle");
   $("heroText").innerHTML = t("heroText");
