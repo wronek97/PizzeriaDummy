@@ -436,7 +436,7 @@ var STR = {
     etaTakeaway:"Ti aspettiamo per il ritiro alle {time}.",
     newOrder:"Fai un altro ordine", toastSent:"Ordine {code} inviato in cucina",
     errNotSent:"Ordine NON inviato: {why}. Controlla la connessione e riprova: il carrello non è stato svuotato.",
-    errDbRefused:"il database ha rifiutato l'ordine ({detail})", errUnavailable:"{name} non è più disponibile: rimuovilo dal carrello e riprova",
+    errDbRefused:"il database ha rifiutato l'ordine ({detail})", errUnavailable:"Ordine NON inviato: {name} non è più disponibile, per cui è stato rimosso dall'ordine", errPriceChanged:"i prezzi del menù sono cambiati: controlla il carrello e riprova",
     errDbPerms:"permessi del database non ancora configurati: manca il permesso di esecuzione della funzione create_order per il ruolo anon",
     connFailed:"connessione non riuscita",
     simDbOff:"Simulazione: database non raggiungibile, menu di riserva"
@@ -500,7 +500,7 @@ var STR = {
     etaTakeaway:"We look forward to seeing you for pickup at {time}.",
     newOrder:"Place another order", toastSent:"Order {code} sent to the kitchen",
     errNotSent:"Order NOT sent: {why}. Check your connection and try again: your cart has not been emptied.",
-    errDbRefused:"the database refused the order ({detail})", errUnavailable:"{name} is no longer available: remove it from the cart and try again",
+    errDbRefused:"the database refused the order ({detail})", errUnavailable:"Order NOT sent: {name} is no longer available, so it has been removed from the order", errPriceChanged:"menu prices have changed: check your cart and try again",
     errDbPerms:"database permissions not configured yet: the anon role is missing execute permission on the create_order function",
     connFailed:"connection failed",
     simDbOff:"Simulation: database unreachable, backup menu"
@@ -1138,8 +1138,19 @@ $("sendOrder").addEventListener("click", function(){
         }
         var detail = (data && (data.message || data.details || data.hint)) || text || ("HTTP " + res.status);
         if(String(detail).indexOf("ITEM_UNAVAILABLE:") === 0){
+          var unavailableName = String(detail).slice(17);
+          entries.forEach(function(e){ if(e.item.name === unavailableName) delete cart[e.item.id]; });
           loadMenuFromDatabase();
-          throw new Error(t("errUnavailable",{name:String(detail).slice(17)}));
+          var unavailableError = new Error(t("errUnavailable",{name:unavailableName}));
+          unavailableError.exactMessage = true;
+          throw unavailableError;
+        }
+        /* Il database ricalcola il totale dai prezzi veri del menù:
+           se differisce da quello visto dal cliente, rifiuta l'ordine
+           invece di registrare un totale diverso da quello mostrato. */
+        if(String(detail).indexOf("PRICE_CHANGED") === 0){
+          loadMenuFromDatabase();
+          throw new Error(t("errPriceChanged"));
         }
         throw new Error(t("errDbRefused",{detail:detail}));
       }
@@ -1179,7 +1190,7 @@ $("sendOrder").addEventListener("click", function(){
   }).catch(function(e){
     /* Niente successo finto: il carrello resta com'è, così si può riprovare. */
     var why = e && e.message ? e.message : t("connFailed");
-    showFormError(t("errNotSent",{why:why}));
+    showFormError(e && e.exactMessage ? why : t("errNotSent",{why:why}));
   }).then(function(){
     sending = false;
     renderCart();

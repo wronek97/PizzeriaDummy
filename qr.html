@@ -219,7 +219,7 @@ body.print-mode .grid{grid-template-columns:1fr 1fr}
       </span>
       <span id="brandName">Pizzeria</span> — QR code
     </div>
-    <span class="staff" data-i18n="staffOnly">Solo personale</span>
+    <span class="staff" data-i18n="staffOnly">Solo proprietario</span>
     <div class="account" id="account" hidden>
       <span class="account-email" id="accountEmail"></span>
       <a class="top-btn manage-link" href="manage.html?lang=it">
@@ -247,7 +247,7 @@ body.print-mode .grid{grid-template-columns:1fr 1fr}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg>
       </div>
       <h1 id="loginTitle" data-i18n="loginTitle">Accesso QR code</h1>
-      <p class="sub" data-i18n="loginSub">Il generatore QR è riservato al personale. Accedi con lo stesso account dell’area manageriale: se sei già loggato in Manage, entri direttamente.</p>
+      <p class="sub" data-i18n="loginSub">Il generatore QR è riservato al proprietario. Accedi con l’account proprietario dell’area manageriale: se sei già loggato in Manage come proprietario, entri direttamente.</p>
       <div class="login-status" id="loginStatus" role="status">Verifica della sessione…</div>
       <form class="login-form" id="loginForm" novalidate hidden>
         <div class="field">
@@ -328,6 +328,7 @@ body.print-mode .grid{grid-template-columns:1fr 1fr}
 (function(){
 "use strict";
 var tables = 5, includeTakeaway = true, cards = [];
+var ownerVerified = false; /* i cartellini si generano solo dopo la verifica del ruolo owner */
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
@@ -348,16 +349,19 @@ var STRINGS = {
   it: {
     docTitle: "Pizzeria — QR code tavoli e asporto (area manageriale)",
     language: "Lingua",
-    staffOnly: "Solo personale",
+    staffOnly: "Solo proprietario",
     backToManage: "Torna a Manage",
     logout: "Esci",
     loggingOut: "Uscita…",
     personalAccount: "Account personale",
     loginTitle: "Accesso QR code",
-    loginSub: "Il generatore QR è riservato al personale. Accedi con lo stesso account dell’area manageriale: se sei già loggato in Manage, entri direttamente.",
+    loginSub: "Il generatore QR è riservato al proprietario. Accedi con l’account proprietario dell’area manageriale: se sei già loggato in Manage come proprietario, entri direttamente.",
     checkingSession: "Verifica della sessione…",
     checkingSavedSession: "Verifica della sessione salvata…",
     checkingCredentials: "Verifica delle credenziali…",
+    checkingRole: "Verifica del ruolo…",
+    ownerOnly: "Accesso riservato al proprietario",
+    roleCheckFailed: "Non riesco a verificare il ruolo nella tabella profiles ({detail}): accesso ai QR code negato e sessione chiusa. Controlla tabella e policy, poi riprova.",
     loginSubmit: "Accedi ai QR code",
     loggingIn: "Accesso in corso…",
     loginNote: "La sessione resta attiva su questo dispositivo finché non premi “Esci”.",
@@ -415,16 +419,19 @@ var STRINGS = {
   en: {
     docTitle: "Pizzeria — Table & takeaway QR codes (management area)",
     language: "Language",
-    staffOnly: "Staff only",
+    staffOnly: "Owner only",
     backToManage: "Back to Manage",
     logout: "Log out",
     loggingOut: "Logging out…",
     personalAccount: "Staff account",
     loginTitle: "QR code access",
-    loginSub: "The QR generator is for staff only. Sign in with the same account as the management area: if you’re already logged in to Manage, you’ll go straight in.",
+    loginSub: "The QR generator is for the owner only. Sign in with the owner account for the management area: if you’re already logged in to Manage as the owner, you’ll go straight in.",
     checkingSession: "Checking your session…",
     checkingSavedSession: "Checking your saved session…",
     checkingCredentials: "Checking your credentials…",
+    checkingRole: "Checking your role…",
+    ownerOnly: "Owner-only access",
+    roleCheckFailed: "Could not verify your role in the profiles table ({detail}): QR code access denied and session closed. Check the table and its policies, then try again.",
     loginSubmit: "Log in to QR codes",
     loggingIn: "Logging in…",
     loginNote: "You stay signed in on this device until you press “Log out”.",
@@ -492,7 +499,7 @@ function resolveLang(){
   return "it";
 }
 var currentLang = resolveLang();
-var loginBusyState = false, loginStatusKey = "", loginErrorKey = "";
+var loginBusyState = false, loginStatusKey = "", loginErrorKey = "", loginErrorVars = null;
 function t(key, vars){
   var text = (STRINGS[currentLang] && STRINGS[currentLang][key]) || STRINGS.it[key] || key;
   if(vars) Object.keys(vars).forEach(function(name){
@@ -533,7 +540,7 @@ function applyLanguage(lang){
   $("loginSubmit").textContent = loginBusyState ? t("loggingIn") : t("loginSubmit");
   $("loginStatus").textContent = loginStatusKey ? t(loginStatusKey) : "";
   $("loginStatus").hidden = !loginStatusKey;
-  $("loginError").textContent = loginErrorKey ? t(loginErrorKey) : "";
+  $("loginError").textContent = loginErrorKey ? t(loginErrorKey, loginErrorVars) : "";
   $("loginError").hidden = !loginErrorKey;
   if(typeof logoutInFlight === "undefined" || !logoutInFlight) $("logoutBtn").textContent = t("logout");
   if(typeof session !== "undefined" && session && !session.user_email && !$("account").hidden){
@@ -582,6 +589,12 @@ function drawQr(canvas, text, px){
 }
 
 function render(){
+  if(!ownerVerified){
+    cards = [];
+    $("qrGrid").innerHTML = "";
+    $("sheetCount").textContent = "";
+    return;
+  }
   var shop = $("shopName").value.trim() || "Pizzeria";
   $("brandName").textContent = shop;
   $("tablesQty").textContent = tables;
@@ -779,19 +792,36 @@ $("exitPrint").addEventListener("click", function(){
 });
 
 
-/* ---------- Accesso personale: stesso login Supabase di manage.html ----------
+/* ---------- Accesso proprietario: stesso login Supabase di manage.html ----------
+   Come Manage, questa pagina è riservata al proprietario: dopo il login
+   (o con una sessione già salvata) leggiamo il ruolo dalla tabella
+   profiles e mostriamo i cartellini solo se role = 'owner'. Chi non è
+   proprietario (dipendente, nessuna riga in profiles, o verifica
+   impossibile) viene disconnesso e vede il messaggio di accesso
+   riservato; prima della verifica nessun cartellino viene generato.
    La sessione salvata da manage.html in localStorage (stessa origine su
-   GitHub Pages) viene riusata: se è valida si entra direttamente, se è
-   scaduta si prova il refresh, altrimenti si mostra il login e il
-   generatore QR resta nascosto. */
+   GitHub Pages) viene riusata: se è scaduta si prova il refresh,
+   altrimenti si mostra il login e il generatore QR resta nascosto. */
 var SUPABASE_URL = "https://efemlxggdaakkgqmajuf.supabase.co";
 var SUPABASE_KEY = "sb_publishable_WC4Sbeyy7NM_GvdkhQhubw_b1lV6kxH";
 var AUTH_TOKEN_ENDPOINT = SUPABASE_URL + "/auth/v1/token";
 var AUTH_LOGOUT_ENDPOINT = SUPABASE_URL + "/auth/v1/logout";
+var PROFILES_ENDPOINT = SUPABASE_URL + "/rest/v1/profiles";
 var SESSION_STORAGE_KEY = "pizzeria-cucina-supabase-session-v1"; /* stessa chiave di manage.html */
 var LEGACY_SESSION_STORAGE_KEY = "pizzeria-manage-supabase-session-v1";
-var session = null, loginInFlight = false, logoutInFlight = false;
+var session = null, loginInFlight = false, logoutInFlight = false, authGeneration = 0;
 
+/* L'id utente (claim sub del JWT) serve per leggere il ruolo in profiles;
+   lo ricaviamo anche dalle sessioni salvate prima di questa modifica. */
+function jwtSubject(token){
+  try{
+    var part = String(token).split(".")[1];
+    if(!part) return "";
+    var json = window.atob(part.replace(/-/g, "+").replace(/_/g, "/"));
+    var payload = JSON.parse(json);
+    return payload && payload.sub ? String(payload.sub) : "";
+  }catch(e){ return ""; }
+}
 function normalizeSession(data, fallbackEmail){
   if(!data || typeof data !== "object" || !data.access_token || !data.refresh_token) return null;
   var expiresAtMs = null;
@@ -804,8 +834,9 @@ function normalizeSession(data, fallbackEmail){
   }
   if(!expiresAtMs) return null;
   var email = data.user && data.user.email ? data.user.email : (data.user_email || fallbackEmail || "");
+  var userId = data.user && data.user.id ? data.user.id : (data.user_id || jwtSubject(data.access_token) || "");
   return {access_token:data.access_token, refresh_token:data.refresh_token,
-          expires_at_ms:expiresAtMs, user_email:String(email)};
+          expires_at_ms:expiresAtMs, user_email:String(email), user_id:String(userId)};
 }
 function readStoredSession(){
   try{
@@ -873,6 +904,36 @@ function authRequest(grantType, body){
     });
   });
 }
+function profilesRequest(userId){
+  var options = {
+    method:"GET",
+    headers:{"apikey":SUPABASE_KEY, "Authorization":"Bearer " + session.access_token,
+             "Accept":"application/json"}
+  };
+  var request;
+  if(typeof AbortController !== "undefined"){
+    var controller = new AbortController();
+    var timer = setTimeout(function(){ controller.abort(); }, 12000);
+    options.signal = controller.signal;
+    request = fetch(PROFILES_ENDPOINT + "?select=role&id=eq." + encodeURIComponent(userId), options)
+      .then(function(r){ clearTimeout(timer); return r; },
+            function(e){ clearTimeout(timer); throw e; });
+  }else{
+    request = fetch(PROFILES_ENDPOINT + "?select=role&id=eq." + encodeURIComponent(userId), options);
+  }
+  return request.then(function(response){
+    return response.text().then(function(text){
+      var data = null;
+      if(text){ try{ data = JSON.parse(text); }catch(e){ data = text; } }
+      if(!response.ok){
+        var message = data && typeof data === "object"
+          ? (data.msg || data.message || data.error_description || data.error || data.hint) : "";
+        throw new Error(message || ("Supabase ha risposto con errore " + response.status));
+      }
+      return data;
+    });
+  });
+}
 function authErrorMessage(err){
   var code = String(err && err.code || "").toLowerCase();
   var message = String(err && err.message || "").toLowerCase();
@@ -895,7 +956,11 @@ function setLoginBusy(busy, statusKey){
   $("loginStatus").textContent = loginStatusKey ? t(loginStatusKey) : "";
   $("loginStatus").hidden = !loginStatusKey;
 }
-function showLogin(messageKey, isError){
+function showLogin(messageKey, isError, errorVars){
+  ownerVerified = false;
+  cards = [];
+  $("qrGrid").innerHTML = "";
+  $("sheetCount").textContent = "";
   $("appView").hidden = true;
   $("loginView").hidden = false;
   $("loginForm").hidden = false;
@@ -905,32 +970,96 @@ function showLogin(messageKey, isError){
   document.body.classList.remove("print-mode");
   setLoginBusy(false, "");
   loginErrorKey = isError && messageKey ? messageKey : "";
-  $("loginError").textContent = loginErrorKey ? t(loginErrorKey) : "";
+  loginErrorVars = loginErrorKey ? (errorVars || null) : null;
+  $("loginError").textContent = loginErrorKey ? t(loginErrorKey, loginErrorVars) : "";
   $("loginError").hidden = !loginErrorKey;
   if(!isError && messageKey) setLoginBusy(false, messageKey);
 }
 function showApp(){
+  ownerVerified = true;
   $("loginView").hidden = true;
   $("appView").hidden = false;
   $("account").hidden = false;
   $("accountEmail").textContent = session && session.user_email ? session.user_email : t("personalAccount");
   $("loginPassword").value = "";
-  loginBusyState = false; loginStatusKey = ""; loginErrorKey = "";
+  loginBusyState = false; loginStatusKey = ""; loginErrorKey = ""; loginErrorVars = null;
   $("logoutBtn").textContent = t("logout");
   render();
+}
+/* Logout forzato per chi non è proprietario: chiudiamo la sessione su
+   Supabase (best effort) e la rimuoviamo in locale, così da questa
+   pagina non resta alcun accesso attivo con quell'account. */
+function denyOwnerAccess(messageKey, errorVars){
+  var accessToken = session ? session.access_token : "";
+  authGeneration++;
+  clearStoredSession();
+  logoutInFlight = false;
+  $("logoutBtn").disabled = false;
+  $("logoutBtn").textContent = t("logout");
+  showLogin(messageKey, true, errorVars);
+  if(accessToken){
+    fetch(AUTH_LOGOUT_ENDPOINT + "?scope=local", {
+      method:"POST",
+      headers:{"apikey":SUPABASE_KEY, "Authorization":"Bearer " + accessToken,
+               "Content-Type":"application/json", "Accept":"application/json"}
+    }).catch(function(){});
+  }
+}
+function verifyOwner(generation){
+  /* Finché il ruolo non è verificato restano visibili solo il login e
+     lo stato di verifica: nessun cartellino viene generato. */
+  ownerVerified = false;
+  cards = [];
+  $("qrGrid").innerHTML = "";
+  $("sheetCount").textContent = "";
+  $("appView").hidden = true;
+  $("loginView").hidden = false;
+  $("loginForm").hidden = false;
+  $("account").hidden = true;
+  loginErrorKey = ""; loginErrorVars = null;
+  $("loginError").hidden = true;
+  setLoginBusy(true, "checkingRole");
+  var userId = session ? (session.user_id || jwtSubject(session.access_token)) : "";
+  if(!userId){
+    denyOwnerAccess("ownerOnly");
+    return Promise.resolve(false);
+  }
+  return profilesRequest(userId).then(function(rows){
+    if(generation !== authGeneration || !session) return false;
+    var role = Array.isArray(rows) && rows.length && rows[0]
+      ? String(rows[0].role || "").trim().toLowerCase() : "";
+    if(role === "owner"){
+      showApp();
+      return true;
+    }
+    denyOwnerAccess("ownerOnly");
+    return false;
+  }).catch(function(err){
+    if(generation !== authGeneration || !session) return false;
+    var detail = err && err.name === "AbortError" ? t("errTimeout")
+      : (err && err.message ? err.message : t("errGeneric"));
+    denyOwnerAccess("roleCheckFailed", {detail:detail});
+    return false;
+  });
 }
 function initializeAuth(){
   session = readStoredSession();
   if(!session){ showLogin(); return; }
-  if(session.expires_at_ms > Date.now() + 60000){ showApp(); return; }
-  /* Sessione scaduta: prova a rinnovarla con il refresh token, come manage. */
+  var generation = authGeneration;
+  if(session.expires_at_ms > Date.now() + 60000){ verifyOwner(generation); return; }
+  /* Sessione scaduta: prova a rinnovarla con il refresh token, come manage,
+     poi verifica comunque il ruolo prima di mostrare i cartellini. */
+  $("loginView").hidden = false;
+  $("loginForm").hidden = false;
   setLoginBusy(true, "checkingSavedSession");
   authRequest("refresh_token", {refresh_token:session.refresh_token}).then(function(data){
+    if(generation !== authGeneration) return false;
     var nextSession = normalizeSession(data, session.user_email);
     if(!nextSession) throw new Error("Sessione non valida");
     storeSession(nextSession);
-    showApp();
+    return verifyOwner(generation);
   }).catch(function(){
+    if(generation !== authGeneration) return;
     clearStoredSession();
     showLogin("sessionExpired", true);
   });
@@ -942,6 +1071,7 @@ $("loginForm").addEventListener("submit", function(e){
   var password = $("loginPassword").value;
   if(!email || !password){
     loginErrorKey = "enterEmailPassword";
+    loginErrorVars = null;
     $("loginError").textContent = t(loginErrorKey);
     $("loginError").hidden = false;
     (!email ? $("loginEmail") : $("loginPassword")).focus();
@@ -951,15 +1081,19 @@ $("loginForm").addEventListener("submit", function(e){
   loginErrorKey = "";
   $("loginError").hidden = true;
   setLoginBusy(true, "checkingCredentials");
+  var generation = authGeneration;
   authRequest("password", {email:email, password:password}).then(function(data){
     var nextSession = normalizeSession(data, email);
     if(!nextSession) throw new Error("Supabase non ha restituito una sessione valida");
     storeSession(nextSession);
-    showApp();
-    toast(t("loggedIn"));
+    return verifyOwner(generation);
+  }).then(function(verified){
+    if(verified) toast(t("loggedIn"));
   }).catch(function(err){
+    if(generation !== authGeneration) return;
     $("loginPassword").value = "";
     loginErrorKey = authErrorMessage(err);
+    loginErrorVars = null;
     $("loginError").textContent = t(loginErrorKey);
     $("loginError").hidden = false;
     $("loginPassword").focus();
@@ -970,6 +1104,7 @@ $("loginForm").addEventListener("submit", function(e){
 });
 $("logoutBtn").addEventListener("click", function(){
   if(logoutInFlight || !session) return;
+  authGeneration++;
   logoutInFlight = true;
   var btn = this, accessToken = session.access_token;
   btn.disabled = true;

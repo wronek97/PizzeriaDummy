@@ -489,12 +489,12 @@ var STR = {
     authTimeout:"La richiesta di accesso ha impiegato troppo tempo. Riprova.",
     authGeneric:"Accesso non riuscito. Controlla email e password e riprova.",
     friendlyExpired:"sessione scaduta: accedi di nuovo",
-    friendlyPerms:"l’account del personale non ha i permessi sulla tabella orders: controlla GRANT e policy RLS per il ruolo authenticated",
-    friendlyTable:"tabella orders non trovata o non esposta nella Data API di Supabase",
+    friendlyPerms:"questo account non è autorizzato dal database: il report vendite è riservato al ruolo owner (funzione get_orders_owner)",
+    friendlyTable:"funzione get_orders_owner non trovata: esegui lo SQL di sicurezza nel database Supabase",
     friendlyNetwork:"errore di rete",
     supabaseError:function(status){ return "Supabase ha risposto con errore " + status; },
     requestTimeout:"tempo scaduto durante la richiesta",
-    unexpectedOrders:"risposta inattesa dalla tabella orders",
+    unexpectedOrders:"risposta inattesa dalla funzione get_orders_owner",
     reportPickDates:"Scegli entrambe le date del periodo.",
     reportBadRange:"La data iniziale è dopo quella finale: controlla il periodo.",
     reportLoading:"Caricamento ordini chiusi…",
@@ -519,7 +519,7 @@ var STR = {
     menuPhotoMoveExists:"esiste già una foto con il nuovo nome: scegli un nome diverso oppure carica una foto nuova",
     toastMenuPhotoRollbackFailed:function(file){ return "Attenzione: la foto è rimasta su Supabase Storage come " + file + "."; },
     cat_classic:"Pizze classiche", cat_special:"Pizze speciali", cat_drinks:"Bevande", cat_desserts:"Dolci",
-    menuAvailable:"Disponibile", menuUnavailable:"Esaurita", menuSave:"Salva modifiche",
+    menuAvailable:"Disponibile", menuUnavailable:"Non disponibile", menuSave:"Salva modifiche",
     menuCancelChanges:"Annulla modifiche",
     menuUnsaved:"Modifiche non salvate",
     menuDelete:"Elimina", menuSaving:"Salvataggio…",
@@ -530,7 +530,7 @@ var STR = {
     menuEmpty:"Il menu è vuoto: aggiungi la prima voce qui sopra.",
     menuFailed:function(err){ return "Menu non caricato: " + err; },
     menuTableMissing:"tabella menu_items non trovata: crea la tabella in Supabase con il SQL fornito, poi riprova",
-    menuPerms:"l’account del personale non ha i permessi sulla tabella menu_items: controlla GRANT e policy RLS per il ruolo authenticated",
+    menuPerms:"questo account non è autorizzato dal database: il menù può modificarlo solo il ruolo owner",
     menuNeedNamePrice:"Inserisci almeno nome e prezzo valido (0 o più).",
     toastMenuAdded:function(name){ return "\u201c" + name + "\u201d aggiunta al menu"; },
     toastMenuSaved:function(name){ return "\u201c" + name + "\u201d aggiornata"; },
@@ -574,12 +574,12 @@ var STR = {
     authTimeout:"The sign-in request took too long. Try again.",
     authGeneric:"Sign-in failed. Check your email and password and try again.",
     friendlyExpired:"session expired: sign in again",
-    friendlyPerms:"the staff account has no permissions on the orders table: check GRANT and RLS policies for the authenticated role",
-    friendlyTable:"orders table not found or not exposed in the Supabase Data API",
+    friendlyPerms:"this account is not authorised by the database: the sales report is owner-only (get_orders_owner function)",
+    friendlyTable:"get_orders_owner function not found: run the database security SQL in Supabase",
     friendlyNetwork:"network error",
     supabaseError:function(status){ return "Supabase responded with error " + status; },
     requestTimeout:"request timed out",
-    unexpectedOrders:"unexpected response from the orders table",
+    unexpectedOrders:"unexpected response from the get_orders_owner function",
     reportPickDates:"Choose both dates for the period.",
     reportBadRange:"The start date is after the end date: check the period.",
     reportLoading:"Loading closed orders…",
@@ -604,7 +604,7 @@ var STR = {
     menuPhotoMoveExists:"a photo with the new name already exists: choose a different name or upload a new photo",
     toastMenuPhotoRollbackFailed:function(file){ return "Warning: the photo stayed on Supabase Storage as " + file + "."; },
     cat_classic:"Classic pizzas", cat_special:"Special pizzas", cat_drinks:"Drinks", cat_desserts:"Desserts",
-    menuAvailable:"Available", menuUnavailable:"Sold out", menuSave:"Save changes",
+    menuAvailable:"Available", menuUnavailable:"Not available", menuSave:"Save changes",
     menuCancelChanges:"Discard changes",
     menuUnsaved:"Unsaved changes",
     menuDelete:"Delete", menuSaving:"Saving…",
@@ -615,7 +615,7 @@ var STR = {
     menuEmpty:"The menu is empty: add the first item above.",
     menuFailed:function(err){ return "Menu not loaded: " + err; },
     menuTableMissing:"menu_items table not found: create it in Supabase with the provided SQL, then retry",
-    menuPerms:"the staff account has no permissions on the menu_items table: check GRANT and RLS policies for the authenticated role",
+    menuPerms:"this account is not authorised by the database: only the owner role can change the menu",
     menuNeedNamePrice:"Enter at least a name and a valid price (0 or more).",
     toastMenuAdded:function(name){ return "\u201c" + name + "\u201d added to the menu"; },
     toastMenuSaved:function(name){ return "\u201c" + name + "\u201d updated"; },
@@ -786,7 +786,7 @@ var menuInFlight = false;
 var menuPending = {};
 var menuConfirmDeleteId = null;
 /* Disponibilità modificata nella scheda ma non ancora salvata, per id voce:
-   l'interruttore Disponibile/Esaurita cambia solo questo valore locale e
+   l'interruttore Disponibile/Non disponibile cambia solo questo valore locale e
    diventa effettivo nel database solo con "Salva modifiche". */
 var menuAvailDrafts = {};
 /* Foto scelta ma non ancora caricata, per chiave ("add" o id voce):
@@ -853,7 +853,14 @@ function toast(msg){
    gli ordini usiamo invece l'access token dell'account del personale autenticato. */
 var SUPABASE_URL = "https://efemlxggdaakkgqmajuf.supabase.co";
 var SUPABASE_KEY = "sb_publishable_WC4Sbeyy7NM_GvdkhQhubw_b1lV6kxH";
-var ORDERS_ENDPOINT = SUPABASE_URL + "/rest/v1/orders";
+/* Sicurezza nel database: niente accesso diretto alla tabella orders.
+   Il report vendite arriva solo dalla funzione RPC get_orders_owner,
+   che nel database verifica il ruolo owner e restituisce gli ordini
+   con il totale; un dipendente, anche modificando questa pagina o
+   chiamando le API a mano, viene respinto dal database. Il menù resta
+   sulla tabella menu_items, ma le policy RLS permettono le modifiche
+   solo al ruolo owner (lettura pubblica per i clienti). */
+var GET_ORDERS_OWNER_ENDPOINT = SUPABASE_URL + "/rest/v1/rpc/get_orders_owner";
 var MENU_ENDPOINT = SUPABASE_URL + "/rest/v1/menu_items";
 var PROFILES_ENDPOINT = SUPABASE_URL + "/rest/v1/profiles";
 var AUTH_TOKEN_ENDPOINT = SUPABASE_URL + "/auth/v1/token";
@@ -1216,8 +1223,9 @@ function setConnection(state, renderFn){
    riga in profiles, o verifica impossibile) viene disconnesso e vede il
    messaggio di accesso riservato con il link alla coda cucina
    (queue.html), dove il personale lavora sugli ordini senza vedere i
-   soldi. La vera protezione resta nelle policy RLS su Supabase: questo
-   controllo decide solo cosa mostra questa pagina. */
+   soldi. La vera protezione è nel database (funzione get_orders_owner
+   riservata all'owner e policy RLS sul menù): questo controllo decide
+   solo cosa mostra questa pagina. */
 function clearAppState(){
   ownerVerified = false;
   reportLoadedKey = "";
@@ -2241,10 +2249,14 @@ $("menuGrid").addEventListener("click", function(e){
 });
 
 /* ---------- Report ordini chiusi ----------
-   Query dedicata su Supabase: solo ordini delivered e cancelled con
-   created_at nel range scelto. Gli annullati sono conteggiati a parte e
-   non entrano nella somma. Le date sono giorni Europe/Rome: convertiamo
-   la mezzanotte locale in UTC per il filtro su created_at. */
+   Gli ordini arrivano dalla funzione RPC get_orders_owner (POST con
+   corpo {}): è il database a verificare che l'account sia owner e a
+   restituire le righe con il totale, perché sulla tabella orders non
+   c'è nessun accesso diretto. Qui filtriamo gli ordini delivered e
+   cancelled con created_at nel range scelto; gli annullati sono
+   conteggiati a parte e non entrano nella somma. Le date sono giorni
+   Europe/Rome: convertiamo la mezzanotte locale in UTC per il filtro
+   su created_at. */
 function romeDateStr(ts){
   var parts = {};
   new Intl.DateTimeFormat("en-US",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit"})
@@ -2329,18 +2341,20 @@ function loadReport(){
   var generation = authGeneration;
   reportInFlight = true;
   setReportStatus(function(){ return t("reportLoading"); }, false);
-  var url = ORDERS_ENDPOINT
-    + "?select=id,status,total,created_at,items"
-    + "&status=in.(delivered,cancelled)"
-    + "&created_at=gte." + encodeURIComponent(romeDayStartIso(from))
-    + "&created_at=lt." + encodeURIComponent(romeDayStartIso(addDaysStr(to, 1)))
-    + "&order=created_at.asc&limit=10000";
-  return supabaseRequest(url, {method:"GET"})
+  var fromMs = Date.parse(romeDayStartIso(from));
+  var toMs = Date.parse(romeDayStartIso(addDaysStr(to, 1)));
+  return supabaseRequest(GET_ORDERS_OWNER_ENDPOINT, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({})
+    })
     .then(function(rows){
       if(generation !== authGeneration || !session) return false;
       if(!Array.isArray(rows)) throw new Error(t("unexpectedOrders"));
       var deliveredCount = 0, deliveredTotal = 0, cancelledCount = 0;
       rows.forEach(function(row){
+        var createdMs = row ? Date.parse(row.created_at) : NaN;
+        if(!isFinite(createdMs) || createdMs < fromMs || createdMs >= toMs) return;
         var o = normalizeOrder(row);
         if(!o) return;
         if(o.status === "completato"){
