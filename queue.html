@@ -600,9 +600,9 @@ var STR = {
     queuePrevAria:"Ordine precedente", queueNextAria:"Ordine successivo",
     accountFallback:"Account personale",
     status_nuovo:"Nuovo", status_preparazione:"In preparazione", status_pronto:"Pronto",
-    status_consegnato:"Consegnato", status_pagato:"Completato", status_annullato:"Annullato",
-    next_nuovo:"Accetta e prepara", next_preparazione:"Segna come pronto",
-    next_pronto:"Consegnato", next_consegnato:"Completato",
+    status_consegnato:"Consegnato", status_pagato:"Pagato", status_annullato:"Annullato",
+    next_nuovo:"Inizia preparazione", next_preparazione:"Segna pronto",
+    next_pronto:"Segna consegnato", next_consegnato:"Segna pagato",
     filter_attivi:"Attivi", filter_nuovo:"Nuovi", filter_preparazione:"In preparazione",
     filter_pronto:"Pronti", filter_consegnati:"Consegnati", filter_annullati:"Annullati",
     takeaway:"Asporto", table:"Tavolo", atTable:"Al tavolo",
@@ -611,7 +611,7 @@ var STR = {
     arrivedOn:function(day, time){ return "Arrivato il " + day + " alle " + time; },
     arrivedUnknown:"Orario di arrivo non disponibile",
     timesAria:"Tempi dell’ordine", timeCreated:"Creato", timeAccepted:"Accettato",
-    timeReady:"Pronto", timeDelivered:"Consegnato", timeCompleted:"Completato",
+    timeReady:"Pronto", timeDelivered:"Consegnato", timeCompleted:"Pagato",
     waitJust:"appena arrivato",
     waitMins:function(m){ return "in attesa da " + m + " min"; },
     waitHours:function(h, m){ return "in attesa da " + h + " h" + (m ? " " + m + " min" : ""); },
@@ -623,7 +623,7 @@ var STR = {
     noItems:"Nessun articolo registrato",
     confirmCancel:function(code, dest){ return "Annullare l’ordine " + code + " di " + dest + "?"; },
     cancelYes:"Sì, annulla", cancelNo:"No, tienilo", updating:"Aggiornamento in corso…",
-    reopen:"Riapri ordine", back:"Torna indietro", cancelOrder:"Annulla ordine",
+    reopen:"Riapri ordine", back_nuovo:"Torna a Nuovo", back_preparazione:"Torna a In preparazione", back_pronto:"Torna a Pronto", back_consegnato:"Torna a Consegnato", cancelOrder:"Annulla ordine",
     kitchenNotes:"Note per la cucina",
     emptyConnTitle:"Non riesco a collegarmi a Supabase",
     emptyConnBody:function(err){ return "Gli ordini non sono stati caricati (" + err + "). Controlla la connessione e le funzioni di sicurezza nel database, poi riprova: la pagina continua comunque a riprovare da sola ogni 5 secondi."; },
@@ -649,7 +649,7 @@ var STR = {
     toastSoundOn:"Avviso sonoro attivo: suonerà a ogni nuovo ordine",
     toastSoundOff:"Avviso sonoro disattivato",
     toastStatusMoved:function(code, dest, label){ return code + " · " + dest + " → " + label; },
-    toastStatusBack:function(code, label){ return code + " riportato a: " + label; },
+    toastStatusBack:function(code, label){ return code + " riportato a " + label; },
     toastCancelled:function(code){ return "Ordine " + code + " annullato"; },
     toastStatusFailed:function(err){ return "Stato non aggiornato su Supabase: " + err; },
     loginMissing:"Inserisci email e password per accedere.",
@@ -712,9 +712,9 @@ var STR = {
     queuePrevAria:"Previous order", queueNextAria:"Next order",
     accountFallback:"Staff account",
     status_nuovo:"New", status_preparazione:"In preparation", status_pronto:"Ready",
-    status_consegnato:"Delivered", status_pagato:"Completed", status_annullato:"Cancelled",
-    next_nuovo:"Accept and prepare", next_preparazione:"Mark as ready",
-    next_pronto:"Delivered", next_consegnato:"Completed",
+    status_consegnato:"Delivered", status_pagato:"Paid", status_annullato:"Cancelled",
+    next_nuovo:"Start preparing", next_preparazione:"Mark ready",
+    next_pronto:"Mark delivered", next_consegnato:"Mark paid",
     filter_attivi:"Active", filter_nuovo:"New", filter_preparazione:"In preparation",
     filter_pronto:"Ready", filter_consegnati:"Delivered", filter_annullati:"Cancelled",
     takeaway:"Takeaway", table:"Table", atTable:"At the table",
@@ -723,7 +723,7 @@ var STR = {
     arrivedOn:function(day, time){ return "Arrived on " + day + " at " + time; },
     arrivedUnknown:"Arrival time unavailable",
     timesAria:"Order times", timeCreated:"Created", timeAccepted:"Accepted",
-    timeReady:"Ready", timeDelivered:"Delivered", timeCompleted:"Completed",
+    timeReady:"Ready", timeDelivered:"Delivered", timeCompleted:"Paid",
     waitJust:"just arrived",
     waitMins:function(m){ return "waiting " + m + " min"; },
     waitHours:function(h, m){ return "waiting " + h + " h" + (m ? " " + m + " min" : ""); },
@@ -735,7 +735,7 @@ var STR = {
     noItems:"No items recorded",
     confirmCancel:function(code, dest){ return "Cancel order " + code + " for " + dest + "?"; },
     cancelYes:"Yes, cancel", cancelNo:"No, keep it", updating:"Updating…",
-    reopen:"Reopen order", back:"Go back", cancelOrder:"Cancel order",
+    reopen:"Reopen order", back_nuovo:"Back to New", back_preparazione:"Back to Preparing", back_pronto:"Back to Ready", back_consegnato:"Back to Delivered", cancelOrder:"Cancel order",
     kitchenNotes:"Kitchen notes",
     emptyConnTitle:"Can't connect to Supabase",
     emptyConnBody:function(err){ return "The orders could not be loaded (" + err + "). Check the connection and the database security functions, then try again: the page keeps retrying on its own every 5 seconds anyway."; },
@@ -761,7 +761,7 @@ var STR = {
     toastSoundOn:"Sound alert on: it will ring for every new order",
     toastSoundOff:"Sound alert off",
     toastStatusMoved:function(code, dest, label){ return code + " · " + dest + " → " + label; },
-    toastStatusBack:function(code, label){ return code + " moved back to: " + label; },
+    toastStatusBack:function(code, label){ return code + " moved back to " + label; },
     toastCancelled:function(code){ return "Order " + code + " cancelled"; },
     toastStatusFailed:function(err){ return "Status not updated on Supabase: " + err; },
     loginMissing:"Enter your email and password to sign in.",
@@ -1950,14 +1950,14 @@ function orderCard(o){
     var secondary = "";
     if(PREV[o.status] && o.status !== "nuovo"){
       secondary += '<button data-act="prev" data-uid="' + esc(o.uid) + '"' + disabled + '>'
-        + esc(o.status === "pagato" || o.status === "annullato" ? t("reopen") : t("back")) + '</button>';
+        + esc(o.status === "annullato" ? t("reopen") : t("back_" + PREV[o.status])) + '</button>';
     }
     if(isActive(o)){
       secondary += '<button class="cancel" data-act="cancel" data-uid="' + esc(o.uid) + '"' + disabled + '>' + esc(t("cancelOrder")) + '</button>';
     }
     if(secondary) actions += '<div class="o-secondary">' + secondary + '</div>';
   }
-  return '<article class="order' + (o.status === "pronto" ? " is-pronto" : "") + (!isActive(o) ? " is-chiuso" : "")
+  return '<article class="order' + (o.status === "pronto" ? " is-pronto" : "") + (queueMode !== "payments" && !isActive(o) ? " is-chiuso" : "")
     + (urg && urg.level !== "ok" ? " is-" + urg.level : "")
     + (freshUids[o.uid] ? " fresh" : "") + '">'
     + '<div class="o-head"><h2 class="o-dest">' + esc(destOf(o)) + '</h2><span class="o-code">' + esc(o.code) + '</span></div>'
