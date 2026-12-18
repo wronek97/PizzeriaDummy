@@ -303,8 +303,8 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding:22px 0 8px}
             <label class="f"><span id="pickupNameLabel">Nome per il ritiro *</span>
               <input type="text" id="pickupName" placeholder="Il tuo nome" autocomplete="name">
             </label>
-            <label class="f"><span id="pickupPhoneLabel">Telefono</span>
-              <input type="tel" id="pickupPhone" placeholder="Numero di telefono" autocomplete="tel">
+            <label class="f"><span id="pickupPhoneLabel">Telefono *</span>
+              <input type="tel" id="pickupPhone" placeholder="Numero di telefono" autocomplete="tel" required aria-required="true">
             </label>
             <div class="f"><span id="pickupTimeLabel">Orario di ritiro</span>
               <div class="time-select">
@@ -394,7 +394,7 @@ var STR = {
     tableHelpLocked:"Impostato dal QR code sul tavolo: non è modificabile.",
     nameOptional:"Nome (facoltativo)", yourName:"Il tuo nome",
     nameHelp:"Aiuta la cucina a riconoscervi.",
-    pickupName:"Nome per il ritiro *", pickupPhone:"Telefono", phonePlaceholder:"Numero di telefono",
+    pickupName:"Nome per il ritiro *", pickupPhone:"Telefono *", phonePlaceholder:"Numero di telefono",
     pickupTime:"Orario di ritiro",
     pickupTimeHelp:"Primo ritiro disponibile: {time} (almeno 30 minuti da ora).", pickupTimeHelpNone:"Per oggi non ci sono più orari di ritiro disponibili: servono almeno 30 minuti.",
     hourAria:"Ora di ritiro (0-23)", minuteAria:"Minuti di ritiro",
@@ -407,7 +407,7 @@ var STR = {
     lockTableSub:"Tavolo e modalità arrivano dal QR code che hai inquadrato e non si possono cambiare. Se cambi tavolo, inquadra il QR del nuovo tavolo.",
     orderSubTable:"Sei al Tavolo {n}: componi l'ordine dal menu e invialo in cucina.",
     lockTakeawayTitle:"Ordine da asporto",
-    lockTakeawaySub:"La modalità arriva dal QR code che hai inquadrato e non si può cambiare: compila nome e orario di ritiro.",
+    lockTakeawaySub:"La modalità arriva dal QR code che hai inquadrato e non si può cambiare: compila nome, telefono e orario di ritiro.",
     orderSubTakeaway:"Ordine da asporto: componi l'ordine dal menu, scegli l'orario di ritiro e invialo in cucina.",
     menuSub:"Puoi consultare pizze, bevande e dolci. Per ordinare serve il QR code del tavolo oppure quello da asporto.",
     modeHintTable:"Sei seduto in pizzeria: l'ordine arriva in cucina con il numero del tavolo e le pizze ti vengono portate lì.",
@@ -429,6 +429,7 @@ var STR = {
     sending:"Invio in corso…", sendLocked:"Ordine inviato — premi «Fai un altro ordine»",
     errAddItem:"Aggiungi almeno una voce dal menu.",
     errPickupName:"Per l'asporto serve il nome per il ritiro.",
+    errPickupPhone:"Per l'asporto serve il numero di telefono.",
     errPickupTooSoon:"L'orario di ritiro deve essere almeno 30 minuti da ora: il primo disponibile è {time}.", errPickupNone:"Per oggi non ci sono più orari di ritiro disponibili: servono almeno 30 minuti.",
     toastQrOnly:"Per ordinare inquadra il QR code del tavolo oppure quello da asporto.",
     toastLocked:"Ordine già inviato: premi «Fai un altro ordine» per ordinarne un altro.",
@@ -459,7 +460,7 @@ var STR = {
     tableHelpLocked:"Set by the QR code on the table: it cannot be changed.",
     nameOptional:"Name (optional)", yourName:"Your name",
     nameHelp:"Helps the kitchen recognise you.",
-    pickupName:"Name for pickup *", pickupPhone:"Phone", phonePlaceholder:"Phone number",
+    pickupName:"Name for pickup *", pickupPhone:"Phone *", phonePlaceholder:"Phone number",
     pickupTime:"Pickup time",
     pickupTimeHelp:"First available pickup: {time} (at least 30 minutes from now).", pickupTimeHelpNone:"No pickup times are left today: at least 30 minutes are required.",
     hourAria:"Pickup hour (0-23)", minuteAria:"Pickup minutes",
@@ -472,7 +473,7 @@ var STR = {
     lockTableSub:"Table and mode come from the QR code you scanned and cannot be changed. If you move table, scan the new table's QR code.",
     orderSubTable:"You are at Table {n}: build your order from the menu and send it to the kitchen.",
     lockTakeawayTitle:"Takeaway order",
-    lockTakeawaySub:"The mode comes from the QR code you scanned and cannot be changed: fill in your name and pickup time.",
+    lockTakeawaySub:"The mode comes from the QR code you scanned and cannot be changed: fill in your name, phone number and pickup time.",
     orderSubTakeaway:"Takeaway order: build your order from the menu, choose the pickup time and send it to the kitchen.",
     menuSub:"You can browse pizzas, drinks and desserts. To order you need the table QR code or the takeaway one.",
     modeHintTable:"You are sitting in the pizzeria: your order reaches the kitchen with your table number and the pizzas are brought to you there.",
@@ -494,6 +495,7 @@ var STR = {
     sending:"Sending…", sendLocked:"Order sent — press “Place another order”",
     errAddItem:"Add at least one item from the menu.",
     errPickupName:"Takeaway orders need a name for pickup.",
+    errPickupPhone:"Takeaway orders need a phone number.",
     errPickupTooSoon:"Pickup must be at least 30 minutes from now: the first available time is {time}.", errPickupNone:"No pickup times are left today: at least 30 minutes are required.",
     toastQrOnly:"To order, scan the table QR code or the takeaway one.",
     toastLocked:"Order already sent: press “Place another order” to order again.",
@@ -1237,6 +1239,10 @@ $("sendOrder").addEventListener("click", function(){
     showFormError(t("errPickupName"));
     $("pickupName").focus(); return;
   }
+  if(mode==="asporto" && !$("pickupPhone").value.trim()){
+    showFormError(t("errPickupPhone"));
+    $("pickupPhone").focus(); return;
+  }
   refreshPickupOptions(false);
   if(mode==="asporto" && pickupTimeTooSoon()){
     var earliest = earliestPickupMinutes();
@@ -1257,7 +1263,7 @@ $("sendOrder").addEventListener("click", function(){
      lettura pubblici): possono solo chiamare questa funzione, che
      inserisce l'ordine e restituisce l'id generato dal database. */
   var nome = (mode==="tavolo" ? $("tableName").value.trim() : $("pickupName").value.trim()) || null;
-  var telefono = mode==="asporto" ? ($("pickupPhone").value.trim() || null) : null;
+  var telefono = mode==="asporto" ? $("pickupPhone").value.trim() : null;
   var note = $("orderNote").value.trim() || null;
   var params = {
     p_type: mode==="tavolo" ? "table" : "takeaway",
@@ -1312,6 +1318,10 @@ $("sendOrder").addEventListener("click", function(){
         /* Il database ricalcola il totale dai prezzi veri del menù:
            se differisce da quello visto dal cliente, rifiuta l'ordine
            invece di registrare un totale diverso da quello mostrato. */
+        if(String(detail).indexOf("PHONE_REQUIRED") === 0){
+          $("pickupPhone").focus();
+          throw new Error(t("errPickupPhone"));
+        }
         if(String(detail).indexOf("PICKUP_TOO_SOON") === 0){
           refreshPickupOptions(true);
           var earliestDb = earliestPickupMinutes();
@@ -1341,7 +1351,7 @@ $("sendOrder").addEventListener("click", function(){
       status: "nuovo", example: false, dest: dest,
       detail: mode==="tavolo"
         ? (nome ? "Nome: "+nome : "")
-        : "Ritiro alle "+pickupAt + (telefono ? " · Tel. "+telefono : ""),
+        : "Ritiro alle "+pickupAt + " · Tel. "+telefono,
       lines: entries.map(function(e){ return {id:e.item.id, qty:e.qty}; }),
       note: note || "", total: total
     };
