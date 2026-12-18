@@ -311,6 +311,124 @@ a.btn{text-decoration:none}
 .btn-del{color:var(--red)}
 @media(max-width:520px){.menu-fields{grid-template-columns:1fr}}
 @media print{.topbar,.toast,.login-shell,.section-nav,.report-presets,.report-controls,.report-status .btn,.report-mode,.report-arrow,.panel-menu,.panel-head .btn{display:none!important}.panel{box-shadow:none}.report-cards{overflow:visible;flex-wrap:wrap}.report-card{flex:1 1 300px}}
+
+/* Leggibilità mobile: testo e controlli più grandi, header a capo e
+   nessun overflow orizzontale della pagina. Desktop invariato. */
+@media screen and (max-width:760px){
+  html,body{max-width:100%;overflow-x:clip}
+  body{font-size:17.5px;line-height:1.55}
+  .wrap{padding-left:12px;padding-right:12px}
+  img,svg,canvas{max-width:100%}
+  button,input,select,textarea{font-size:16px}
+  button,.btn,.chip,.admin-link,.logout-btn,.langbtn{min-height:48px}
+  .topbar .wrap{gap:10px;padding-top:10px;padding-bottom:10px;align-items:center}
+  .brand{flex:1 1 150px;min-width:0;margin-right:0;font-size:1.18rem;line-height:1.15;overflow-wrap:anywhere}
+  .staff-badge{white-space:normal;text-align:center;line-height:1.35;padding:7px 10px;font-size:.76rem}
+  .admin-link,.logout-btn{white-space:normal;text-align:center;justify-content:center;padding:10px 14px}
+  .clock{order:80;margin-left:auto;font-size:1.2rem}
+  .clock small{font-size:.72rem}
+  .account{order:90;width:100%;flex-wrap:wrap;justify-content:space-between}
+  .account-email{flex:1 1 180px;min-width:0;max-width:none;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font-size:1rem;line-height:1.35}
+  .topbar .langwrap{order:999;margin-left:auto}
+  .langbtn{height:48px;padding-left:16px;padding-right:20px;font-size:16px}
+  .langmenu{max-width:calc(100vw - 24px)}
+  .langmenu button{min-height:48px;font-size:16px;padding:12px}
+  .login-shell{padding:24px 0 40px}
+  .login-card{padding:24px 18px}
+  .field label{font-size:1rem}
+  .field input{min-height:56px;font-size:17px}
+  .intro{padding-top:20px;gap:14px}
+  .intro-text{flex-basis:100%}
+  h1{font-size:2.15rem}
+  .listen{width:100%;font-size:1rem;padding:12px 14px}
+  .panel{border-radius:18px}
+  .panel-head{padding:16px 14px;gap:12px}
+  .panel-head-text{flex-basis:180px}
+  .panel-head h2{font-size:1.85rem}
+  .panel-sub{font-size:1rem}
+  .panel-body{padding:16px 12px 18px}
+  .toast{font-size:1rem;max-width:calc(100vw - 24px)}
+}
+@media screen and (max-width:480px){
+  .brand{flex-basis:calc(100% - 54px)}
+  .staff-badge{order:2}
+  .admin-link{order:3}
+  .clock{order:80}
+  .account{order:90}
+}
+
+@media screen and (max-width:760px){
+  .section-nav{display:grid;grid-template-columns:1fr;gap:10px}
+  .section-nav a{min-height:52px;font-size:1.02rem;padding:8px 16px 8px 8px}
+  .intro-actions,.intro-actions .btn{width:100%}
+  .report-head{flex-direction:column;align-items:stretch}
+  .report-head h3{font-size:1.4rem;margin-right:0}
+  .report-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-left:0;min-height:0}
+  .report-presets .chip{justify-content:center;padding-inline:6px;font-size:1rem}
+  .report-controls{flex-direction:column;align-items:stretch}
+  .date-field{flex:none;width:100%;max-width:none}
+  .date-field label{font-size:1rem}
+  .date-field input{min-height:54px;font-size:17px}
+  .report-results{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .report-figure .amt{font-size:2.35rem}
+  .report-figure .num{font-size:1.75rem}
+  .report-figure .l{font-size:.95rem}
+  .report-status,.menu-status{font-size:1rem}
+  .report-status .btn,.menu-status .btn{min-height:48px;font-size:1rem}
+  .report-chart h4,.report-orders h4{font-size:1.22rem}
+  .report-chart-sub{font-size:1rem}
+  .report-chart-box{overflow-x:auto;overflow-y:hidden;padding:10px 6px 6px;-webkit-overflow-scrolling:touch}
+  .report-chart-box svg{min-width:620px;min-height:220px}
+  .report-mode{flex-wrap:wrap}
+  .report-mode .chip{flex:1 1 140px;font-size:1.05rem;padding:13px}
+  .report-orders-shell{gap:6px}
+  .report-arrow{width:48px;min-height:48px;border-radius:14px}
+  .report-arrow svg{width:24px;height:24px}
+  .report-cards{gap:12px}
+  .report-card{flex-basis:calc(100% - 20px);padding:16px 14px;gap:12px}
+  .report-card-head{flex-wrap:wrap}
+  .report-card-head h5{font-size:1.35rem;overflow-wrap:anywhere}
+  .report-badge{font-size:.9rem;padding:6px 11px}
+  .report-dest{font-size:1.05rem}
+  .report-meta{font-size:1rem}
+  .report-line{flex-wrap:wrap}
+  .report-line-main{font-size:1.02rem}
+  .report-line-main small{font-size:.92rem}
+  .report-line-price{margin-left:auto;font-size:1rem}
+  .report-note{font-size:1rem}
+  .report-card-total{font-size:1.22rem}
+  .menu-add{padding:14px 12px}
+  .menu-add h3{font-size:1.18rem}
+  .menu-category-head{flex-wrap:wrap}
+  .menu-category-head h3{font-size:1.45rem}
+  .menu-category-count{font-size:.88rem}
+  .menu-item{padding:14px 12px;gap:12px}
+  .menu-item-top{flex-wrap:wrap;align-items:flex-start}
+  .menu-thumb{width:64px;height:64px}
+  .menu-item-name{font-size:1.25rem}
+  .avail-btn{width:100%;min-height:52px;font-size:1rem;white-space:normal}
+  .menu-photo-row{flex-direction:column;align-items:stretch}
+  .menu-photo-preview{width:96px;height:96px}
+  .photo-controls{align-items:stretch}
+  .photo-btn{width:100%;min-height:52px}
+  .photo-hint{font-size:.95rem}
+  .menu-fields{grid-template-columns:1fr;gap:12px}
+  .mfield label{font-size:.96rem}
+  .mfield input,.mfield textarea{min-height:52px;font-size:17px;padding:11px 12px}
+  .mfield textarea{min-height:76px}
+  .catbtn{height:52px;min-height:52px;font-size:16px}
+  .catmenu button{min-height:48px;font-size:16px;padding:12px}
+  .menu-actions{flex-direction:column}
+  .menu-actions .btn{flex:none;width:100%;min-height:54px;font-size:1.02rem}
+  .menu-unsaved{font-size:.98rem}
+}
+@media screen and (max-width:480px){
+  .report-presets{grid-template-columns:1fr}
+  .report-results{grid-template-columns:1fr}
+  .report-card{flex-basis:calc(100% - 14px)}
+  .report-chart-box svg{min-width:560px}
+}
+
 </style>
 </head>
 <body>

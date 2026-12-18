@@ -283,6 +283,105 @@ a.btn{text-decoration:none}
 
 @media print{.topbar,.toolbar,.o-actions,.toast,.login-shell,.queue-arrow{display:none!important}.panel{box-shadow:none}.queue-shell{display:block}.queue{overflow:visible;flex-wrap:wrap}.order{flex:1 1 300px}}
 .queue-mode{display:flex;gap:8px;margin:0 0 14px}.queue-mode .chip{flex:1;padding:12px;font-size:1rem}.line-price{margin-left:auto;text-align:right;white-space:nowrap}.line-price small{display:block}.order-total{display:flex;justify-content:space-between;font-size:1.15rem;font-weight:800;border-top:1px solid var(--line,#ddd);padding-top:10px;margin-top:10px}
+
+/* Leggibilità mobile: testo e controlli più grandi, header a capo e
+   nessun overflow orizzontale della pagina. Desktop invariato. */
+@media screen and (max-width:760px){
+  html,body{max-width:100%;overflow-x:clip}
+  body{font-size:17.5px;line-height:1.55}
+  .wrap{padding-left:12px;padding-right:12px}
+  img,svg,canvas{max-width:100%}
+  button,input,select,textarea{font-size:16px}
+  button,.btn,.chip,.admin-link,.logout-btn,.langbtn{min-height:48px}
+  .topbar .wrap{gap:10px;padding-top:10px;padding-bottom:10px;align-items:center}
+  .brand{flex:1 1 150px;min-width:0;margin-right:0;font-size:1.18rem;line-height:1.15;overflow-wrap:anywhere}
+  .staff-badge{white-space:normal;text-align:center;line-height:1.35;padding:7px 10px;font-size:.76rem}
+  .admin-link,.logout-btn{white-space:normal;text-align:center;justify-content:center;padding:10px 14px}
+  .clock{order:80;margin-left:auto;font-size:1.2rem}
+  .clock small{font-size:.72rem}
+  .account{order:90;width:100%;flex-wrap:wrap;justify-content:space-between}
+  .account-email{flex:1 1 180px;min-width:0;max-width:none;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font-size:1rem;line-height:1.35}
+  .topbar .langwrap{order:999;margin-left:auto}
+  .langbtn{height:48px;padding-left:16px;padding-right:20px;font-size:16px}
+  .langmenu{max-width:calc(100vw - 24px)}
+  .langmenu button{min-height:48px;font-size:16px;padding:12px}
+  .login-shell{padding:24px 0 40px}
+  .login-card{padding:24px 18px}
+  .field label{font-size:1rem}
+  .field input{min-height:56px;font-size:17px}
+  .intro{padding-top:20px;gap:14px}
+  .intro-text{flex-basis:100%}
+  h1{font-size:2.15rem}
+  .listen{width:100%;font-size:1rem;padding:12px 14px}
+  .panel{border-radius:18px}
+  .panel-head{padding:16px 14px;gap:12px}
+  .panel-head-text{flex-basis:180px}
+  .panel-head h2{font-size:1.85rem}
+  .panel-sub{font-size:1rem}
+  .panel-body{padding:16px 12px 18px}
+  .toast{font-size:1rem;max-width:calc(100vw - 24px)}
+}
+@media screen and (max-width:480px){
+  .brand{flex-basis:calc(100% - 54px)}
+  .staff-badge{order:2}
+  .admin-link{order:3}
+  .clock{order:80}
+  .account{order:90}
+}
+
+@media screen and (max-width:760px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .stat{padding:14px}
+  .stat .n{font-size:2.15rem}
+  .stat .l{font-size:.95rem;line-height:1.35}
+  .queue-mode{flex-wrap:wrap}
+  .queue-mode .chip{flex:1 1 140px;justify-content:center;font-size:1.05rem;padding:13px}
+  .filters{gap:9px}
+  .chip{flex:1 1 42%;justify-content:center;font-size:1rem;padding:11px 12px}
+  .tools-row{flex-direction:column}
+  .search,.tools-row .btn{width:100%;min-height:52px;font-size:17px}
+  .range-bar{padding:14px 12px}
+  .range-head,.range-controls{flex-direction:column;align-items:stretch}
+  .range-title{margin-right:0;font-size:1.18rem}
+  .range-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .range-presets .chip{flex:none;padding-inline:6px}
+  .date-field{flex:none;width:100%;max-width:none}
+  .date-field label{font-size:1rem}
+  .date-field input{min-height:54px;font-size:17px}
+  .range-active{flex:none;padding-bottom:0;font-size:1rem}
+  .range-outside{width:100%;min-height:52px;font-size:1rem}
+  .queue-shell{grid-template-columns:48px minmax(0,1fr) 48px;gap:6px}
+  .queue-arrow{width:48px;min-height:48px;border-radius:14px}
+  .queue-arrow svg{width:24px;height:24px}
+  .queue{gap:12px}
+  .order{flex-basis:calc(100% - 20px);padding:16px 14px;gap:13px}
+  .o-head{flex-wrap:wrap}
+  .o-dest{font-size:1.55rem}
+  .o-code{font-size:1rem}
+  .o-meta{font-size:.98rem}
+  .pill,.urgency{font-size:.82rem;padding:5px 11px;white-space:normal}
+  .o-detail{font-size:1rem}
+  .o-times{grid-template-columns:1fr;font-size:.96rem;padding:12px}
+  .line{gap:10px;padding:11px 0;flex-wrap:wrap}
+  .line .q{font-size:1.18rem}
+  .line .n{font-size:1.02rem;overflow-wrap:anywhere}
+  .line .n small{font-size:.9rem}
+  .line-price{font-size:1rem}
+  .note{font-size:1rem}
+  .next-btn{min-height:60px;font-size:1.12rem}
+  .o-secondary{flex-direction:column}
+  .o-secondary button{min-height:52px;font-size:1rem}
+  .confirm-box p{font-size:1rem}
+  .confirm-box .row{flex-direction:column}
+  .confirm-box button{min-height:52px}
+  .empty{padding:34px 16px}
+}
+@media screen and (max-width:480px){
+  .stats{grid-template-columns:1fr 1fr}
+  .range-presets{grid-template-columns:1fr}
+  .order{flex-basis:calc(100% - 14px)}
+}
+
 </style>
 </head>
 <body>

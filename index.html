@@ -374,7 +374,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding:22px 0 8px}
    ?lang=en|it se presente nell'indirizzo, altrimenti dalla scelta
    salvata in localStorage (chiave "pizzeria-lang"), altrimenti italiano.
    Al cambio si salva la scelta e si aggiorna ?lang= nell'indirizzo senza
-   ricaricare, preservando ?tavolo=N / ?asporto=1; il link all'area
+   ricaricare, preservando ?tavolo=N (e il vecchio ?asporto=1, se presente); il link all'area
    manageriale porta sempre ?lang= corrente, così la pagina che si apre
    eredita la lingua di partenza. */
 var STR = {
@@ -422,6 +422,7 @@ var STR = {
     whoTable:"Al tavolo · Tavolo {n}", whoTakeaway:"Da asporto", pickupAt:"ritiro alle {time}",
     cartEmpty:"Il carrello è vuoto: aggiungi qualcosa dal menu con il pulsante +.",
     cartEmptyMenuOnly:"Per ordinare inquadra il QR code del tavolo oppure quello da asporto.",
+    cartRestored:"Carrello ripristinato.", cartAdjusted:"Carrello aggiornato: alcune voci non sono più disponibili o hanno cambiato prezzo.",
     noItems:"Nessun articolo", oneItem:"1 articolo", manyItems:"{n} articoli",
     takeawayShort:"Asporto",
     sendOrder:"Invia ordine in cucina", sendQrOnly:"Ordine disponibile solo con QR code",
@@ -486,6 +487,7 @@ var STR = {
     whoTable:"At the table · Table {n}", whoTakeaway:"Takeaway", pickupAt:"pickup at {time}",
     cartEmpty:"Your cart is empty: add something from the menu with the + button.",
     cartEmptyMenuOnly:"To order, scan the table QR code or the takeaway one.",
+    cartRestored:"Cart restored.", cartAdjusted:"Cart updated: some items are no longer available or have changed price.",
     noItems:"No items", oneItem:"1 item", manyItems:"{n} items",
     takeawayShort:"Takeaway",
     sendOrder:"Send order to the kitchen", sendQrOnly:"Ordering available only with a QR code",
@@ -657,7 +659,7 @@ function menuFromDatabaseRows(rows){
 /* ---------- Stato ---------- */
 var cart = {};            // id -> quantità
 var mode = null;          // "tavolo" | "asporto", solo con un QR code valido
-var lockedMode = null;    // modalità imposta dal QR code (?tavolo=N / ?asporto=1): non modificabile
+var lockedMode = null;    // modalità imposta dal QR code (?tavolo=N; vecchio ?asporto=1 ancora accettato): non modificabile
 var lockedTable = null;   // numero del tavolo arrivato dal QR code
 var canOrder = true;      // sempre ordinabile: senza QR valido si apre da asporto
 var activeCat = "Tutte";
@@ -667,6 +669,11 @@ var orders = [];
 var defaultTakeaway = false; // true senza QR valido: asporto con avviso "se sei al tavolo…"
 var lastSuccess = null;      // ultima conferma, per ritradurla al cambio lingua
 var dialogItem = null;       // voce mostrata nella foto ingrandita          // ordini confermati dal database in questa sessione
+var cartPersistenceReady = false; // salvataggio attivo dopo ripristino e verifica menu
+var cartPersistenceCleared = false; // dopo ordine riuscito, non risalvare finché il cliente non modifica qualcosa
+var cartRestoreNotice = null;
+var pendingSavedCartItems = []; // voci salvate da rivalidare contro il menu DB (anche se assenti dal menu di riserva)
+var cartUserModifiedNames = {}; // voci toccate dal cliente prima dell'arrivo del menu DB: non risuscitarle dal salvataggio // "restored" | "adjusted", mostrato dopo applyLang
 var simulateDbOff = new URLSearchParams(window.location.search).get("db") === "off"; // ?db=off: simula il database irraggiungibile per il menu
 
 /* ---------- Collegamento a Supabase ----------
@@ -749,16 +756,20 @@ function setMode(m){
 }
 $("modeTavolo").addEventListener("click", function(){ setMode("tavolo"); });
 $("modeAsporto").addEventListener("click", function(){ setMode("asporto"); });
-tableSelect.addEventListener("change", renderCart);
-$("tableName").addEventListener("input", renderCart);
-$("pickupName").addEventListener("input", renderCart);
-hourSelect.addEventListener("change", renderCart);
-minuteSelect.addEventListener("change", renderCart);
+function userChangedCart(){ cartPersistenceCleared = false; cartPersistenceReady = true; renderCart(); }
+tableSelect.addEventListener("change", userChangedCart);
+$("tableName").addEventListener("input", userChangedCart);
+$("pickupName").addEventListener("input", userChangedCart);
+$("pickupPhone").addEventListener("input", userChangedCart);
+$("orderNote").addEventListener("input", userChangedCart);
+hourSelect.addEventListener("change", userChangedCart);
+minuteSelect.addEventListener("change", userChangedCart);
 
 /* Come il QR code passa l'informazione a questa pagina:
    ogni cartellino contiene un indirizzo diverso, per esempio
      index.html?tavolo=5    -> ordine al Tavolo 5
-     index.html?asporto=1   -> ordine da asporto
+     index.html             -> ordine da asporto (indirizzo base)
+     index.html?asporto=1   -> vecchio link asporto, ancora accettato
    Qui leggiamo quel dato dall'indirizzo (window.location.search) e lo
    blocchiamo: il cliente non può cambiare né tavolo né modalità.
    Senza un parametro valido (link generico, senza QR) la pagina si apre
@@ -789,6 +800,97 @@ canOrder = true;
   setMode(lockedMode);
 }
 
+
+/* ---------- Carrello persistente (localStorage, niente cookie) ----------
+   Salviamo quantità (per nome voce + prezzo visto), contesto
+   tavolo/asporto, nome/telefono/orario ritiro e note, separatamente
+   per percorso pagina e tavolo: così un refresh non perde nulla e il
+   carrello di un tavolo non finisce su un altro. Scadenza 6 ore.
+   Al ripristino le voci sono rivalidate contro il menu corrente:
+   quelle assenti o non disponibili escono, i prezzi diventano quelli
+   correnti (con avviso se qualcosa è cambiato). Dopo un ordine
+   riuscito il salvataggio viene cancellato. */
+var CART_STORAGE_TTL = 6 * 60 * 60 * 1000;
+function cartStorageKey(){
+  var context = lockedMode === "tavolo" ? "tavolo-" + lockedTable : "asporto";
+  return "qr-order-cart-v1:" + window.location.pathname + ":" + context;
+}
+function clearSavedCart(){
+  try{ window.localStorage.removeItem(cartStorageKey()); }catch(e){}
+}
+function saveCart(){
+  if(!cartPersistenceReady || cartPersistenceCleared || orderLocked) return;
+  var entries = cartEntries();
+  var data = {
+    version: 1,
+    savedAt: Date.now(),
+    expiresAt: Date.now() + CART_STORAGE_TTL,
+    context: {mode: lockedMode, table: lockedMode === "tavolo" ? lockedTable : null},
+    items: entries.map(function(e){ return {name:e.item.name, qty:e.qty, price:e.item.price}; }),
+    tableName: $("tableName").value,
+    pickupName: $("pickupName").value,
+    pickupPhone: $("pickupPhone").value,
+    pickupTime: pickupTimeText(),
+    note: $("orderNote").value
+  };
+  var hasFields = [data.tableName, data.pickupName, data.pickupPhone, data.note]
+    .some(function(v){ return String(v || "").trim() !== ""; });
+  try{
+    if(!entries.length && !hasFields) window.localStorage.removeItem(cartStorageKey());
+    else window.localStorage.setItem(cartStorageKey(), JSON.stringify(data));
+  }catch(e){}
+}
+function restoreSavedCart(){
+  var raw = null;
+  try{ raw = window.localStorage.getItem(cartStorageKey()); }catch(e){}
+  if(!raw) return;
+  var data = null;
+  try{ data = JSON.parse(raw); }catch(e){}
+  var now = Date.now();
+  if(!data || data.version !== 1 || !isFinite(data.expiresAt) || data.expiresAt <= now ||
+     !data.context || data.context.mode !== lockedMode ||
+     (lockedMode === "tavolo" && Number(data.context.table) !== lockedTable) ||
+     !Array.isArray(data.items)){
+    clearSavedCart();
+    return;
+  }
+  function cleanText(v, max){ return typeof v === "string" ? v.slice(0, max) : ""; }
+  $("tableName").value = cleanText(data.tableName, 120);
+  $("pickupName").value = cleanText(data.pickupName, 120);
+  $("pickupPhone").value = cleanText(data.pickupPhone, 40);
+  $("orderNote").value = cleanText(data.note, 1000);
+  if(lockedMode === "asporto" && /^\d{2}:\d{2}$/.test(data.pickupTime || "")){
+    var parts = data.pickupTime.split(":");
+    var hh = parseInt(parts[0],10), mm = parseInt(parts[1],10);
+    if(hh >= 0 && hh <= 23 && [0,15,30,45].indexOf(mm) !== -1){
+      var defaultHour = hourSelect.value, defaultMinute = minuteSelect.value;
+      hourSelect.value = pad2(hh); minuteSelect.value = pad2(mm);
+      if(pickupTimeIsPast()){ hourSelect.value = defaultHour; minuteSelect.value = defaultMinute; }
+    }
+  }
+  var byName = {};
+  MENU.forEach(function(c){ c.items.forEach(function(i){
+    var key = normalizeMenuName(i.name);
+    if(key && !byName[key]) byName[key] = i;
+  }); });
+  var adjusted = false, restored = false;
+  data.items.forEach(function(saved){
+    if(!saved || typeof saved.name !== "string") { adjusted = true; return; }
+    var qty = Math.floor(Number(saved.qty));
+    if(!isFinite(qty) || qty < 1) { adjusted = true; return; }
+    qty = Math.min(qty, 99);
+    pendingSavedCartItems.push({name:saved.name, qty:qty, price:Number(saved.price)});
+    var item = byName[normalizeMenuName(saved.name)];
+    if(!item || item.available === false){ adjusted = true; return; }
+    if(!isFinite(Number(saved.price)) || Math.abs(Number(saved.price) - item.price) > 0.004) adjusted = true;
+    cart[item.id] = Math.min(99, (cart[item.id] || 0) + qty);
+    restored = true;
+  });
+  if(restored || $("tableName").value || $("pickupName").value || $("pickupPhone").value || $("orderNote").value)
+    cartRestoreNotice = adjusted ? "adjusted" : "restored";
+  else if(adjusted) clearSavedCart();
+}
+restoreSavedCart();
 
 /* Testi che dipendono da modalità/QR: ricalcolati a ogni cambio lingua. */
 function updateModeTexts(){
@@ -1016,6 +1118,8 @@ $("menuRoot").addEventListener("click", function(e){
   var b = e.target.closest(".step-btn"); if(!b || b.disabled) return;
   var id = b.dataset.id;
   if(!ITEMS[id] || ITEMS[id].available === false) return; // esaurito: non ordinabile
+  cartPersistenceCleared = false; cartPersistenceReady = true;
+  cartUserModifiedNames[normalizeMenuName(ITEMS[id].name)] = true;
   cart[id] = (cart[id]||0) + (b.dataset.act==="inc" ? 1 : -1);
   if(cart[id]<=0) delete cart[id];
   renderMenu(); renderCart();
@@ -1056,6 +1160,7 @@ function renderCart(){
     : sending ? t("sending")
     : orderLocked ? t("sendLocked")
     : t("sendOrder");
+  saveCart();
 }
 $("cartBarBtn").addEventListener("click", function(){ $("cartPanel").scrollIntoView({behavior:"smooth", block:"start"}); });
 
@@ -1179,6 +1284,7 @@ $("sendOrder").addEventListener("click", function(){
     orders.unshift(order);
     broadcast({type:"new-order", order:order});
     cart = {}; $("orderNote").value = "";
+    cartPersistenceCleared = true; pendingSavedCartItems = []; clearSavedCart();
     orderLocked = true; // tasto ordine bloccato finché non si preme "Fai un altro ordine"
     lastSuccess = {code:code, total:total, kind:mode, pickupAt:pickupAt,
       table: mode==="tavolo" ? tableSelect.value : null,
@@ -1246,10 +1352,33 @@ function applyDatabaseMenu(nextMenu){
     });
   });
   cart = {};
+  var cartAdjustedByMenu = false;
   previousCart.forEach(function(e){
     var replacement = byName[normalizeMenuName(e.item.name)];
-    if(replacement && replacement.available !== false) cart[replacement.id] = (cart[replacement.id] || 0) + e.qty;
+    if(replacement && replacement.available !== false){
+      if(Math.abs(Number(e.item.price) - replacement.price) > 0.004) cartAdjustedByMenu = true;
+      cart[replacement.id] = (cart[replacement.id] || 0) + e.qty;
+    }else cartAdjustedByMenu = true;
   });
+  if(pendingSavedCartItems.length){
+    var presentNames = {};
+    Object.keys(cart).forEach(function(id){ if(ITEMS[id]) presentNames[normalizeMenuName(ITEMS[id].name)] = true; });
+    var pendingAdjusted = false;
+    pendingSavedCartItems.forEach(function(saved){
+      var key = normalizeMenuName(saved.name);
+      var replacement = byName[key];
+      if(!replacement || replacement.available === false){ pendingAdjusted = true; return; }
+      if(!isFinite(saved.price) || Math.abs(saved.price - replacement.price) > 0.004) pendingAdjusted = true;
+      if(!presentNames[key] && !cartUserModifiedNames[key]){
+        cart[replacement.id] = Math.min(99, (cart[replacement.id] || 0) + saved.qty);
+        presentNames[key] = true;
+      }
+    });
+    /* Se il menu DB conferma voci e prezzi salvati, l'avviso torna
+       "ripristinato" anche se il menu di riserva differiva. */
+    cartRestoreNotice = (pendingAdjusted || (cartAdjustedByMenu && Object.keys(cartUserModifiedNames).length)) ? "adjusted" : "restored";
+    pendingSavedCartItems = [];
+  }else if(cartAdjustedByMenu && previousCart.length) cartRestoreNotice = "adjusted";
   if(dialogItem){
     var dialogReplacement = byName[normalizeMenuName(dialogItem.name)] || null;
     if(dialogReplacement && dialogReplacement.img){
@@ -1263,7 +1392,9 @@ function applyDatabaseMenu(nextMenu){
   }
   renderChips();
   renderMenu();
+  cartPersistenceReady = true;
   renderCart();
+  if(cartRestoreNotice){ toast(t(cartRestoreNotice === "adjusted" ? "cartAdjusted" : "cartRestored")); cartRestoreNotice = null; }
 }
 function loadMenuFromDatabase(){
   fetch(SUPABASE_URL + "/rest/v1/menu_items?select=id,name,description_it,description_en,price,category,available,sort_order&order=sort_order.asc", {
@@ -1280,6 +1411,9 @@ function loadMenuFromDatabase(){
   }).catch(function(){
     /* Database irraggiungibile o tabella non ancora pronta:
        il menu incorporato di riserva è già a schermo. */
+    cartPersistenceReady = true;
+    saveCart();
+    if(cartRestoreNotice){ toast(t(cartRestoreNotice === "adjusted" ? "cartAdjusted" : "cartRestored")); cartRestoreNotice = null; }
   });
 }
 
@@ -1290,7 +1424,11 @@ applyLang(currentLang, false);
    e compare l'avviso di simulazione. Senza il parametro, comportamento
    invariato. La simulazione riguarda solo il caricamento del menu:
    l'invio degli ordini resta quello vero. */
-if(!simulateDbOff) loadMenuFromDatabase();
+if(simulateDbOff){
+  cartPersistenceReady = true;
+  saveCart();
+  if(cartRestoreNotice){ toast(t(cartRestoreNotice === "adjusted" ? "cartAdjusted" : "cartRestored")); cartRestoreNotice = null; }
+}else loadMenuFromDatabase();
 })();
 </script>
 </body>

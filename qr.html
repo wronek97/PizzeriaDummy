@@ -216,6 +216,89 @@ body.print-mode .grid{grid-template-columns:1fr 1fr}
   .card{box-shadow:none;border:1.5px solid #d8c8ae;border-radius:6mm;padding:8mm 6mm 6mm;break-inside:avoid;page-break-inside:avoid}
   .card canvas{width:52mm}
 }
+
+/* Leggibilità mobile: testo e controlli più grandi, header a capo e
+   nessun overflow orizzontale della pagina. Desktop invariato. */
+@media screen and (max-width:760px){
+  html,body{max-width:100%;overflow-x:clip}
+  body{font-size:17.5px;line-height:1.55}
+  .wrap{padding-left:12px;padding-right:12px}
+  img,svg,canvas{max-width:100%}
+  button,input,select,textarea{font-size:16px}
+  button,.btn,.chip,.admin-link,.logout-btn,.langbtn{min-height:48px}
+  .topbar .wrap{gap:10px;padding-top:10px;padding-bottom:10px;align-items:center}
+  .brand{flex:1 1 150px;min-width:0;margin-right:0;font-size:1.18rem;line-height:1.15;overflow-wrap:anywhere}
+  .staff-badge{white-space:normal;text-align:center;line-height:1.35;padding:7px 10px;font-size:.76rem}
+  .admin-link,.logout-btn{white-space:normal;text-align:center;justify-content:center;padding:10px 14px}
+  .clock{order:80;margin-left:auto;font-size:1.2rem}
+  .clock small{font-size:.72rem}
+  .account{order:90;width:100%;flex-wrap:wrap;justify-content:space-between}
+  .account-email{flex:1 1 180px;min-width:0;max-width:none;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font-size:1rem;line-height:1.35}
+  .topbar .langwrap{order:999;margin-left:auto}
+  .langbtn{height:48px;padding-left:16px;padding-right:20px;font-size:16px}
+  .langmenu{max-width:calc(100vw - 24px)}
+  .langmenu button{min-height:48px;font-size:16px;padding:12px}
+  .login-shell{padding:24px 0 40px}
+  .login-card{padding:24px 18px}
+  .field label{font-size:1rem}
+  .field input{min-height:56px;font-size:17px}
+  .intro{padding-top:20px;gap:14px}
+  .intro-text{flex-basis:100%}
+  h1{font-size:2.15rem}
+  .listen{width:100%;font-size:1rem;padding:12px 14px}
+  .panel{border-radius:18px}
+  .panel-head{padding:16px 14px;gap:12px}
+  .panel-head-text{flex-basis:180px}
+  .panel-head h2{font-size:1.85rem}
+  .panel-sub{font-size:1rem}
+  .panel-body{padding:16px 12px 18px}
+  .toast{font-size:1rem;max-width:calc(100vw - 24px)}
+}
+@media screen and (max-width:480px){
+  .brand{flex-basis:calc(100% - 54px)}
+  .staff-badge{order:2}
+  .admin-link{order:3}
+  .clock{order:80}
+  .account{order:90}
+}
+
+@media screen and (max-width:760px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:18px;padding-top:20px}
+  .panel{padding:18px 14px;border-radius:18px}
+  .panel h2{font-size:1.5rem}
+  label.f{font-size:1.02rem;gap:8px}
+  label.f small{font-size:.95rem}
+  input[type="text"],input[type="url"],input[type="email"],input[type="password"]{min-height:54px;font-size:17px;padding:12px}
+  .err{font-size:1rem;padding:12px}
+  .rowline{flex-direction:column;align-items:stretch;gap:12px;padding:16px 0}
+  .rowline .lab{font-size:1.05rem}
+  .rowline .lab small{font-size:.96rem}
+  .stepper{justify-content:space-between;width:100%}
+  .step-btn{width:52px;height:52px;font-size:1.4rem}
+  .qty{font-size:1.3rem}
+  .toggle{width:100%;min-height:52px;font-size:1.02rem}
+  .btn{min-height:52px;font-size:1.02rem;padding:12px 16px}
+  .btn.small{min-height:52px;font-size:1rem}
+  .actions{gap:12px}
+  .sheet-head{flex-direction:column;align-items:stretch;gap:6px}
+  .sheet-head h2{font-size:1.65rem}
+  .sheet-head p{font-size:1rem;overflow-wrap:anywhere}
+  .grid{grid-template-columns:minmax(0,1fr);gap:16px}
+  .card{padding:22px 16px 16px}
+  .card .shop{font-size:.82rem}
+  .card h3{font-size:1.85rem}
+  .card .how{font-size:1rem}
+  .card canvas{width:min(240px,78vw)}
+  .card .card-actions{flex-direction:column;gap:10px}
+  .card .btn{flex:none;width:100%;min-height:54px}
+  .empty{padding:28px 16px;font-size:1.02rem}
+  .printbar{flex-direction:column;align-items:stretch;padding:16px}
+  .printbar p{min-width:0;font-size:1.02rem}
+  .printbar .btn{width:100%}
+  .login-note,.login-back{font-size:1rem}
+  .login-back{min-height:48px;display:flex;align-items:center;justify-content:center}
+}
+
 </style>
 </head>
 <body>
@@ -287,7 +370,7 @@ body.print-mode .grid{grid-template-columns:1fr 1fr}
 
       <label class="f"><span data-i18n="baseUrlLabel">Indirizzo della pagina clienti</span>
         <input type="url" id="baseUrl" value="https://wronek97.github.io/PizzeriaDummy" spellcheck="false" autocomplete="off">
-        <small data-i18n-html="baseUrlHint">È l’indirizzo pubblico della pagina con il menu, già impostato sul sito GitHub Pages. I QR aggiungono <b>/?tavolo=N</b> per i tavoli e <b>/?asporto=1</b> per l’asporto. Non mettere qui l’indirizzo dell’area manageriale.</small>
+        <small data-i18n-html="baseUrlHint">È l’indirizzo pubblico della pagina con il menu, già impostato sul sito GitHub Pages. I QR dei tavoli aggiungono <b>/?tavolo=N</b>; il QR asporto usa l’indirizzo base, senza parametri. Non mettere qui l’indirizzo dell’area manageriale.</small>
       </label>
       <div class="err" id="urlErr" role="alert"></div>
 
@@ -387,7 +470,7 @@ var STRINGS = {
     settingsAria: "Impostazioni QR",
     settings: "Impostazioni",
     baseUrlLabel: "Indirizzo della pagina clienti",
-    baseUrlHint: "È l’indirizzo pubblico della pagina con il menu, già impostato sul sito GitHub Pages. I QR aggiungono <b>/?tavolo=N</b> per i tavoli e <b>/?asporto=1</b> per l’asporto. Non mettere qui l’indirizzo dell’area manageriale.",
+    baseUrlHint: "È l’indirizzo pubblico della pagina con il menu, già impostato sul sito GitHub Pages. I QR dei tavoli aggiungono <b>/?tavolo=N</b>; il QR asporto usa l’indirizzo base, senza parametri. Non mettere qui l’indirizzo dell’area manageriale.",
     shopNameLabel: "Nome sul cartellino",
     shopNameHint: "Compare in alto su ogni QR stampato.",
     tables: "Tavoli",
@@ -458,7 +541,7 @@ var STRINGS = {
     settingsAria: "QR settings",
     settings: "Settings",
     baseUrlLabel: "Customer page address",
-    baseUrlHint: "This is the public address of the menu page, already set to the GitHub Pages site. The QR codes add <b>/?tavolo=N</b> for tables and <b>/?asporto=1</b> for takeaway. Don’t put the management area address here.",
+    baseUrlHint: "This is the public address of the menu page, already set to the GitHub Pages site. Table QR codes add <b>/?tavolo=N</b>; the takeaway QR code uses the base address, with no parameters. Don’t put the management area address here.",
     shopNameLabel: "Name on the card",
     shopNameHint: "Shown at the top of every printed QR code.",
     tables: "Tables",
@@ -576,7 +659,8 @@ function buildUrl(kind, n){
   u.hash = "";
   if(u.pathname.slice(-1) !== "/" && !/\.[a-z0-9]+$/i.test(u.pathname)) u.pathname += "/";
   if(kind === "tavolo") u.searchParams.set("tavolo", String(n));
-  else u.searchParams.set("asporto", "1");
+  /* Asporto: indirizzo base senza parametri (la index senza
+     parametri si apre già in modalità asporto). */
   return u.toString();
 }
 function baseIsValid(){ return buildUrl("tavolo", 1) !== null; }
