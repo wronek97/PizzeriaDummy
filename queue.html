@@ -87,6 +87,10 @@ button{cursor:pointer}
 
 /* Accesso personale */
 .login-shell{min-height:calc(100svh - 76px);display:grid;place-items:center;padding:34px 0 52px}
+.auth-loading{text-align:center}
+.auth-loading-box{display:flex;flex-direction:column;align-items:center;gap:16px;color:var(--muted);font-weight:700}
+.auth-spinner{width:38px;height:38px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--red);animation:auth-spin .8s linear infinite}
+@keyframes auth-spin{to{transform:rotate(360deg)}}
 .login-card{width:min(100%,470px);background:var(--surface);border:1px solid var(--line);border-radius:22px;
   padding:clamp(24px,5vw,38px);box-shadow:var(--shadow)}
 .login-icon{width:54px;height:54px;border-radius:16px;background:var(--red-soft);color:var(--red);
@@ -308,7 +312,10 @@ a.btn{text-decoration:none}
 </header>
 
 <main class="wrap">
-  <section class="login-shell" id="loginView" aria-labelledby="loginTitle">
+    <section class="login-shell auth-loading" id="authLoadingView" role="status" aria-live="polite">
+    <div class="auth-loading-box"><span class="auth-spinner" aria-hidden="true"></span><span id="authLoadingText">Verifica della sessione salvata…</span></div>
+  </section>
+  <section class="login-shell" id="loginView" aria-labelledby="loginTitle" hidden>
     <div class="login-card">
       <div class="login-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg>
@@ -720,6 +727,7 @@ function applyLanguage(){
   $("logoutBtn").textContent = logoutInFlight ? t("loggingOut") : t("logout");
   $("adminLink").textContent = t("backAdmin");
   $("adminLink").href = "admin.html?lang=" + lang;
+  $("authLoadingText").textContent = t("loginCheckingSession");
   $("loginTitle").textContent = t("loginTitle");
   $("loginEmailLabel").textContent = t("email");
   $("loginPasswordLabel").textContent = t("password");
@@ -1439,6 +1447,7 @@ function setLoginBusy(busy, renderFn){
 }
 function showLogin(renderFn, isError){
   $("appView").hidden = true;
+  $("authLoadingView").hidden = true;
   $("loginView").hidden = false;
   $("account").hidden = true;
   $("accountEmail").textContent = "";
@@ -1448,6 +1457,7 @@ function showLogin(renderFn, isError){
   setLoginBusy(false, null);
 }
 function showApp(){
+  $("authLoadingView").hidden = true;
   $("loginView").hidden = true;
   $("appView").hidden = false;
   $("account").hidden = false;
@@ -1563,7 +1573,6 @@ function initializeAuth(){
   }
   var generation = authGeneration;
   scheduleSessionRefresh();
-  showLogin();
   verifyRoleAndEnter(generation, false, function(){ return t("loginCheckingSession"); });
 }
 $("loginForm").addEventListener("submit", function(e){
