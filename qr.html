@@ -25,6 +25,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   --bg:#fdfcf9; --surface:#ffffff; --surface2:#faf3e7; --ink:#211712; --muted:#6f5d4f;
   --line:#e9dcc9; --red:#bf2418; --red-dark:#9c1a10; --green:#2e6b3e; --green-soft:#e6f2e4;
   --gold:#e9a426; --gold-soft:#fdf0d3; --shadow:0 10px 30px rgba(90,45,10,.10);
+  --header:#211712; --header-ink:#fdf3e3; --header-muted:#d8c3a5; --red-soft:#fbe3de;
   --display:"Bricolage Grotesque",system-ui,sans-serif;
   --body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,monospace;
@@ -32,7 +33,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 @media (prefers-color-scheme:dark){
   :root{ --bg:#171210; --surface:#231b16; --surface2:#2b211a; --ink:#f6ecdd; --muted:#c2ab93;
     --line:#3d2f24; --red:#e04a33; --red-dark:#c93a26; --green:#7fc98f; --green-soft:#1e3322;
-    --gold:#f0b64a; --gold-soft:#3a2c12; --shadow:0 10px 30px rgba(0,0,0,.35); }
+    --gold:#f0b64a; --gold-soft:#3a2c12; --shadow:0 10px 30px rgba(0,0,0,.35);
+      --header:#100c0a; --red-soft:#40201a; }
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -46,46 +48,48 @@ button{cursor:pointer}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
 @media(min-width:760px){.wrap{padding:0 24px}}
 
-.topbar{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
-.topbar .wrap{display:flex;align-items:center;gap:10px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
-.brand{font-family:var(--display);font-weight:800;font-size:1.05rem;display:flex;align-items:center;gap:9px;margin-right:auto}
-.brand .mark{display:grid;place-items:center;flex:none}
-.brand .mark svg{width:26px;height:26px;display:block}
-.staff{font-family:var(--mono);font-size:.74rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
-  background:var(--ink);color:var(--bg);padding:6px 12px;border-radius:999px}
-.account{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.account-email{color:var(--muted);font-size:.88rem;font-weight:600;max-width:24ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.top-btn{min-height:42px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);
-  color:var(--ink);font-weight:700;font-size:.92rem;text-decoration:none;display:inline-flex;align-items:center;gap:7px}
-.top-btn svg{width:16px;height:16px;flex:none}
-.top-btn:hover{border-color:var(--red);color:var(--red)}
-.top-btn[disabled]{opacity:.58;cursor:wait}
-/* Selettore lingua come nei Savegame Tools: pillola tondeggiante con
-   menu personalizzato; la freccetta resta staccata dal bordo destro
-   grazie al padding destro generoso (20px). */
+/* Barra superiore: stessa struttura e stesso stile di manage/queue. */
+.topbar{position:sticky;top:0;z-index:30;background:var(--header);color:var(--header-ink);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-weight:800;font-size:1.12rem;display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand svg{width:26px;height:26px;flex:none;color:#f0b64a}
+.staff-badge{font-family:var(--mono);font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  border:1px solid #f0b64a;color:#f0b64a;border-radius:999px;padding:4px 11px;white-space:nowrap}
 .langwrap{position:relative;flex:none}
-.langbtn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:10px 20px;
-  background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;
-  cursor:pointer;font-size:.92rem;font-weight:600;line-height:1.2}
-.langbtn:hover{border-color:var(--red);color:var(--red)}
-.langbtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-/* Larghezza fissa sul nome più lungo (Italiano): la pillola non
-   cambia misura cambiando lingua. */
-.langlabel{display:grid;text-align:left}
+.topbar .langwrap{order:999}
+@media(max-width:640px){.topbar .langwrap{margin-left:auto}}
+.langbtn{display:inline-flex;align-items:center;gap:10px;height:42px;min-height:42px;
+  padding:9px 24px 9px 18px;background:transparent;color:var(--header-ink);
+  border:1px solid var(--header-muted);border-radius:999px;cursor:pointer;
+  font-size:15px;font-weight:700;line-height:1.2}
+.langbtn:hover{border-color:#f0b64a;color:#f0b64a}
+.langlabel{display:grid}
 .langlabel>*{grid-area:1/1}
 .langsizer{visibility:hidden}
-.langbtn .chev{color:var(--muted);font-size:16px;width:16px;height:16px;line-height:16px;
-  text-align:center;flex:none}
+.langbtn .chev{color:var(--header-muted);font-size:15px;width:15px;height:15px;
+  line-height:15px;text-align:center;flex:none}
+.langbtn:hover .chev{color:#f0b64a}
 .langmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:196px;
   background:var(--surface);border:1px solid var(--line);border-radius:14px;
-  box-shadow:var(--shadow);padding:6px}
+  box-shadow:0 10px 28px rgba(0,0,0,.20);padding:6px}
+@media(max-width:480px){.langmenu{left:0;right:auto}}
 .langmenu button{display:flex;align-items:center;gap:10px;width:100%;background:transparent;
   border:0;border-radius:9px;padding:10px 12px;cursor:pointer;color:var(--ink);
-  font-weight:600;text-align:left;font-size:.92rem;line-height:1.2}
+  font-weight:600;text-align:left;font-size:14.5px;line-height:1.2}
 .langmenu button:hover,.langmenu button:focus-visible{background:var(--surface2);outline:none}
-.langmenu button[aria-selected="true"]{background:var(--gold-soft)}
+.langmenu button[aria-selected="true"]{background:var(--red-soft)}
 .langmenu .check{margin-left:auto;color:var(--red);font-weight:700}
-@media(max-width:640px){.account{width:100%}.account-email{max-width:none;margin-right:auto}.staff{display:none}}
+.clock{font-family:var(--mono);font-weight:700;font-size:1.15rem;white-space:nowrap}
+.clock small{display:block;font-size:.68rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--header-muted);text-align:right}
+.account{display:flex;align-items:center;gap:10px;min-width:0}
+.account-email{color:var(--header-muted);font-size:.9rem;font-weight:600;max-width:24ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logout-btn{min-height:42px;padding:8px 15px;border-radius:10px;border:1px solid var(--header-muted);
+  background:transparent;color:var(--header-ink);font-weight:800}
+.logout-btn:hover{border-color:#f0b64a;color:#f0b64a}
+.admin-link{display:inline-flex;align-items:center;min-height:42px;padding:8px 15px;border-radius:10px;border:1px solid var(--header-muted);background:transparent;color:var(--header-ink);font-weight:800;text-decoration:none;white-space:nowrap}
+.admin-link:hover{border-color:#f0b64a;color:#f0b64a}
+.logout-btn:disabled{opacity:.58;cursor:wait}
+@media(max-width:640px){.account{order:4;width:100%;justify-content:space-between}.account-email{max-width:none}}
 
 /* Accesso personale (stesso login Supabase di manage.html) */
 .login-shell{min-height:calc(100svh - 76px);display:grid;place-items:center;padding:34px 0 52px}
@@ -214,27 +218,23 @@ body.print-mode .grid{grid-template-columns:1fr 1fr}
 <header class="topbar no-print">
   <div class="wrap">
     <div class="brand">
-      <span class="mark" aria-hidden="true">
-        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M9 17 Q32 7 55 17 L32 59 Z" fill="#f6c453"/><path d="M7 18 Q32 4 57 18" fill="none" stroke="#d98a3d" stroke-width="9" stroke-linecap="round"/><circle cx="24" cy="24" r="5.5" fill="#bf2418"/><circle cx="41" cy="25" r="5.5" fill="#bf2418"/><circle cx="32" cy="38" r="5.5" fill="#bf2418"/></svg>
-      </span>
-      <span id="brandName">Pizzeria</span> — QR code
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M9 17 Q32 7 55 17 L32 59 Z" fill="#f6c453"/><path d="M7 18 Q32 4 57 18" fill="none" stroke="#d98a3d" stroke-width="9" stroke-linecap="round"/><circle cx="24" cy="24" r="5.5" fill="#bf2418"/><circle cx="41" cy="25" r="5.5" fill="#bf2418"/><circle cx="32" cy="38" r="5.5" fill="#bf2418"/></svg>
+      <span id="brandName">Pizzeria</span>
     </div>
-    <span class="staff" data-i18n="staffOnly">Solo proprietario</span>
+    <span class="staff-badge" id="staffBadge" data-i18n="staffBadge">QR code · Proprietario</span>
+    <a class="admin-link manage-link" href="manage.html?lang=it" data-i18n="backToManage">← Torna a Manager</a>
     <div class="account" id="account" hidden>
       <span class="account-email" id="accountEmail"></span>
-      <a class="top-btn manage-link" href="manage.html?lang=it">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-        <span data-i18n="backToManage">Torna a Manage</span>
-      </a>
-      <button class="top-btn" id="logoutBtn" type="button">Esci</button>
+      <button class="logout-btn" id="logoutBtn" type="button">Esci</button>
     </div>
+    <div class="clock"><span id="clock">--:--</span><small id="clockLabel">ora attuale</small></div>
     <div class="langwrap">
       <button type="button" class="langbtn" id="langbtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Lingua">
         <span class="langlabel"><span id="langname">Italiano</span><span class="langsizer" aria-hidden="true">Italiano</span></span><span class="chev" aria-hidden="true">▾</span>
       </button>
       <div class="langmenu" id="langmenu" role="listbox" aria-label="Lingua" hidden>
-        <button type="button" role="option" data-lang="it" aria-selected="true"><span>Italiano</span><span class="check" aria-hidden="true">✓</span></button>
         <button type="button" role="option" data-lang="en" aria-selected="false"><span>English</span><span class="check" aria-hidden="true"></span></button>
+        <button type="button" role="option" data-lang="it" aria-selected="true"><span>Italiano</span><span class="check" aria-hidden="true">✓</span></button>
       </div>
     </div>
   </div>
@@ -350,7 +350,8 @@ var STRINGS = {
     docTitle: "Pizzeria — QR code tavoli e asporto (area manageriale)",
     language: "Lingua",
     staffOnly: "Solo proprietario",
-    backToManage: "Torna a Manage",
+    staffBadge: "QR code · Proprietario",
+    backToManage: "← Torna a Manager",
     logout: "Esci",
     loggingOut: "Uscita…",
     personalAccount: "Account personale",
@@ -420,7 +421,8 @@ var STRINGS = {
     docTitle: "Pizzeria — Table & takeaway QR codes (management area)",
     language: "Language",
     staffOnly: "Owner only",
-    backToManage: "Back to Manage",
+    staffBadge: "QR codes · Owner",
+    backToManage: "← Back to Manager",
     logout: "Log out",
     loggingOut: "Logging out…",
     personalAccount: "Staff account",
@@ -531,6 +533,7 @@ function applyLanguage(lang){
   Array.prototype.forEach.call(document.querySelectorAll(".manage-link"), function(link){
     link.href = "manage.html?lang=" + currentLang;
   });
+  tickClock();
   try{ window.localStorage.setItem(LANG_STORAGE_KEY, currentLang); }catch(e){}
   try{
     var params = new URLSearchParams(window.location.search);
@@ -1157,6 +1160,15 @@ langmenu.addEventListener("keydown", function(e){
 document.addEventListener("click", function(e){
   if(!langmenu.hidden && !e.target.closest(".langwrap")) closeLangMenu(false);
 });
+/* Orologio/data Europe/Rome, come in manage e queue. */
+function tickClock(){
+  var now = new Date();
+  var locale = currentLang === "en" ? "en-GB" : "it-IT";
+  $("clock").textContent = now.toLocaleTimeString(locale,{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Rome"});
+  $("clockLabel").textContent = now.toLocaleDateString(locale,
+    {weekday:"short",day:"numeric",month:"short",year:"numeric",timeZone:"Europe/Rome"});
+}
+setInterval(tickClock, 1000);
 applyLanguage(currentLang);
 initializeAuth();
 })();

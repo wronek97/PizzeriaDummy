@@ -46,6 +46,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* Tendina lingua come nelle altre pagine: pillola a larghezza fissa
    (quella di "Italiano"), pannello arrotondato, selezionata in rosso tenue. */
 .langwrap{position:relative;flex:none}
+.topbar .langwrap{order:999}
+@media(max-width:640px){.topbar .langwrap{margin-left:auto}}
 .langbtn{display:inline-flex;align-items:center;gap:10px;height:42px;min-height:42px;
   padding:9px 24px 9px 18px;background:transparent;color:var(--header-ink);
   border:1px solid var(--header-muted);border-radius:999px;cursor:pointer;

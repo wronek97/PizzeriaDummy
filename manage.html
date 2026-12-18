@@ -50,6 +50,8 @@ button{cursor:pointer}
    selezionata in rosso tenue con ✓. La freccetta è rientrata dal lato
    destro (padding-right ampio) invece di stare attaccata al bordo. */
 .langwrap{position:relative;flex:none}
+.topbar .langwrap{order:999}
+@media(max-width:640px){.topbar .langwrap{margin-left:auto}}
 .langbtn{display:inline-flex;align-items:center;gap:10px;height:42px;min-height:42px;
   padding:9px 24px 9px 18px;background:transparent;color:var(--header-ink);
   border:1px solid var(--header-muted);border-radius:999px;cursor:pointer;
@@ -78,6 +80,8 @@ button{cursor:pointer}
 .logout-btn{min-height:42px;padding:8px 15px;border-radius:10px;border:1px solid var(--header-muted);
   background:transparent;color:var(--header-ink);font-weight:800}
 .logout-btn:hover{border-color:#f0b64a;color:#f0b64a}
+.admin-link{display:inline-flex;align-items:center;min-height:42px;padding:8px 15px;border-radius:10px;border:1px solid var(--header-muted);background:transparent;color:var(--header-ink);font-weight:800;text-decoration:none;white-space:nowrap}
+.admin-link:hover{border-color:#f0b64a;color:#f0b64a}
 .logout-btn:disabled{opacity:.58;cursor:wait}
 @media(max-width:640px){.account{order:4;width:100%;justify-content:space-between}.account-email{max-width:none}}
 
@@ -160,12 +164,11 @@ a.btn{text-decoration:none}
 .intro-actions{display:flex;flex-direction:column;gap:10px;align-items:stretch}
 @media(max-width:640px){.intro-actions{width:100%}}
 .btn:disabled{opacity:.58;cursor:wait}
-.login-queue-link{margin-top:16px;width:100%}
 
-/* Report ordini chiusi (dentro la sezione Riepilogo vendite) */
+/* Report ordini completati (dentro la sezione Riepilogo vendite) */
 .report-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .report-head h3{font-family:var(--display);font-weight:800;font-size:1.25rem;margin:0;margin-right:auto}
-.report-presets{display:flex;gap:8px;flex-wrap:wrap}
+.report-presets{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end;margin-left:auto;min-height:48px}
 .report-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:14px}
 .date-field{display:flex;flex-direction:column;gap:6px;flex:1 1 150px;max-width:220px}
 .date-field label{font-weight:800;font-size:.9rem}
@@ -180,6 +183,40 @@ a.btn{text-decoration:none}
 .report-status{color:var(--muted);font-size:.9rem;font-weight:600;margin:12px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .report-status.is-error{color:var(--red)}
 .report-status .btn{min-height:40px;padding:6px 14px}
+
+/* Grafico vendite e dettaglio ordini del periodo */
+.report-chart{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.report-chart h4,.report-orders h4{font-family:var(--display);font-weight:800;font-size:1.08rem;margin:0}
+.report-chart-sub{color:var(--muted);font-size:.9rem;font-weight:600;margin:4px 0 10px}
+.report-chart-box{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 8px 4px;overflow:hidden}
+.report-chart-box svg{display:block;width:100%;height:auto;min-height:180px}
+.report-chart-empty,.report-orders-empty{color:var(--muted);font-weight:600;margin:0;padding:18px 10px;text-align:center}
+.report-orders{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+.report-mode{display:flex;gap:8px;margin:12px 0 14px}
+.report-mode .chip{flex:1;justify-content:center;padding:12px;font-size:1rem}
+.report-orders-shell{display:flex;align-items:stretch;gap:10px}
+.report-arrow{width:48px;flex:none;border:1px solid var(--line);border-radius:16px;background:var(--surface2);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.report-arrow svg{width:26px;height:26px}
+.report-arrow:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}
+.report-arrow:disabled{opacity:.32;cursor:default}
+.report-cards{display:flex;gap:14px;flex:1;min-width:0;overflow-x:auto;padding:4px 4px 14px;margin:0 -4px -8px;scroll-snap-type:x proximity;scroll-padding-left:4px;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.report-cards::-webkit-scrollbar{height:8px}
+.report-cards::-webkit-scrollbar-thumb{background:var(--line);border-radius:999px}
+.report-card{flex:0 0 min(360px,calc(100% - 44px));min-width:0;scroll-snap-align:start;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.report-card-head{display:flex;align-items:flex-start;gap:10px}
+.report-card-head h5{font-family:var(--display);font-size:1.2rem;margin:0;flex:1;min-width:0}
+.report-badge{flex:none;border-radius:999px;padding:4px 10px;font-size:.82rem;font-weight:800;background:var(--green-soft);color:var(--green);border:1px solid var(--green)}
+.report-badge.is-cancelled{background:var(--red-soft);color:var(--red);border-color:var(--red)}
+.report-dest{font-weight:800}
+.report-meta{color:var(--muted);font-size:.92rem;font-weight:600;display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere}
+.report-lines{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:9px}
+.report-line{display:flex;gap:10px;align-items:flex-start}
+.report-line-main{flex:1;min-width:0;overflow-wrap:anywhere}
+.report-line-main small{display:block;color:var(--muted);font-weight:600;margin-top:2px}
+.report-line-price{text-align:right;white-space:nowrap;font-weight:800}
+.report-note{background:var(--surface2);border-radius:10px;padding:9px 11px;overflow-wrap:anywhere}
+.report-card-total{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:11px;margin-top:auto;font-size:1.12rem;font-weight:800}
+@media(max-width:640px){.report-presets{justify-content:flex-start;margin-left:0}.report-orders-shell{gap:7px}.report-arrow{width:40px;border-radius:13px}.report-arrow svg{width:22px;height:22px}.report-chart-box{padding-inline:2px}}
 
 
 
@@ -269,7 +306,7 @@ a.btn{text-decoration:none}
 .btn-cancel-changes:hover{border-color:var(--gold);background:var(--gold-soft);filter:brightness(.97)}
 .btn-del{color:var(--red)}
 @media(max-width:520px){.menu-fields{grid-template-columns:1fr}}
-@media print{.topbar,.toast,.login-shell,.section-nav,.report-presets,.report-controls,.report-status .btn,.panel-menu,.panel-head .btn{display:none!important}.panel{box-shadow:none}}
+@media print{.topbar,.toast,.login-shell,.section-nav,.report-presets,.report-controls,.report-status .btn,.report-mode,.report-arrow,.panel-menu,.panel-head .btn{display:none!important}.panel{box-shadow:none}.report-cards{overflow:visible;flex-wrap:wrap}.report-card{flex:1 1 300px}}
 </style>
 </head>
 <body>
@@ -280,6 +317,12 @@ a.btn{text-decoration:none}
       Pizzeria Dummy
     </div>
     <span class="staff-badge" id="staffBadge">Area manageriale</span>
+    <a class="admin-link" id="adminLink" href="admin.html?lang=it">← Area Riservata</a>
+    <div class="account" id="account" hidden>
+      <span class="account-email" id="accountEmail"></span>
+      <button class="logout-btn" id="logoutBtn" type="button">Esci</button>
+    </div>
+    <div class="clock"><span id="clock">--:--</span><small id="clockLabel">ora attuale</small></div>
     <div class="langwrap">
       <button type="button" class="langbtn" id="langBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Lingua">
         <span class="langlabel"><span id="langName">Italiano</span><span class="langsizer" aria-hidden="true">Italiano</span></span><span class="chev" aria-hidden="true">▾</span>
@@ -289,11 +332,6 @@ a.btn{text-decoration:none}
         <button type="button" role="option" data-lang="it" aria-selected="true"><span>Italiano</span><span class="check" aria-hidden="true">✓</span></button>
       </div>
     </div>
-    <div class="account" id="account" hidden>
-      <span class="account-email" id="accountEmail"></span>
-      <button class="logout-btn" id="logoutBtn" type="button">Esci</button>
-    </div>
-    <div class="clock"><span id="clock">--:--</span><small id="clockLabel">ora attuale</small></div>
   </div>
 </header>
 
@@ -317,7 +355,6 @@ a.btn{text-decoration:none}
         <div class="login-status" id="loginStatus" role="status" hidden></div>
         <button class="login-submit" id="loginSubmit" type="submit">Accedi</button>
       </form>
-      <a class="btn login-queue-link" id="loginQueueLink" href="queue.html?lang=it" hidden>Vai alla coda ordini</a>
     </div>
   </section>
 
@@ -327,10 +364,6 @@ a.btn{text-decoration:none}
       <h1 id="introTitle">Area manageriale</h1>
     </div>
     <div class="intro-actions">
-      <a class="btn" id="queueLink" href="queue.html?lang=it">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17h18"/><path d="M5 17v3M19 17v3"/><circle cx="8" cy="11" r="3.2"/><circle cx="16" cy="11" r="3.2"/></svg>
-        <span id="queueLinkLabel">Coda ordini</span>
-      </a>
       <a class="btn btn-qr" id="qrLink" href="qr.html?lang=it">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>
         <span>QR code</span>
@@ -352,18 +385,13 @@ a.btn{text-decoration:none}
       <span class="panel-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21.5" fill="#2e6b3e"/><circle cx="24" cy="24" r="21.5" fill="none" stroke="#1e4d2a" stroke-width="1.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#f0b64a" stroke-width="2.4" stroke-dasharray="3.1 3.5" stroke-linecap="round"/><text x="24" y="32" text-anchor="middle" font-family="'Bricolage Grotesque',sans-serif" font-size="22" font-weight="800" fill="#ffffff">€</text></svg></span>
       <div class="panel-head-text">
         <h2 id="salesTitle">Riepilogo vendite</h2>
-        <p class="panel-sub" id="salesSub">Ordini chiusi e incasso nel periodo selezionato</p>
+        <p class="panel-sub" id="salesSub">Ordini creati nel periodo selezionato e completati, anche successivamente</p>
       </div>
     </div>
     <div class="panel-body">
   <div class="report">
     <div class="report-head">
-      <h3 id="reportTitle">Ordini chiusi</h3>
-      <div class="report-presets" id="reportPresets" role="group" aria-label="Periodo rapido">
-        <button class="chip" type="button" data-preset="oggi" aria-pressed="true">Oggi</button>
-        <button class="chip" type="button" data-preset="7giorni" aria-pressed="false">Ultimi 7 giorni</button>
-        <button class="chip" type="button" data-preset="mese" aria-pressed="false">Questo mese</button>
-      </div>
+      <h3 id="reportTitle">Ordini completati</h3>
     </div>
     <div class="report-controls">
       <div class="date-field">
@@ -374,15 +402,20 @@ a.btn{text-decoration:none}
         <label for="reportTo" id="reportToLabel">A</label>
         <input type="date" id="reportTo">
       </div>
+      <div class="report-presets" id="reportPresets" role="group" aria-label="Periodo rapido">
+        <button class="chip" type="button" data-preset="oggi" aria-pressed="true">Oggi</button>
+        <button class="chip" type="button" data-preset="7giorni" aria-pressed="false">Ultimi 7 giorni</button>
+        <button class="chip" type="button" data-preset="mese" aria-pressed="false">Questo mese</button>
+      </div>
     </div>
     <div class="report-results">
       <div class="report-figure">
         <span class="amt" id="reportTotal">—</span>
-        <span class="l" id="reportTotalLabel">Totale ordini consegnati</span>
+        <span class="l" id="reportTotalLabel">Totale ordini completati</span>
       </div>
       <div class="report-figure">
         <span class="num" id="reportCount">—</span>
-        <span class="l" id="reportCountLabel">Ordini consegnati</span>
+        <span class="l" id="reportCountLabel">Ordini completati</span>
       </div>
       <div class="report-figure">
         <span class="num" id="reportCancelled">—</span>
@@ -393,6 +426,28 @@ a.btn{text-decoration:none}
       <span id="reportStatusText"></span>
       <button class="btn" type="button" id="reportRetry" hidden>Riprova</button>
     </p>
+
+    <div class="report-chart">
+      <h4 id="reportChartTitle">Vendite orarie</h4>
+      <p class="report-chart-sub" id="reportChartSub">Totale degli ordini completati, ora per ora</p>
+      <div class="report-chart-box" id="reportChart" role="img" aria-label="Grafico a linea delle vendite orarie"></div>
+    </div>
+    <div class="report-orders">
+      <h4 id="reportOrdersTitle">Dettaglio ordini del periodo</h4>
+      <div class="report-mode" id="reportMode" role="group" aria-label="Tipo di ordini">
+        <button class="chip" type="button" id="reportModeCompleted" data-report-mode="completed" aria-pressed="true">Completati</button>
+        <button class="chip" type="button" id="reportModeCancelled" data-report-mode="cancelled" aria-pressed="false">Annullati</button>
+      </div>
+      <div class="report-orders-shell">
+        <button class="report-arrow" id="reportPrev" type="button" aria-controls="reportCards" aria-label="Ordine precedente" title="Ordine precedente" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg>
+        </button>
+        <div class="report-cards" id="reportCards"></div>
+        <button class="report-arrow" id="reportNext" type="button" aria-controls="reportCards" aria-label="Ordine successivo" title="Ordine successivo" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
   </div>
     </div>
   </section>
@@ -458,19 +513,35 @@ var STR = {
     loginTitle:"Accesso area manageriale", email:"Email", password:"Password",
     loginSubmit:"Accedi", loginBusy:"Accesso in corso…",
     introTitle:"Area manageriale", listenInitial:"Accesso proprietario verificato · collegamento a Supabase…",
+    connConnected:function(time){ return "Collegato a Supabase" + (time ? " · aggiornato alle " + time : ""); },
+    connFailed:"Connessione a Supabase non riuscita · riprova caricando i dati",
     sectionsNavAria:"Sezioni area manageriale",
-    salesTitle:"Riepilogo vendite", salesSub:"Ordini chiusi e incasso nel periodo selezionato",
-    queueLink:"Coda ordini", loginQueueLink:"Vai alla coda ordini",
+    salesTitle:"Riepilogo vendite", salesSub:"Ordini creati nel periodo selezionato e completati, anche successivamente",
     loginCheckingRole:"Verifica del ruolo…",
     ownerOnly:"Accesso riservato al proprietario",
     roleCheckFailed:function(err){ return "Non riesco a verificare il ruolo nella tabella profiles (" + err + "): accesso a Manage negato e sessione chiusa. Controlla tabella e policy, poi riprova."; },
     menuSub:"Voci, prezzi e disponibilità per i clienti",
-    reportTitle:"Ordini chiusi", presetsAria:"Periodo rapido",
+    reportTitle:"Ordini completati", presetsAria:"Periodo rapido",
     preset_oggi:"Oggi", preset_7giorni:"Ultimi 7 giorni", preset_mese:"Questo mese",
-    from:"Da", to:"A", reportTotalLabel:"Totale ordini consegnati",
-    reportCountLabel:"Ordini consegnati", reportCancelledLabel:"Annullati (esclusi dal totale)",
+    from:"Da", to:"A", reportTotalLabel:"Totale ordini completati",
+    reportCountLabel:"Ordini completati", reportCancelledLabel:"Annullati (esclusi dal totale)",
     retry:"Riprova",
-    langAria:"Lingua",
+    reportChartTitleDaily:"Vendite giornaliere", reportChartTitleHourly:"Vendite orarie",
+    reportChartSubDaily:"Totale degli ordini completati, giorno per giorno",
+    reportChartSubHourly:"Totale degli ordini completati, ora per ora",
+    reportChartAriaDaily:"Grafico a linea delle vendite giornaliere",
+    reportChartAriaHourly:"Grafico a linea delle vendite orarie", reportChartEmpty:"Carica un periodo per vedere il grafico.",
+    reportOrdersTitle:"Dettaglio ordini del periodo", reportModeAria:"Tipo di ordini",
+    reportModeCompleted:"Completati", reportModeCancelled:"Annullati",
+    reportPrev:"Ordine precedente", reportNext:"Ordine successivo",
+    reportEmptyCompleted:"Nessun ordine completato creato in questo periodo.",
+    reportEmptyCancelled:"Nessun ordine annullato creato in questo periodo.",
+    orderWord:"Ordine", tableWord:function(n){ return "Tavolo " + n; }, takeawayWord:"Asporto",
+    statusCompleted:"Completato", statusCancelled:"Annullato",
+    customerWord:"Cliente", phoneWord:"Telefono", pickupWord:"Ritiro",
+    createdWord:"Creato", acceptedWord:"Accettato", readyWord:"Pronto", deliveredWord:"Consegnato", completedWord:"Completato",
+    notesWord:"Note", totalWord:"Totale", eachWord:"cad.",
+    langAria:"Lingua", backAdmin:"← Area Riservata",
     accountFallback:"Account personale",
     toastLoginOk:"Accesso effettuato",
     loginMissing:"Inserisci email e password per accedere.",
@@ -497,7 +568,7 @@ var STR = {
     unexpectedOrders:"risposta inattesa dalla funzione get_orders_owner",
     reportPickDates:"Scegli entrambe le date del periodo.",
     reportBadRange:"La data iniziale è dopo quella finale: controlla il periodo.",
-    reportLoading:"Caricamento ordini chiusi…",
+    reportLoading:"Caricamento ordini completati…",
     reportPeriod:function(range, time){ return "Periodo: " + range + " · aggiornato alle " + time; },
     reportFailed:function(err){ return "Report non caricato: " + err; },
     menuTitle:"Aggiornamento menù", menuReload:"Ricarica menu", menuAddTitle:"Aggiungi una voce",
@@ -543,19 +614,35 @@ var STR = {
     loginTitle:"Management area sign-in", email:"Email", password:"Password",
     loginSubmit:"Sign in", loginBusy:"Signing in…",
     introTitle:"Management area", listenInitial:"Owner access verified · connecting to Supabase…",
+    connConnected:function(time){ return "Connected to Supabase" + (time ? " · updated at " + time : ""); },
+    connFailed:"Connection to Supabase failed · retry loading the data",
     sectionsNavAria:"Management area sections",
-    salesTitle:"Sales summary", salesSub:"Closed orders and revenue for the selected period",
-    queueLink:"Orders queue", loginQueueLink:"Go to the kitchen queue",
+    salesTitle:"Sales summary", salesSub:"Orders created in the selected period and completed, even afterwards",
     loginCheckingRole:"Checking your role…",
     ownerOnly:"Owner-only access",
     roleCheckFailed:function(err){ return "Could not verify your role in the profiles table (" + err + "): Manage access denied and session closed. Check the table and its policies, then try again."; },
     menuSub:"Items, prices and availability for customers",
-    reportTitle:"Closed orders", presetsAria:"Quick period",
+    reportTitle:"Completed orders", presetsAria:"Quick period",
     preset_oggi:"Today", preset_7giorni:"Last 7 days", preset_mese:"This month",
-    from:"From", to:"To", reportTotalLabel:"Delivered orders total",
-    reportCountLabel:"Delivered orders", reportCancelledLabel:"Cancelled (excluded from total)",
+    from:"From", to:"To", reportTotalLabel:"Completed orders total",
+    reportCountLabel:"Completed orders", reportCancelledLabel:"Cancelled (excluded from total)",
     retry:"Retry",
-    langAria:"Language",
+    reportChartTitleDaily:"Daily sales", reportChartTitleHourly:"Hourly sales",
+    reportChartSubDaily:"Completed orders total, day by day",
+    reportChartSubHourly:"Completed orders total, hour by hour",
+    reportChartAriaDaily:"Line chart of daily sales",
+    reportChartAriaHourly:"Line chart of hourly sales", reportChartEmpty:"Load a period to see the chart.",
+    reportOrdersTitle:"Orders in the period", reportModeAria:"Order type",
+    reportModeCompleted:"Completed", reportModeCancelled:"Cancelled",
+    reportPrev:"Previous order", reportNext:"Next order",
+    reportEmptyCompleted:"No completed orders created in this period.",
+    reportEmptyCancelled:"No cancelled orders created in this period.",
+    orderWord:"Order", tableWord:function(n){ return "Table " + n; }, takeawayWord:"Takeaway",
+    statusCompleted:"Completed", statusCancelled:"Cancelled",
+    customerWord:"Customer", phoneWord:"Phone", pickupWord:"Pickup",
+    createdWord:"Created", acceptedWord:"Accepted", readyWord:"Ready", deliveredWord:"Delivered", completedWord:"Completed",
+    notesWord:"Notes", totalWord:"Total", eachWord:"each",
+    langAria:"Language", backAdmin:"← Restricted area",
     accountFallback:"Staff account",
     toastLoginOk:"Signed in",
     loginMissing:"Enter your email and password to sign in.",
@@ -582,7 +669,7 @@ var STR = {
     unexpectedOrders:"unexpected response from the get_orders_owner function",
     reportPickDates:"Choose both dates for the period.",
     reportBadRange:"The start date is after the end date: check the period.",
-    reportLoading:"Loading closed orders…",
+    reportLoading:"Loading completed orders…",
     reportPeriod:function(range, time){ return "Period: " + range + " · updated at " + time; },
     reportFailed:function(err){ return "Report not loaded: " + err; },
     menuTitle:"Menu update", menuReload:"Reload menu", menuAddTitle:"Add an item",
@@ -641,11 +728,7 @@ var loginBusyState = false;
 var loginBusyRender = null;
 var loginMsgRender = null;
 var loginMsgIsError = false;
-var loginQueueLinkVisible = false;
 function renderLoginTexts(){
-  $("loginQueueLink").hidden = !loginQueueLinkVisible;
-  $("loginQueueLink").href = "queue.html?lang=" + lang;
-  $("loginQueueLink").textContent = t("loginQueueLink");
   $("loginSubmit").textContent = loginBusyState ? t("loginBusy") : t("loginSubmit");
   var statusText = loginBusyState && loginBusyRender ? loginBusyRender()
     : (!loginMsgIsError && loginMsgRender ? loginMsgRender() : "");
@@ -661,11 +744,173 @@ function setLoginError(renderFn){
   renderLoginTexts();
 }
 function renderReportFigures(){
-  if(!lastReport) return;
-  $("reportTotal").textContent = euro(lastReport.total);
-  $("reportCount").textContent = lastReport.count;
-  $("reportCancelled").textContent = lastReport.cancelled;
+  if(lastReport){
+    $("reportTotal").textContent = euro(lastReport.total);
+    $("reportCount").textContent = lastReport.count;
+    $("reportCancelled").textContent = lastReport.cancelled;
+  }
+  renderReportChart();
+  renderReportOrders();
 }
+var reportOrdersMode = "completed";
+function reportDailyLabel(dateStr){
+  var p = dateStr.split("-");
+  return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]))
+    .toLocaleDateString(locale(),{day:"numeric",month:"short",timeZone:"UTC"});
+}
+function reportRomeTime(ts){
+  return new Date(ts).toLocaleTimeString(locale(),{
+    hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Europe/Rome"
+  });
+}
+function reportRomeDayTime(ts){
+  return new Date(ts).toLocaleDateString(locale(),{
+    day:"numeric",month:"short",timeZone:"Europe/Rome"
+  }) + " " + reportRomeTime(ts);
+}
+function reportNiceMax(max){
+  if(!(max > 0)) return 100;
+  var raw = max * 1.15;
+  var power = Math.pow(10, Math.floor(Math.log10(raw)));
+  var scaled = raw / power;
+  var nice = scaled <= 1 ? 1 : scaled <= 1.5 ? 1.5 : scaled <= 2 ? 2 : scaled <= 2.5 ? 2.5 : scaled <= 3 ? 3 : scaled <= 4 ? 4 : scaled <= 5 ? 5 : scaled <= 7.5 ? 7.5 : 10;
+  return nice * power;
+}
+function renderReportChart(){
+  var box = $("reportChart");
+  if(!box) return;
+  /* Dettaglio automatico: un solo giorno = punti orari (etichetta = fine
+     dell'intervallo, es. 18:00 somma 17:00-17:59); più giorni = giornaliero. */
+  var hourly = lastReport ? lastReport.from === lastReport.to
+    : !!($("reportFrom").value && $("reportFrom").value === $("reportTo").value);
+  $("reportChartTitle").textContent = t(hourly ? "reportChartTitleHourly" : "reportChartTitleDaily");
+  $("reportChartSub").textContent = t(hourly ? "reportChartSubHourly" : "reportChartSubDaily");
+  box.setAttribute("aria-label", t(hourly ? "reportChartAriaHourly" : "reportChartAriaDaily"));
+  var points = lastReport ? (hourly ? lastReport.hourly : lastReport.daily) : null;
+  if(!Array.isArray(points) || !points.length){
+    box.innerHTML = '<p class="report-chart-empty">' + esc(t("reportChartEmpty")) + '</p>';
+    return;
+  }
+  var width = 720, height = 270, left = 76, right = 20, top = 18, bottom = 42;
+  var plotW = width - left - right, plotH = height - top - bottom;
+  var max = points.reduce(function(m,d){ return Math.max(m, d.total); }, 0);
+  var yMax = reportNiceMax(max);
+  function x(i){ return points.length === 1 ? left + plotW / 2 : left + plotW * i / (points.length - 1); }
+  function y(v){ return top + plotH - plotH * v / yMax; }
+  function axisLabel(d){
+    if(!hourly) return reportDailyLabel(d.date);
+    return reportRomeTime(d.endAt);
+  }
+  function pointLabel(d){
+    if(!hourly) return reportDateLabel(d.date);
+    return reportRomeDayTime(d.startAt) + "\u2013" + reportRomeTime(d.endAt - 60000);
+  }
+  var svg = '<svg viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="'
+    + esc(t(hourly ? "reportChartAriaHourly" : "reportChartAriaDaily")) + '">';
+  for(var g = 0; g <= 4; g++){
+    var value = yMax * g / 4, gy = y(value);
+    svg += '<line x1="' + left + '" y1="' + gy + '" x2="' + (width - right) + '" y2="' + gy + '" stroke="var(--line)" stroke-width="1"/>';
+    svg += '<text x="' + (left - 8) + '" y="' + (gy + 4) + '" text-anchor="end" fill="var(--muted)" font-size="12" font-weight="600">' + esc(euro(value)) + '</text>';
+  }
+  svg += '<line x1="' + left + '" y1="' + top + '" x2="' + left + '" y2="' + (top + plotH) + '" stroke="var(--muted)" stroke-width="1.2"/>';
+  svg += '<line x1="' + left + '" y1="' + (top + plotH) + '" x2="' + (width - right) + '" y2="' + (top + plotH) + '" stroke="var(--muted)" stroke-width="1.2"/>';
+  if(points.length > 1){
+    svg += '<polyline fill="none" stroke="var(--green)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="'
+      + points.map(function(d,i){ return x(i).toFixed(1) + ',' + y(d.total).toFixed(1); }).join(' ') + '"/>';
+  }
+  var labelStep = Math.max(1, Math.ceil(points.length / 8));
+  points.forEach(function(d,i){
+    svg += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(d.total).toFixed(1) + '" r="4" fill="var(--surface)" stroke="var(--green)" stroke-width="2.5"><title>'
+      + esc(pointLabel(d) + ': ' + euro(d.total)) + '</title></circle>';
+    /* Orario: etichette 01:00, 03:00, 05:00... (salti di 2), centrate
+       esattamente sul centro del punto (stessa x del cerchio, anchor middle). */
+    var showLabel = hourly ? i % 2 === 0 : (i % labelStep === 0 || i === points.length - 1);
+    if(showLabel){
+      var anchor = hourly || points.length === 1 ? 'middle' : (i === 0 ? 'start' : (i === points.length - 1 ? 'end' : 'middle'));
+      svg += '<text x="' + x(i).toFixed(1) + '" y="' + (height - 16) + '" text-anchor="' + anchor + '" fill="var(--muted)" font-size="12" font-weight="600">'
+        + esc(axisLabel(d)) + '</text>';
+    }
+  });
+  svg += '</svg>';
+  box.innerHTML = svg;
+}
+function reportDateTime(ts){
+  if(!ts) return "";
+  return new Date(ts).toLocaleString(locale(),{
+    day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Rome"
+  });
+}
+function reportOrderCard(o){
+  var cancelled = o.status === "annullato";
+  var dest = o.takeaway ? t("takeawayWord") : t("tableWord", o.table);
+  var meta = [];
+  if(o.name) meta.push(t("customerWord") + ": " + o.name);
+  if(o.phone) meta.push(t("phoneWord") + ": " + o.phone);
+  if(o.takeaway && o.pickup) meta.push(t("pickupWord") + ": " + o.pickup);
+  [["createdWord",o.createdAt],["acceptedWord",o.acceptedAt],["readyWord",o.readyAt],
+   ["deliveredWord",o.deliveredAt],["completedWord",o.completedAt]].forEach(function(pair){
+    if(pair[1]) meta.push(t(pair[0]) + ": " + reportDateTime(pair[1]));
+  });
+  var lines = o.lines.map(function(l){
+    var unit = typeof l.unitPrice === "number" && isFinite(l.unitPrice) ? l.unitPrice
+      : (typeof l.total === "number" && isFinite(l.total) && l.qty ? l.total / l.qty : null);
+    var subtotal = lineTotal(l);
+    return '<div class="report-line"><div class="report-line-main"><strong>'
+      + esc(l.qty + " × " + l.name) + '</strong>'
+      + (unit === null ? '' : '<small>' + esc(euro(unit) + " " + t("eachWord")) + '</small>')
+      + '</div><div class="report-line-price">' + esc(euro(subtotal)) + '</div></div>';
+  }).join('');
+  return '<article class="report-card"><div class="report-card-head"><h5>'
+    + esc(t("orderWord") + " " + o.code) + '</h5><span class="report-badge'
+    + (cancelled ? ' is-cancelled' : '') + '">' + esc(t(cancelled ? "statusCancelled" : "statusCompleted"))
+    + '</span></div><div class="report-dest">' + esc(dest) + '</div>'
+    + (meta.length ? '<div class="report-meta">' + meta.map(function(m){ return '<span>' + esc(m) + '</span>'; }).join('') + '</div>' : '')
+    + '<div class="report-lines">' + lines + '</div>'
+    + (o.note ? '<div class="report-note"><strong>' + esc(t("notesWord")) + ':</strong> ' + esc(o.note) + '</div>' : '')
+    + '<div class="report-card-total"><span>' + esc(t("totalWord")) + '</span><span>' + esc(euro(orderTotal(o))) + '</span></div></article>';
+}
+function updateReportArrows(){
+  var cards = $("reportCards");
+  if(!cards) return;
+  var max = cards.scrollWidth - cards.clientWidth;
+  var pad = parseFloat(window.getComputedStyle(cards).paddingLeft) || 0;
+  $("reportPrev").disabled = max <= 2 || cards.scrollLeft <= pad + 2;
+  $("reportNext").disabled = max <= 2 || cards.scrollLeft >= max - 2;
+}
+function renderReportOrders(){
+  var completed = lastReport && Array.isArray(lastReport.completedOrders) ? lastReport.completedOrders : [];
+  var cancelled = lastReport && Array.isArray(lastReport.cancelledOrders) ? lastReport.cancelledOrders : [];
+  $("reportModeCompleted").textContent = t("reportModeCompleted") + " (" + completed.length + ")";
+  $("reportModeCancelled").textContent = t("reportModeCancelled") + " (" + cancelled.length + ")";
+  $("reportModeCompleted").setAttribute("aria-pressed", reportOrdersMode === "completed" ? "true" : "false");
+  $("reportModeCancelled").setAttribute("aria-pressed", reportOrdersMode === "cancelled" ? "true" : "false");
+  var orders = reportOrdersMode === "cancelled" ? cancelled : completed;
+  $("reportCards").innerHTML = orders.length
+    ? orders.map(reportOrderCard).join('')
+    : '<p class="report-orders-empty">' + esc(t(reportOrdersMode === "cancelled" ? "reportEmptyCancelled" : "reportEmptyCompleted")) + '</p>';
+  $("reportCards").scrollLeft = 0;
+  requestAnimationFrame(updateReportArrows);
+}
+function scrollReportByOne(dir){
+  var cardsEl = $("reportCards");
+  var cards = cardsEl.querySelectorAll(".report-card");
+  if(!cards.length) return;
+  var pad = 4, current = 0, best = Infinity;
+  var boxLeft = cardsEl.getBoundingClientRect().left;
+  var positions = Array.prototype.map.call(cards, function(card){
+    return card.getBoundingClientRect().left - boxLeft + cardsEl.scrollLeft - pad;
+  });
+  positions.forEach(function(left, i){
+    var dist = Math.abs(left - cardsEl.scrollLeft);
+    if(dist < best){ best = dist; current = i; }
+  });
+  var target = Math.max(0, Math.min(cards.length - 1, current + dir));
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  cardsEl.scrollTo({left:Math.max(0, positions[target]), behavior:reduced ? "auto" : "smooth"});
+  requestAnimationFrame(updateReportArrows);
+  setTimeout(updateReportArrows, 400);
+}
+
 function applyLanguage(){
   document.documentElement.lang = lang;
   $("langName").textContent = lang === "en" ? "English" : "Italiano";
@@ -678,13 +923,13 @@ function applyLanguage(){
   });
   $("staffBadge").textContent = t("staffBadge");
   $("logoutBtn").textContent = logoutInFlight ? t("loggingOut") : t("logout");
+  $("adminLink").textContent = t("backAdmin");
+  $("adminLink").href = "admin.html?lang=" + lang;
   $("loginTitle").textContent = t("loginTitle");
   $("loginEmailLabel").textContent = t("email");
   $("loginPasswordLabel").textContent = t("password");
   $("introTitle").textContent = t("introTitle");
   $("qrLink").href = "qr.html?lang=" + lang;
-  $("queueLink").href = "queue.html?lang=" + lang;
-  $("queueLinkLabel").textContent = t("queueLink");
   $("sectionNav").setAttribute("aria-label", t("sectionsNavAria"));
   $("navSales").textContent = t("salesTitle");
   $("navMenu").textContent = t("menuTitle");
@@ -702,6 +947,12 @@ function applyLanguage(){
   $("reportCountLabel").textContent = t("reportCountLabel");
   $("reportCancelledLabel").textContent = t("reportCancelledLabel");
   $("reportRetry").textContent = t("retry");
+  $("reportOrdersTitle").textContent = t("reportOrdersTitle");
+  $("reportMode").setAttribute("aria-label", t("reportModeAria"));
+  $("reportPrev").setAttribute("aria-label", t("reportPrev"));
+  $("reportPrev").title = t("reportPrev");
+  $("reportNext").setAttribute("aria-label", t("reportNext"));
+  $("reportNext").title = t("reportNext");
   renderMenuTexts();
   if(session && !session.user_email) $("accountEmail").textContent = t("accountFallback");
   $("listenDot").className = "dot" + (connState ? " " + connState : "");
@@ -748,19 +999,21 @@ var ITEMS = {
 
 /* Le chiavi interne restano brevi; nel database (tabella orders, colonna
    status) scriviamo i valori inglesi: new / preparing / ready / delivered /
-   cancelled. */
+   completed / cancelled. */
 var STATUS = {
   nuovo:       {db:"new",       next:"preparazione", btnClass:""},
   preparazione:{db:"preparing", next:"pronto",       btnClass:"to-pronto"},
-  pronto:      {db:"ready",     next:"completato",   btnClass:"to-chiuso"},
-  completato:  {db:"delivered", next:null,           btnClass:""},
+  pronto:      {db:"ready",     next:"consegnato",   btnClass:"to-chiuso"},
+  consegnato:  {db:"delivered", next:"completato",   btnClass:""},
+  completato:  {db:"completed", next:null,           btnClass:""},
   annullato:   {db:"cancelled", next:null,           btnClass:""}
 };
 var STATUS_ALIASES = {
   "new":"nuovo",
   "preparing":"preparazione",
   "ready":"pronto",
-  "delivered":"completato",
+  "delivered":"consegnato",
+  "completed":"completato",
   "cancelled":"annullato"
 };
 function normalizeStatus(value){
@@ -1188,6 +1441,7 @@ function normalizeOrder(row){
   var acceptedAt = Date.parse(row.accepted_at);
   var readyAt = Date.parse(row.prepared_at);
   var deliveredAt = Date.parse(row.delivered_at);
+  var completedAt = Date.parse(row.completed_at);
   var lines = normalizeItems(row.items);
   var order = {
     uid:String(row.id),
@@ -1203,6 +1457,7 @@ function normalizeOrder(row){
     acceptedAt:isFinite(acceptedAt) ? acceptedAt : null,
     readyAt:isFinite(readyAt) ? readyAt : null,
     deliveredAt:isFinite(deliveredAt) ? deliveredAt : null,
+    completedAt:isFinite(completedAt) ? completedAt : null,
     lines:lines,
     note:String(row.notes || "").trim(),
     total:numberValue(row.total)
@@ -1214,6 +1469,34 @@ function setConnection(state, renderFn){
   connRender = renderFn;
   $("listenDot").className = "dot" + (state ? " " + state : "");
   $("listenText").textContent = renderFn ? renderFn() : "";
+}
+/* Lo stato in alto diventa "Collegato a Supabase" solo quando sia il
+   report sia il menù sono stati caricati davvero dal database. Se uno
+   dei due caricamenti fallisce, resta segnalato il problema finché quel
+   dato non viene ricaricato con successo. */
+var manageDataLoaded = {report:false, menu:false};
+var lastSyncAt = null;
+function connectionSuccessText(){
+  var time = lastSyncAt
+    ? new Date(lastSyncAt).toLocaleTimeString(locale(),{hour:"2-digit",minute:"2-digit",second:"2-digit",timeZone:"Europe/Rome"})
+    : "";
+  return t("connConnected", time);
+}
+function markDataLoaded(source){
+  manageDataLoaded[source] = true;
+  lastSyncAt = Date.now();
+  if(manageDataLoaded.report && manageDataLoaded.menu){
+    setConnection("", function(){ return connectionSuccessText(); });
+  }
+}
+function markDataLoadFailed(source){
+  manageDataLoaded[source] = false;
+  setConnection("off", function(){ return t("connFailed"); });
+}
+function resetConnectionStatus(){
+  manageDataLoaded = {report:false, menu:false};
+  lastSyncAt = null;
+  setConnection("loading", function(){ return t("listenInitial"); });
 }
 /* ---------- Schermata di accesso, ruolo e sessione ----------
    Manage è riservato al proprietario: dopo il login (o con una sessione
@@ -1228,12 +1511,15 @@ function setConnection(state, renderFn){
    solo cosa mostra questa pagina. */
 function clearAppState(){
   ownerVerified = false;
+  resetConnectionStatus();
   reportLoadedKey = "";
   reportQueued = false;
   $("reportTotal").textContent = "—";
   $("reportCount").textContent = "—";
   $("reportCancelled").textContent = "—";
   lastReport = null;
+  reportOrdersMode = "completed";
+  renderReportFigures();
   setReportStatus(null, false);
   menuItems = [];
   menuLoaded = false;
@@ -1254,7 +1540,7 @@ function setLoginBusy(busy, renderFn){
   $("loginSubmit").disabled = busy;
   renderLoginTexts();
 }
-function showLogin(renderFn, isError, showQueueLink){
+function showLogin(renderFn, isError){
   ownerVerified = false;
   $("appView").hidden = true;
   $("loginView").hidden = false;
@@ -1263,12 +1549,10 @@ function showLogin(renderFn, isError, showQueueLink){
   $("loginPassword").value = "";
   loginMsgRender = typeof renderFn === "function" ? renderFn : null;
   loginMsgIsError = !!isError;
-  loginQueueLinkVisible = !!showQueueLink;
   setLoginBusy(false, null);
 }
 function showApp(){
   ownerVerified = true;
-  loginQueueLinkVisible = false;
   $("loginView").hidden = true;
   $("appView").hidden = false;
   $("account").hidden = false;
@@ -1277,9 +1561,15 @@ function showApp(){
   loginMsgRender = null;
   loginMsgIsError = false;
   setLoginBusy(false, null);
-  setConnection("", function(){ return t("listenInitial"); });
-  if(reportLoadedKey !== currentReportKey()) loadReport();
-  if(!menuLoaded) loadMenu();
+  var needsReport = reportLoadedKey !== currentReportKey() || !manageDataLoaded.report;
+  var needsMenu = !menuLoaded || !manageDataLoaded.menu;
+  if(!needsReport && !needsMenu){
+    setConnection("", function(){ return connectionSuccessText(); });
+  }else{
+    setConnection("loading", function(){ return t("listenInitial"); });
+  }
+  if(needsReport) loadReport();
+  if(needsMenu) loadMenu();
 }
 /* Logout forzato per chi non è proprietario: chiudiamo la sessione su
    Supabase (best effort) e la rimuoviamo in locale, così da Manage non
@@ -1292,7 +1582,7 @@ function denyOwnerAccess(renderFn){
   logoutInFlight = false;
   $("logoutBtn").disabled = false;
   $("logoutBtn").textContent = t("logout");
-  showLogin(renderFn, true, true);
+  showLogin(renderFn, true);
   if(accessToken){
     fetchWithTimeout(AUTH_LOGOUT_ENDPOINT + "?scope=local", {
       method:"POST",
@@ -1378,7 +1668,6 @@ $("loginForm").addEventListener("submit", function(e){
   var generation = ++authGeneration;
   loginMsgRender = null;
   loginMsgIsError = false;
-  loginQueueLinkVisible = false;
   setLoginBusy(true, function(){ return t("loginCheckingCreds"); });
   authRequest("password", {email:email, password:password}).then(function(data){
     if(generation !== authGeneration) return false;
@@ -1893,12 +2182,14 @@ function loadMenu(){
       menuItems = rows.map(normalizeMenuItem).filter(Boolean);
       sortMenuItems();
       menuLoaded = true;
+      markDataLoaded("menu");
       setMenuStatus(function(){ return t("menuLoaded", menuItems.length); }, false);
       renderMenu();
       return true;
     })
     .catch(function(err){
       if(generation !== authGeneration || !session || (err && err.authExpired)) return false;
+      markDataLoadFailed("menu");
       setMenuStatus(function(){ return t("menuFailed", menuFriendlyError(err)); }, true);
       renderMenu();
       return false;
@@ -2248,15 +2539,18 @@ $("menuGrid").addEventListener("click", function(e){
   });
 });
 
-/* ---------- Report ordini chiusi ----------
+/* ---------- Report ordini completati ----------
    Gli ordini arrivano dalla funzione RPC get_orders_owner (POST con
    corpo {}): è il database a verificare che l'account sia owner e a
    restituire le righe con il totale, perché sulla tabella orders non
-   c'è nessun accesso diretto. Qui filtriamo gli ordini delivered e
-   cancelled con created_at nel range scelto; gli annullati sono
-   conteggiati a parte e non entrano nella somma. Le date sono giorni
-   Europe/Rome: convertiamo la mezzanotte locale in UTC per il filtro
-   su created_at. */
+   c'è nessun accesso diretto. Il range si applica a created_at:
+   contiamo nella somma solo gli ordini creati nel periodo scelto e
+   ora completed, anche se completed_at è successivo al
+   range. Un ordine delivered ma non ancora pagato non entra né nel
+   totale né nel conteggio. Gli annullati restano conteggiati a
+   parte, sempre per created_at nel range, e non entrano nella
+   somma. Le date sono giorni Europe/Rome: convertiamo la
+   mezzanotte locale in UTC. */
 function romeDateStr(ts){
   var parts = {};
   new Intl.DateTimeFormat("en-US",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit"})
@@ -2351,22 +2645,54 @@ function loadReport(){
     .then(function(rows){
       if(generation !== authGeneration || !session) return false;
       if(!Array.isArray(rows)) throw new Error(t("unexpectedOrders"));
-      var deliveredCount = 0, deliveredTotal = 0, cancelledCount = 0;
+      var completedOrders = [], cancelledOrders = [];
+      var dailyByDate = {};
+      var hourly = [];
+      if(from === to){
+        for(var hourStart = fromMs; hourStart < toMs; hourStart += 3600000){
+          hourly.push({startAt:hourStart, endAt:hourStart + 3600000, total:0});
+        }
+      }else{
+        for(var day = from; ; day = addDaysStr(day, 1)){
+          dailyByDate[day] = 0;
+          if(day === to) break;
+        }
+      }
       rows.forEach(function(row){
-        var createdMs = row ? Date.parse(row.created_at) : NaN;
-        if(!isFinite(createdMs) || createdMs < fromMs || createdMs >= toMs) return;
         var o = normalizeOrder(row);
         if(!o) return;
+        if(o.createdAt === null || o.createdAt < fromMs || o.createdAt >= toMs) return;
         if(o.status === "completato"){
-          deliveredCount++;
-          deliveredTotal += orderTotal(o);
+          completedOrders.push(o);
+          var createdDay = romeDateStr(o.createdAt);
+          if(Object.prototype.hasOwnProperty.call(dailyByDate, createdDay)){
+            dailyByDate[createdDay] += orderTotal(o);
+          }
+          var hourIndex = Math.floor((o.createdAt - fromMs) / 3600000);
+          if(hourly[hourIndex]) hourly[hourIndex].total += orderTotal(o);
         }else if(o.status === "annullato"){
-          cancelledCount++;
+          cancelledOrders.push(o);
         }
       });
-      lastReport = {total:deliveredTotal, count:deliveredCount, cancelled:cancelledCount};
+      completedOrders.sort(function(a,b){ return a.createdAt - b.createdAt; });
+      cancelledOrders.sort(function(a,b){ return a.createdAt - b.createdAt; });
+      var daily = Object.keys(dailyByDate).sort().map(function(date){
+        return {date:date, total:dailyByDate[date]};
+      });
+      lastReport = {
+        total:completedOrders.reduce(function(sum,o){ return sum + orderTotal(o); }, 0),
+        count:completedOrders.length,
+        cancelled:cancelledOrders.length,
+        daily:daily,
+        hourly:hourly,
+        from:from,
+        to:to,
+        completedOrders:completedOrders,
+        cancelledOrders:cancelledOrders
+      };
       renderReportFigures();
       reportLoadedKey = from + "|" + to;
+      markDataLoaded("report");
       var updatedAt = Date.now();
       setReportStatus(function(){
         var range = from === to
@@ -2379,6 +2705,7 @@ function loadReport(){
     })
     .catch(function(err){
       if(generation !== authGeneration || !session || (err && err.authExpired)) return false;
+      markDataLoadFailed("report");
       setReportStatus(function(){ return t("reportFailed", friendlyError(err)); }, true);
       return false;
     })
@@ -2402,6 +2729,16 @@ $("reportPresets").addEventListener("click", function(e){
   });
 });
 $("reportRetry").addEventListener("click", function(){ loadReport(); });
+$("reportMode").addEventListener("click", function(e){
+  var b = e.target.closest("[data-report-mode]"); if(!b) return;
+  reportOrdersMode = b.dataset.reportMode === "cancelled" ? "cancelled" : "completed";
+  renderReportOrders();
+});
+$("reportPrev").addEventListener("click", function(){ scrollReportByOne(-1); });
+$("reportNext").addEventListener("click", function(){ scrollReportByOne(1); });
+$("reportCards").addEventListener("scroll", updateReportArrows, {passive:true});
+$("reportCards").addEventListener("scrollend", updateReportArrows, {passive:true});
+window.addEventListener("resize", updateReportArrows);
 applyReportPreset("oggi", false);
 
 /* ---------- Orologio ---------- */
@@ -2422,7 +2759,7 @@ function tickClock(){
 tickClock();
 setInterval(tickClock, 1000);
 /* Il report vendite si aggiorna da solo ogni 30 secondi e quando la
-   scheda torna in primo piano: gli ordini chiusi in coda (queue.html)
+   scheda torna in primo piano: gli ordini completati in coda (queue.html)
    entrano così nel riepilogo senza ricaricare la pagina. */
 setInterval(function(){
   if(session && ownerVerified && !document.hidden) loadReport();

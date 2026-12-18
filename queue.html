@@ -50,6 +50,8 @@ button{cursor:pointer}
    selezionata in rosso tenue con ✓. La freccetta è rientrata dal lato
    destro (padding-right ampio) invece di stare attaccata al bordo. */
 .langwrap{position:relative;flex:none}
+.topbar .langwrap{order:999}
+@media(max-width:640px){.topbar .langwrap{margin-left:auto}}
 .langbtn{display:inline-flex;align-items:center;gap:10px;height:42px;min-height:42px;
   padding:9px 24px 9px 18px;background:transparent;color:var(--header-ink);
   border:1px solid var(--header-muted);border-radius:999px;cursor:pointer;
@@ -78,6 +80,8 @@ button{cursor:pointer}
 .logout-btn{min-height:42px;padding:8px 15px;border-radius:10px;border:1px solid var(--header-muted);
   background:transparent;color:var(--header-ink);font-weight:800}
 .logout-btn:hover{border-color:#f0b64a;color:#f0b64a}
+.admin-link{display:inline-flex;align-items:center;min-height:42px;padding:8px 15px;border-radius:10px;border:1px solid var(--header-muted);background:transparent;color:var(--header-ink);font-weight:800;text-decoration:none;white-space:nowrap}
+.admin-link:hover{border-color:#f0b64a;color:#f0b64a}
 .logout-btn:disabled{opacity:.58;cursor:wait}
 @media(max-width:640px){.account{order:4;width:100%;justify-content:space-between}.account-email{max-width:none}}
 
@@ -197,7 +201,7 @@ a.btn{text-decoration:none}
 .queue-arrow:disabled{opacity:.32;cursor:default}
 @media(max-width:640px){.queue-shell{gap:7px}.queue-arrow{width:40px;border-radius:13px}.queue-arrow svg{width:22px;height:22px}}
 .queue{position:relative;display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;
-  padding:4px 4px 14px;margin:0 -4px -8px;scroll-snap-type:x proximity;
+  padding:4px 4px 14px;margin:0 -4px -8px;scroll-snap-type:x proximity;scroll-padding-left:4px;
   overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .queue::-webkit-scrollbar{height:8px}
 .queue::-webkit-scrollbar-thumb{background:var(--line);border-radius:999px}
@@ -274,6 +278,7 @@ a.btn{text-decoration:none}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 @media print{.topbar,.toolbar,.o-actions,.toast,.login-shell,.queue-arrow{display:none!important}.panel{box-shadow:none}.queue-shell{display:block}.queue{overflow:visible;flex-wrap:wrap}.order{flex:1 1 300px}}
+.queue-mode{display:flex;gap:8px;margin:0 0 14px}.queue-mode .chip{flex:1;padding:12px;font-size:1rem}.line-price{margin-left:auto;text-align:right;white-space:nowrap}.line-price small{display:block}.order-total{display:flex;justify-content:space-between;font-size:1.15rem;font-weight:800;border-top:1px solid var(--line,#ddd);padding-top:10px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -284,6 +289,12 @@ a.btn{text-decoration:none}
       Pizzeria Dummy
     </div>
     <span class="staff-badge" id="staffBadge">Ordini</span>
+    <a class="admin-link" id="adminLink" href="admin.html?lang=it">← Area Riservata</a>
+    <div class="account" id="account" hidden>
+      <span class="account-email" id="accountEmail"></span>
+      <button class="logout-btn" id="logoutBtn" type="button">Esci</button>
+    </div>
+    <div class="clock"><span id="clock">--:--</span><small id="clockLabel">ora attuale</small></div>
     <div class="langwrap">
       <button type="button" class="langbtn" id="langBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Lingua">
         <span class="langlabel"><span id="langName">Italiano</span><span class="langsizer" aria-hidden="true">Italiano</span></span><span class="chev" aria-hidden="true">▾</span>
@@ -293,11 +304,6 @@ a.btn{text-decoration:none}
         <button type="button" role="option" data-lang="it" aria-selected="true"><span>Italiano</span><span class="check" aria-hidden="true">✓</span></button>
       </div>
     </div>
-    <div class="account" id="account" hidden>
-      <span class="account-email" id="accountEmail"></span>
-      <button class="logout-btn" id="logoutBtn" type="button">Esci</button>
-    </div>
-    <div class="clock"><span id="clock">--:--</span><small id="clockLabel">ora attuale</small></div>
   </div>
 </header>
 
@@ -346,6 +352,10 @@ a.btn{text-decoration:none}
       </div>
     </div>
     <div class="panel-body">
+  <div class="queue-mode" role="group" aria-label="Tipo di coda">
+    <button class="chip" type="button" id="modeProduction" aria-pressed="true">Produzione</button>
+    <button class="chip" type="button" id="modePayments" aria-pressed="false">Pagamenti</button>
+  </div>
   <div class="stats" id="statsBox" aria-label="Riepilogo ordini">
     <div class="stat s-nuovo"><span class="n" id="statNuovi">0</span><span class="l" id="statNuoviLabel">Nuovi da accettare</span></div>
     <div class="stat s-prep"><span class="n" id="statPrep">0</span><span class="l" id="statPrepLabel">In preparazione</span></div>
@@ -354,7 +364,7 @@ a.btn{text-decoration:none}
   </div>
 
   <div class="toolbar">
-    <div class="range-bar" aria-labelledby="rangeTitle">
+    <div class="range-bar" id="rangeBar" aria-labelledby="rangeTitle">
       <div class="range-head">
         <h3 class="range-title" id="rangeTitle">Visualizzazione ordini</h3>
         <div class="range-presets" id="rangePresets" role="group" aria-label="Periodo di visualizzazione degli ordini">
@@ -439,7 +449,7 @@ var STR = {
     loginTitle:"Accesso dipendenti", email:"Email", password:"Password",
     loginSubmit:"Accedi", loginBusy:"Accesso in corso…",
     introTitle:"Ordini", listenInitial:"Accesso effettuato · collegamento a Supabase…",
-    queueTitle:"Coda", queueSub:"Ordini in arrivo, filtri e avanzamento",
+    queueTitle:"Coda", queueSub:"Ordini in arrivo, filtri e avanzamento", modeProduction:"Produzione", modePayments:"Pagamenti", totalLabel:"Totale", eachLabel:"cad.", emptyPaymentsTitle:"Nessun pagamento in attesa", emptyPaymentsBody:"Gli ordini consegnati compaiono qui in ordine di arrivo per il pagamento.",
     statsAria:"Riepilogo ordini", statNuovi:"Nuovi da accettare", statPrep:"In preparazione",
     statPronti:"Pronti da consegnare", statAttivi:"Ordini attivi / in preparazione",
     preset_oggi:"Oggi", preset_7giorni:"Ultimi 7 giorni", preset_tutti:"Tutti",
@@ -461,22 +471,22 @@ var STR = {
     retry:"Riprova", retryNow:"Riprova ora",
     filtersAria:"Filtra gli ordini per stato",
     searchPlaceholder:"Cerca per codice, tavolo o nome…", searchAria:"Cerca un ordine",
-    sound:"Avviso sonoro", sync:"Aggiorna", queueAria:"Coda ordini", langAria:"Lingua",
+    sound:"Avviso sonoro", sync:"Aggiorna", queueAria:"Coda ordini", langAria:"Lingua", backAdmin:"← Area Riservata",
     queuePrevAria:"Ordine precedente", queueNextAria:"Ordine successivo",
     accountFallback:"Account personale",
     status_nuovo:"Nuovo", status_preparazione:"In preparazione", status_pronto:"Pronto",
-    status_completato:"Consegnato", status_annullato:"Annullato",
+    status_consegnato:"Consegnato", status_pagato:"Completato", status_annullato:"Annullato",
     next_nuovo:"Accetta e prepara", next_preparazione:"Segna come pronto",
-    next_pronto:"Consegnato — chiudi ordine",
+    next_pronto:"Consegnato", next_consegnato:"Completato",
     filter_attivi:"Attivi", filter_nuovo:"Nuovi", filter_preparazione:"In preparazione",
-    filter_pronto:"Pronti", filter_chiusi:"Chiusi",
+    filter_pronto:"Pronti", filter_consegnati:"Consegnati", filter_annullati:"Annullati",
     takeaway:"Asporto", table:"Tavolo", atTable:"Al tavolo",
     nameLabel:"Nome", pickupLabel:"Ritiro alle", phoneLabel:"Tel.",
     arrivedAt:function(time){ return "Arrivato alle " + time; },
     arrivedOn:function(day, time){ return "Arrivato il " + day + " alle " + time; },
     arrivedUnknown:"Orario di arrivo non disponibile",
     timesAria:"Tempi dell’ordine", timeCreated:"Creato", timeAccepted:"Accettato",
-    timeReady:"Pronto", timeDelivered:"Consegnato",
+    timeReady:"Pronto", timeDelivered:"Consegnato", timeCompleted:"Completato",
     waitJust:"appena arrivato",
     waitMins:function(m){ return "in attesa da " + m + " min"; },
     waitHours:function(h, m){ return "in attesa da " + h + " h" + (m ? " " + m + " min" : ""); },
@@ -551,7 +561,7 @@ var STR = {
     loginTitle:"Employee sign-in", email:"Email", password:"Password",
     loginSubmit:"Sign in", loginBusy:"Signing in…",
     introTitle:"Orders", listenInitial:"Signed in · connecting to Supabase…",
-    queueTitle:"Queue", queueSub:"Incoming orders, filters and progress",
+    queueTitle:"Queue", queueSub:"Incoming orders, filters and progress", modeProduction:"Production", modePayments:"Payments", totalLabel:"Total", eachLabel:"each", emptyPaymentsTitle:"No payments waiting", emptyPaymentsBody:"Delivered orders appear here in arrival order for payment.",
     statsAria:"Order summary", statNuovi:"New to accept", statPrep:"In preparation",
     statPronti:"Ready to deliver", statAttivi:"Active / in-preparation orders",
     preset_oggi:"Today", preset_7giorni:"Last 7 days", preset_tutti:"All",
@@ -573,22 +583,22 @@ var STR = {
     retry:"Retry", retryNow:"Retry now",
     filtersAria:"Filter orders by status",
     searchPlaceholder:"Search by code, table or name…", searchAria:"Search for an order",
-    sound:"Sound alert", sync:"Refresh", queueAria:"Order queue", langAria:"Language",
+    sound:"Sound alert", sync:"Refresh", queueAria:"Order queue", langAria:"Language", backAdmin:"← Restricted area",
     queuePrevAria:"Previous order", queueNextAria:"Next order",
     accountFallback:"Staff account",
     status_nuovo:"New", status_preparazione:"In preparation", status_pronto:"Ready",
-    status_completato:"Delivered", status_annullato:"Cancelled",
+    status_consegnato:"Delivered", status_pagato:"Completed", status_annullato:"Cancelled",
     next_nuovo:"Accept and prepare", next_preparazione:"Mark as ready",
-    next_pronto:"Delivered — close order",
+    next_pronto:"Delivered", next_consegnato:"Completed",
     filter_attivi:"Active", filter_nuovo:"New", filter_preparazione:"In preparation",
-    filter_pronto:"Ready", filter_chiusi:"Closed",
+    filter_pronto:"Ready", filter_consegnati:"Delivered", filter_annullati:"Cancelled",
     takeaway:"Takeaway", table:"Table", atTable:"At the table",
     nameLabel:"Name", pickupLabel:"Pickup at", phoneLabel:"Tel.",
     arrivedAt:function(time){ return "Arrived at " + time; },
     arrivedOn:function(day, time){ return "Arrived on " + day + " at " + time; },
     arrivedUnknown:"Arrival time unavailable",
     timesAria:"Order times", timeCreated:"Created", timeAccepted:"Accepted",
-    timeReady:"Ready", timeDelivered:"Delivered",
+    timeReady:"Ready", timeDelivered:"Delivered", timeCompleted:"Completed",
     waitJust:"just arrived",
     waitMins:function(m){ return "waiting " + m + " min"; },
     waitHours:function(h, m){ return "waiting " + h + " h" + (m ? " " + m + " min" : ""); },
@@ -708,12 +718,14 @@ function applyLanguage(){
   });
   updateStaffBadge();
   $("logoutBtn").textContent = logoutInFlight ? t("loggingOut") : t("logout");
+  $("adminLink").textContent = t("backAdmin");
+  $("adminLink").href = "admin.html?lang=" + lang;
   $("loginTitle").textContent = t("loginTitle");
   $("loginEmailLabel").textContent = t("email");
   $("loginPasswordLabel").textContent = t("password");
   $("introTitle").textContent = t("introTitle");
   $("queueTitle").textContent = t("queueTitle");
-  $("queueSub").textContent = t("queueSub");
+  $("queueSub").textContent = t("queueSub"); $("modeProduction").textContent=t("modeProduction"); $("modePayments").textContent=t("modePayments");
   $("statsBox").setAttribute("aria-label", t("statsAria"));
   $("statNuoviLabel").textContent = t("statNuovi");
   $("statPrepLabel").textContent = t("statPrep");
@@ -781,29 +793,32 @@ var ITEMS = {
 var STATUS = {
   nuovo:       {db:"new",       next:"preparazione", btnClass:""},
   preparazione:{db:"preparing", next:"pronto",       btnClass:"to-pronto"},
-  pronto:      {db:"ready",     next:"completato",   btnClass:"to-chiuso"},
-  completato:  {db:"delivered", next:null,           btnClass:""},
+  pronto:      {db:"ready",     next:"consegnato",   btnClass:"to-chiuso"},
+  consegnato:  {db:"delivered", next:"pagato",       btnClass:"to-chiuso"},
+  pagato:      {db:"completed", next:null,           btnClass:""},
   annullato:   {db:"cancelled", next:null,           btnClass:""}
 };
 var STATUS_ALIASES = {
   "new":"nuovo",
   "preparing":"preparazione",
   "ready":"pronto",
-  "delivered":"completato",
+  "delivered":"consegnato",
+  "completed":"pagato",
   "cancelled":"annullato"
 };
 function normalizeStatus(value){
   var key = String(value == null ? "nuovo" : value).trim().toLowerCase().replace(/[_-]+/g, " ");
   return STATUS_ALIASES[key] || "nuovo";
 }
-var PREV = {preparazione:"nuovo", pronto:"preparazione", completato:"pronto", annullato:"nuovo"};
+var PREV = {preparazione:"nuovo", pronto:"preparazione", consegnato:"pronto", pagato:"consegnato", annullato:"nuovo"};
 var FILTERS = [
-  {id:"attivi"}, {id:"nuovo"}, {id:"preparazione"}, {id:"pronto"}, {id:"chiusi"}
+  {id:"attivi"}, {id:"nuovo"}, {id:"preparazione"}, {id:"pronto"}, {id:"consegnati"}, {id:"annullati"}
 ];
 
 /* ---------- Stato ---------- */
 var orders = [];
 var activeFilter = "attivi";
+var queueMode = "production";
 var query = "";
 var confirmingUid = null;
 var freshUids = {};
@@ -881,6 +896,7 @@ var SUPABASE_KEY = "sb_publishable_WC4Sbeyy7NM_GvdkhQhubw_b1lV6kxH";
    i timestamp nel database. Modificare questa pagina non basta quindi
    per vedere i totali o aggirare i controlli: decide il database. */
 var GET_ORDERS_STAFF_ENDPOINT = SUPABASE_URL + "/rest/v1/rpc/get_orders_staff";
+var GET_PAYMENT_QUEUE_ENDPOINT = SUPABASE_URL + "/rest/v1/rpc/get_payment_queue";
 var UPDATE_ORDER_STATUS_ENDPOINT = SUPABASE_URL + "/rest/v1/rpc/update_order_status";
 /* Ruoli in tabella profiles (id = id utente Auth, role = employee | owner):
    in coda entrano entrambi, dipendente e proprietario. Qui comunque
@@ -1157,7 +1173,9 @@ function normalizeLine(raw, fallbackId){
     id:id,
     name:String(firstDefined(raw.name, knownItem ? knownItem.name : null, id, "Articolo")),
     cat:String(firstDefined(raw.category, raw.cat, knownItem ? knownItem.cat : null, "")),
-    qty:qty
+    qty:qty,
+    unitPrice:isFinite(parseFloat(firstDefined(raw.unit_price, raw.price))) ? parseFloat(firstDefined(raw.unit_price, raw.price)) : null,
+    subtotal:isFinite(parseFloat(raw.subtotal)) ? parseFloat(raw.subtotal) : null
   };
 }
 function normalizeItems(raw){
@@ -1195,6 +1213,7 @@ function normalizeOrder(row){
   var acceptedAt = Date.parse(row.accepted_at);
   var readyAt = Date.parse(row.prepared_at);
   var deliveredAt = Date.parse(row.delivered_at);
+  var completedAt = Date.parse(row.completed_at);
   var lines = normalizeItems(row.items);
   var order = {
     uid:String(row.id),
@@ -1210,6 +1229,8 @@ function normalizeOrder(row){
     acceptedAt:isFinite(acceptedAt) ? acceptedAt : null,
     readyAt:isFinite(readyAt) ? readyAt : null,
     deliveredAt:isFinite(deliveredAt) ? deliveredAt : null,
+    completedAt:isFinite(completedAt) ? completedAt : null,
+    total:isFinite(parseFloat(row.total)) ? parseFloat(row.total) : null,
     lines:lines,
     note:String(row.notes || "").trim()
   };
@@ -1245,6 +1266,7 @@ function applyOrders(rows, announceNew){
       o.acceptedAt = previousById[o.uid].acceptedAt;
       o.readyAt = previousById[o.uid].readyAt;
       o.deliveredAt = previousById[o.uid].deliveredAt;
+      o.completedAt = previousById[o.uid].completedAt;
     }
   });
   var newOrders = announceNew
@@ -1285,10 +1307,13 @@ function loadOrders(manual){
   if(manual || !hasLoaded){
     setConnection("loading", function(){ return t(manual ? "connUpdating" : "connConnecting"); });
   }
-  return supabaseRequest(GET_ORDERS_STAFF_ENDPOINT, {
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({})
+  return Promise.all([
+    supabaseRequest(GET_ORDERS_STAFF_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({})}),
+    supabaseRequest(GET_PAYMENT_QUEUE_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({})})
+  ]).then(function(parts){
+    var byId={}; (parts[0]||[]).forEach(function(r){byId[String(r.id)]=r;});
+    (parts[1]||[]).forEach(function(r){byId[String(r.id)]=r;});
+    return Object.keys(byId).map(function(k){return byId[k];});
   })
     .then(function(rows){
       if(generation !== authGeneration || !session) return false;
@@ -1342,8 +1367,10 @@ function statusTimePayload(status){
   }else if(status === "pronto"){
     payload.prepared_at = nowIso;
     payload.delivered_at = null;
-  }else if(status === "completato"){
+  }else if(status === "consegnato"){
     payload.delivered_at = nowIso;
+  }else if(status === "pagato"){
+    payload.completed_at = nowIso;
   }
   return payload;
 }
@@ -1351,6 +1378,7 @@ function applyTimePayload(order, payload){
   if("accepted_at" in payload) order.acceptedAt = payload.accepted_at ? Date.parse(payload.accepted_at) : null;
   if("prepared_at" in payload) order.readyAt = payload.prepared_at ? Date.parse(payload.prepared_at) : null;
   if("delivered_at" in payload) order.deliveredAt = payload.delivered_at ? Date.parse(payload.delivered_at) : null;
+  if("completed_at" in payload) order.completedAt = payload.completed_at ? Date.parse(payload.completed_at) : null;
 }
 function updateOrderStatus(order, status){
   var numericId = Number(order.uid);
@@ -1640,13 +1668,27 @@ $("search").addEventListener("input", function(){
   renderQueue();
 });
 
+function setQueueMode(mode){
+  queueMode = mode;
+  $("modeProduction").setAttribute("aria-pressed", mode==="production");
+  $("modePayments").setAttribute("aria-pressed", mode==="payments");
+  $("statsBox").hidden = mode==="payments";
+  $("filters").hidden = mode==="payments";
+  $("rangeBar").hidden = mode==="payments";
+  render();
+}
+$("modeProduction").addEventListener("click",function(){setQueueMode("production");});
+$("modePayments").addEventListener("click",function(){setQueueMode("payments");});
 /* ---------- Rendering ---------- */
 function counts(){
-  var c = {attivi:0, nuovo:0, preparazione:0, pronto:0, chiusi:0};
+  var c = {attivi:0, nuovo:0, preparazione:0, pronto:0, consegnati:0, annullati:0};
   ordersInRange().forEach(function(o){
     if(isActive(o)) c.attivi++;
     if(c[o.status] !== undefined) c[o.status]++;
-    if(o.status === "completato" || o.status === "annullato") c.chiusi++;
+    /* Consegnati comprende delivered e completed: entrambi sono già
+       stati consegnati. Gli annullati hanno un filtro separato. */
+    if(o.status === "consegnato" || o.status === "pagato") c.consegnati++;
+    if(o.status === "annullato") c.annullati++;
   });
   return c;
 }
@@ -1745,6 +1787,7 @@ function timesHtml(o){
   if(o.acceptedAt) rows.push([t("timeAccepted"), o.acceptedAt]);
   if(o.readyAt) rows.push([t("timeReady"), o.readyAt]);
   if(o.deliveredAt) rows.push([t("timeDelivered"), o.deliveredAt]);
+  if(o.completedAt) rows.push([t("timeCompleted"), o.completedAt]);
   if(!rows.length) return "";
   return '<div class="o-times" aria-label="' + esc(t("timesAria")) + '">'
     + rows.map(function(r){
@@ -1753,14 +1796,19 @@ function timesHtml(o){
       }).join("")
     + '</div>';
 }
+function money(v){ return v==null ? "" : Number(v).toFixed(2).replace(".",",") + " €"; }
 function orderCard(o){
   var st = STATUS[o.status];
   var urg = urgencyInfo(o);
   var pending = !!pendingStatus[o.uid];
   var disabled = pending ? " disabled" : "";
+  var showPrices = queueMode === "payments";
   var lines = o.lines.length ? o.lines.map(function(l){
+    var partial = l.subtotal != null ? l.subtotal : (l.unitPrice != null ? l.unitPrice*l.qty : null);
     return '<div class="line"><span class="q">' + l.qty + '×</span>'
-      + '<span class="n">' + esc(l.name) + (l.cat ? '<small>' + esc(l.cat) + '</small>' : '') + '</span></div>';
+      + '<span class="n">' + esc(l.name) + (l.cat ? '<small>' + esc(l.cat) + '</small>' : '') + '</span>'
+      + (showPrices && partial != null ? '<span class="line-price">' + esc(money(partial)) + (l.unitPrice != null ? '<small>' + esc(money(l.unitPrice)) + ' ' + esc(t("eachLabel")) + '</small>' : '') + '</span>' : '')
+      + '</div>';
   }).join("") : '<div class="line"><span class="n">' + esc(t("noItems")) + '</span></div>';
   var actions = "";
   if(confirmingUid === o.uid){
@@ -1768,14 +1816,14 @@ function orderCard(o){
       + '<div class="row"><button class="yes" data-act="cancel-yes" data-uid="' + esc(o.uid) + '"' + disabled + '>' + esc(t("cancelYes")) + '</button>'
       + '<button data-act="cancel-no" data-uid="' + esc(o.uid) + '"' + disabled + '>' + esc(t("cancelNo")) + '</button></div></div>';
   }else{
-    if(st.next){
+    if(st.next && !(queueMode === "production" && o.status === "consegnato")){
       actions += '<button class="next-btn ' + st.btnClass + '" data-act="next" data-uid="' + esc(o.uid) + '"' + disabled + '>'
         + esc(pending ? t("updating") : nextLabel(o.status)) + '</button>';
     }
     var secondary = "";
     if(PREV[o.status] && o.status !== "nuovo"){
       secondary += '<button data-act="prev" data-uid="' + esc(o.uid) + '"' + disabled + '>'
-        + esc(o.status === "completato" || o.status === "annullato" ? t("reopen") : t("back")) + '</button>';
+        + esc(o.status === "pagato" || o.status === "annullato" ? t("reopen") : t("back")) + '</button>';
     }
     if(isActive(o)){
       secondary += '<button class="cancel" data-act="cancel" data-uid="' + esc(o.uid) + '"' + disabled + '>' + esc(t("cancelOrder")) + '</button>';
@@ -1793,15 +1841,24 @@ function orderCard(o){
     + (detailOf(o) ? '<p class="o-detail">' + esc(detailOf(o)) + '</p>' : '')
     + timesHtml(o)
     + '<div class="lines">' + lines + '</div>'
+    + (queueMode === "payments" && o.total != null ? '<div class="order-total"><span>' + esc(t("totalLabel")) + '</span><span>' + esc(money(o.total)) + '</span></div>' : '')
     + (o.note ? '<div class="note"><b>' + esc(t("kitchenNotes")) + '</b>' + esc(o.note) + '</div>' : '')
     + '<div class="o-actions">' + actions + '</div>'
     + '</article>';
 }
 function visibleOrders(){
+  if(queueMode === "payments"){
+    /* Pagamenti: nessun filtro di periodo. Un ordine consegnato e non
+       ancora pagato deve restare in cassa anche dopo mezzanotte. */
+    return orders.filter(function(o){
+      return o.status === "consegnato" && (!query || o.searchText.indexOf(query) !== -1);
+    }).sort(function(a,b){ return (a.deliveredAt||a.createdAt||0)-(b.deliveredAt||b.createdAt||0); });
+  }
   var list = ordersInRange().filter(function(o){
     if(activeFilter === "attivi" && !isActive(o)) return false;
-    if(activeFilter === "chiusi" && isActive(o)) return false;
-    if(activeFilter !== "attivi" && activeFilter !== "chiusi" && o.status !== activeFilter) return false;
+    if(activeFilter === "consegnati" && o.status !== "consegnato" && o.status !== "pagato") return false;
+    if(activeFilter === "annullati" && o.status !== "annullato") return false;
+    if(activeFilter !== "attivi" && activeFilter !== "consegnati" && activeFilter !== "annullati" && o.status !== activeFilter) return false;
     if(query && o.searchText.indexOf(query) === -1) return false;
     return true;
   });
@@ -1827,7 +1884,8 @@ function visibleOrders(){
 function updateQueueArrows(){
   var queueEl = $("queue");
   var max = queueEl.scrollWidth - queueEl.clientWidth;
-  $("queuePrev").disabled = max <= 2 || queueEl.scrollLeft <= 2;
+  var pad = parseFloat(window.getComputedStyle(queueEl).paddingLeft) || 0;
+  $("queuePrev").disabled = max <= 2 || queueEl.scrollLeft <= pad + 2;
   $("queueNext").disabled = max <= 2 || queueEl.scrollLeft >= max - 2;
 }
 function scrollQueueByOne(dir){
@@ -1836,17 +1894,24 @@ function scrollQueueByOne(dir){
   if(!cards.length) return;
   var pad = parseFloat(window.getComputedStyle(queueEl).paddingLeft) || 0;
   var current = 0, best = Infinity;
+  var boxLeft = queueEl.getBoundingClientRect().left;
+  var positions = Array.prototype.map.call(cards, function(card){
+    return card.getBoundingClientRect().left - boxLeft + queueEl.scrollLeft - pad;
+  });
   for(var i = 0; i < cards.length; i++){
-    var dist = Math.abs((cards[i].offsetLeft - pad) - queueEl.scrollLeft);
+    var dist = Math.abs(positions[i] - queueEl.scrollLeft);
     if(dist < best){ best = dist; current = i; }
   }
   var target = Math.min(cards.length - 1, Math.max(0, current + dir));
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  queueEl.scrollTo({left: cards[target].offsetLeft - pad, behavior: reduced ? "auto" : "smooth"});
+  queueEl.scrollTo({left: Math.max(0, positions[target]), behavior: reduced ? "auto" : "smooth"});
+  requestAnimationFrame(updateQueueArrows);
+  setTimeout(updateQueueArrows, 400);
 }
 $("queuePrev").addEventListener("click", function(){ scrollQueueByOne(-1); });
 $("queueNext").addEventListener("click", function(){ scrollQueueByOne(1); });
 $("queue").addEventListener("scroll", updateQueueArrows, {passive:true});
+$("queue").addEventListener("scrollend", updateQueueArrows, {passive:true});
 window.addEventListener("resize", updateQueueArrows);
 
 /* keepScroll: nei ri-render automatici (polling con nuovi ordini, cambio
@@ -1865,6 +1930,8 @@ function renderQueue(keepScroll){
       msg = {t:t("emptyLoadTitle"), p:t("emptyLoadBody")};
     }else if(query){
       msg = {t:t("emptySearchTitle"), p:t("emptySearchBody", query)};
+    }else if(queueMode === "payments"){
+      msg = {t:t("emptyPaymentsTitle"), p:t("emptyPaymentsBody")};
     }else if(orders.length && !ordersInRange().length){
       msg = {t:t("emptyRangeTitle"), p:t("emptyRangeBody", rangeShortLabel()), showAll:rangePreset !== "tutti"};
     }else if(activeFilter === "attivi"){
@@ -1880,8 +1947,9 @@ function renderQueue(keepScroll){
     return;
   }
   queueEl.innerHTML = list.map(orderCard).join("");
-  if(scrollLeft) queueEl.scrollLeft = scrollLeft;
+  queueEl.scrollLeft = scrollLeft;
   updateQueueArrows();
+  requestAnimationFrame(updateQueueArrows);
 }
 function renderStats(){
   var c = counts();
@@ -1901,7 +1969,7 @@ function render(keepScroll){
 function setStatus(o, status, successRender){
   if(!session || !currentRole || pendingStatus[o.uid] || o.status === status) return;
   var generation = authGeneration;
-  var previous = {status:o.status, acceptedAt:o.acceptedAt, readyAt:o.readyAt, deliveredAt:o.deliveredAt};
+  var previous = {status:o.status, acceptedAt:o.acceptedAt, readyAt:o.readyAt, deliveredAt:o.deliveredAt, completedAt:o.completedAt};
   var payload = statusTimePayload(status);
   o.status = status;
   applyTimePayload(o, payload);
@@ -1930,6 +1998,7 @@ function setStatus(o, status, successRender){
     o.acceptedAt = previous.acceptedAt;
     o.readyAt = previous.readyAt;
     o.deliveredAt = previous.deliveredAt;
+    o.completedAt = previous.completedAt;
     ordersSignature = signatureOf(orders);
     render(true);
     toast(t("toastStatusFailed", friendlyError(err)));
