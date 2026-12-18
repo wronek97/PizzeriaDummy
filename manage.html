@@ -2820,8 +2820,8 @@ function loadReport(){
           cancelledOrders.push(o);
         }
       });
-      completedOrders.sort(function(a,b){ return a.createdAt - b.createdAt; });
-      cancelledOrders.sort(function(a,b){ return a.createdAt - b.createdAt; });
+      completedOrders.sort(function(a,b){ return b.createdAt - a.createdAt; });
+      cancelledOrders.sort(function(a,b){ return b.createdAt - a.createdAt; });
       var daily = Object.keys(dailyByDate).sort().map(function(date){
         return {date:date, total:dailyByDate[date]};
       });
