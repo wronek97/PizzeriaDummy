@@ -312,7 +312,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding:22px 0 8px}
                 <span class="time-sep" aria-hidden="true">:</span>
                 <select id="pickupMinute" aria-label="Minuti di ritiro"></select>
               </div>
-              <small id="pickupTimeHelp">Formato 24 ore. Già impostato sul primo orario disponibile (circa 25 minuti da ora).</small>
+              <small id="pickupTimeHelp">Formato 24 ore. Primo ritiro disponibile: --:-- (almeno 30 minuti da ora).</small>
             </div>
           </div>
           <p class="hint" id="modeHint"></p>
@@ -396,7 +396,7 @@ var STR = {
     nameHelp:"Aiuta la cucina a riconoscervi.",
     pickupName:"Nome per il ritiro *", pickupPhone:"Telefono", phonePlaceholder:"Numero di telefono",
     pickupTime:"Orario di ritiro",
-    pickupTimeHelp:"Formato 24 ore. Già impostato sul primo orario disponibile (circa 25 minuti da ora).",
+    pickupTimeHelp:"Formato 24 ore. Primo ritiro disponibile: --:-- (almeno 30 minuti da ora).",
     hourAria:"Ora di ritiro (0-23)", minuteAria:"Minuti di ritiro",
     searchPlaceholder:"Cerca una pizza o un ingrediente…", searchAria:"Cerca nel menu",
     catsAria:"Categorie del menu", cartTitle:"Il tuo ordine", cartAria:"Riepilogo ordine",
@@ -429,7 +429,7 @@ var STR = {
     sending:"Invio in corso…", sendLocked:"Ordine inviato — premi «Fai un altro ordine»",
     errAddItem:"Aggiungi almeno una voce dal menu.",
     errPickupName:"Per l'asporto serve il nome per il ritiro.",
-    errPickupPast:"L'orario di ritiro scelto ({time}) è già passato: scegline uno più avanti.",
+    errPickupTooSoon:"L'orario di ritiro deve essere almeno 30 minuti da ora: il primo disponibile è {time}.", errPickupNone:"Per oggi non ci sono più orari di ritiro disponibili: servono almeno 30 minuti.",
     toastQrOnly:"Per ordinare inquadra il QR code del tavolo oppure quello da asporto.",
     toastLocked:"Ordine già inviato: premi «Fai un altro ordine» per ordinarne un altro.",
     errNoId:"Ordine inviato, ma il database non ha restituito il numero d'ordine. Non reinviarlo: chiedi conferma in pizzeria.",
@@ -461,7 +461,7 @@ var STR = {
     nameHelp:"Helps the kitchen recognise you.",
     pickupName:"Name for pickup *", pickupPhone:"Phone", phonePlaceholder:"Phone number",
     pickupTime:"Pickup time",
-    pickupTimeHelp:"24-hour format. Already set to the first available time (about 25 minutes from now).",
+    pickupTimeHelp:"24-hour format. First available pickup: {time} (at least 30 minutes from now).", pickupTimeHelpNone:"24-hour format. No pickup times are left today: at least 30 minutes are required.",
     hourAria:"Pickup hour (0-23)", minuteAria:"Pickup minutes",
     searchPlaceholder:"Search for a pizza or an ingredient…", searchAria:"Search the menu",
     catsAria:"Menu categories", cartTitle:"Your order", cartAria:"Order summary",
@@ -494,7 +494,7 @@ var STR = {
     sending:"Sending…", sendLocked:"Order sent — press “Place another order”",
     errAddItem:"Add at least one item from the menu.",
     errPickupName:"Takeaway orders need a name for pickup.",
-    errPickupPast:"The chosen pickup time ({time}) has already passed: please choose a later one.",
+    errPickupTooSoon:"Pickup must be at least 30 minutes from now: the first available time is {time}.", errPickupNone:"No pickup times are left today: at least 30 minutes are required.",
     toastQrOnly:"To order, scan the table QR code or the takeaway one.",
     toastLocked:"Order already sent: press “Place another order” to order again.",
     errNoId:"Order sent, but the database did not return an order number. Do not send it again: please ask the pizzeria to confirm.",
@@ -725,24 +725,57 @@ var tableSelect = $("tableSelect");
 for(var i=1;i<=12;i++){ var o=document.createElement("option"); o.value=i; o.textContent=t("table")+" "+i; tableSelect.appendChild(o); }
 
 /* Selettore orario di ritiro: solo formato 24 ore, quarti d'ora.
-   Preimpostato sul primo quarto d'ora utile, circa 25 minuti da ora. */
+   Il primo ritiro possibile è almeno 30 minuti da ora (Europe/Rome),
+   arrotondato al quarto d'ora successivo; gli orari prima sono
+   disabilitati. Il database ricontrolla la stessa regola. */
 function pad2(n){ return (n<10?"0":"")+n; }
 var hourSelect = $("pickupHour"), minuteSelect = $("pickupMinute");
 for(var h=0;h<24;h++){ var oh=document.createElement("option"); oh.value=pad2(h); oh.textContent=pad2(h); hourSelect.appendChild(oh); }
 [0,15,30,45].forEach(function(m){ var om=document.createElement("option"); om.value=pad2(m); om.textContent=pad2(m); minuteSelect.appendChild(om); });
-(function(){
-  var t = new Date(Date.now() + 25*60000);
-  t.setMinutes(Math.ceil(t.getMinutes()/15)*15, 0, 0);
-  hourSelect.value = pad2(t.getHours());
-  minuteSelect.value = pad2(t.getMinutes());
-})();
-function pickupTimeText(){ return hourSelect.value + ":" + minuteSelect.value; }
-function pickupTimeIsPast(){
-  var now = new Date();
-  var chosen = new Date(now.getFullYear(), now.getMonth(), now.getDate(),
-    parseInt(hourSelect.value,10), parseInt(minuteSelect.value,10));
-  return chosen.getTime() < now.getTime() - 60000;
+function romeNowSeconds(){
+  var parts = {};
+  new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",hour12:false,
+    hour:"2-digit",minute:"2-digit",second:"2-digit"})
+    .formatToParts(new Date()).forEach(function(p){ parts[p.type]=p.value; });
+  return ((parseInt(parts.hour,10)%24)*3600) +
+    parseInt(parts.minute,10)*60 + parseInt(parts.second,10);
 }
+function earliestPickupMinutes(){
+  return Math.ceil((romeNowSeconds()+30*60)/900)*15;
+}
+function formatPickupMinutes(mins){ return pad2(Math.floor(mins/60)%24)+":"+pad2(mins%60); }
+function selectedPickupMinutes(){
+  return parseInt(hourSelect.value,10)*60 + parseInt(minuteSelect.value,10);
+}
+function pickupTimeText(){ return hourSelect.value + ":" + minuteSelect.value; }
+function pickupTimeTooSoon(){ return selectedPickupMinutes() < earliestPickupMinutes(); }
+function refreshPickupOptions(adjust){
+  var earliest = earliestPickupMinutes();
+  var changed = false;
+  if(adjust && earliest < 1440 && selectedPickupMinutes() < earliest){
+    hourSelect.value = pad2(Math.floor(earliest/60));
+    minuteSelect.value = pad2(earliest%60);
+    changed = true;
+  }
+  Array.prototype.forEach.call(hourSelect.options, function(o){
+    o.disabled = earliest >= 1440 || parseInt(o.value,10)*60+45 < earliest;
+  });
+  var selectedHour = parseInt(hourSelect.value,10);
+  Array.prototype.forEach.call(minuteSelect.options, function(o){
+    o.disabled = earliest >= 1440 || selectedHour*60+parseInt(o.value,10) < earliest;
+  });
+  var help = $("pickupTimeHelp");
+  if(help) help.textContent = earliest >= 1440
+    ? t("pickupTimeHelpNone")
+    : t("pickupTimeHelp",{time:formatPickupMinutes(earliest)});
+  return changed;
+}
+refreshPickupOptions(true);
+hourSelect.addEventListener("change", function(){ refreshPickupOptions(true); });
+minuteSelect.addEventListener("change", function(){ refreshPickupOptions(true); });
+setInterval(function(){
+  if(refreshPickupOptions(true) && typeof renderCart === "function") renderCart();
+}, 30000);
 
 function setMode(m){
   if(!lockedMode || m!==lockedMode) return; // senza QR non si sceglie; con QR la modalità non si cambia
@@ -865,7 +898,8 @@ function restoreSavedCart(){
     if(hh >= 0 && hh <= 23 && [0,15,30,45].indexOf(mm) !== -1){
       var defaultHour = hourSelect.value, defaultMinute = minuteSelect.value;
       hourSelect.value = pad2(hh); minuteSelect.value = pad2(mm);
-      if(pickupTimeIsPast()){ hourSelect.value = defaultHour; minuteSelect.value = defaultMinute; }
+      if(pickupTimeTooSoon()){ hourSelect.value = defaultHour; minuteSelect.value = defaultMinute; }
+      refreshPickupOptions(true);
     }
   }
   var byName = {};
@@ -955,7 +989,7 @@ function applyLang(lang, updateUrl){
   $("pickupPhoneLabel").textContent = t("pickupPhone");
   $("pickupPhone").placeholder = t("phonePlaceholder");
   $("pickupTimeLabel").textContent = t("pickupTime");
-  $("pickupTimeHelp").textContent = t("pickupTimeHelp");
+  refreshPickupOptions(false);
   $("pickupHour").setAttribute("aria-label", t("hourAria"));
   $("pickupMinute").setAttribute("aria-label", t("minuteAria"));
   $("menuSearch").placeholder = t("searchPlaceholder");
@@ -1182,8 +1216,11 @@ $("sendOrder").addEventListener("click", function(){
     showFormError(t("errPickupName"));
     $("pickupName").focus(); return;
   }
-  if(mode==="asporto" && pickupTimeIsPast()){
-    showFormError(t("errPickupPast",{time:pickupTimeText()}));
+  refreshPickupOptions(false);
+  if(mode==="asporto" && pickupTimeTooSoon()){
+    var earliest = earliestPickupMinutes();
+    showFormError(earliest >= 1440 ? t("errPickupNone")
+      : t("errPickupTooSoon",{time:formatPickupMinutes(earliest)}));
     hourSelect.focus(); return;
   }
 
@@ -1254,6 +1291,12 @@ $("sendOrder").addEventListener("click", function(){
         /* Il database ricalcola il totale dai prezzi veri del menù:
            se differisce da quello visto dal cliente, rifiuta l'ordine
            invece di registrare un totale diverso da quello mostrato. */
+        if(String(detail).indexOf("PICKUP_TOO_SOON") === 0){
+          refreshPickupOptions(true);
+          var earliestDb = earliestPickupMinutes();
+          throw new Error(earliestDb >= 1440 ? t("errPickupNone")
+            : t("errPickupTooSoon",{time:formatPickupMinutes(earliestDb)}));
+        }
         if(String(detail).indexOf("PRICE_CHANGED") === 0){
           loadMenuFromDatabase();
           throw new Error(t("errPriceChanged"));

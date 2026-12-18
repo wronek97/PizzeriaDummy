@@ -41,6 +41,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .topbar .wrap{display:flex;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
 .brand{font-family:var(--display);font-weight:800;font-size:1.12rem;display:flex;align-items:center;gap:10px;margin-right:auto}
 .brand svg{width:26px;height:26px;flex:none;color:#f0b64a}
+.back-link{display:inline-flex;align-items:center;min-height:42px;padding:8px 15px;border-radius:10px;border:1px solid var(--header-muted);background:transparent;color:var(--header-ink);font-weight:800;text-decoration:none;white-space:nowrap}
+.back-link:hover{border-color:#f0b64a;color:#f0b64a}
 .staff-badge{font-family:var(--mono);font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
   border:1px solid #f0b64a;color:#f0b64a;border-radius:999px;padding:4px 11px;white-space:nowrap}
 /* Tendina lingua come nelle altre pagine: pillola a larghezza fissa
@@ -106,6 +108,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2rem,7vw,2.65rem);
       Pizzeria Dummy
     </div>
     <span class="staff-badge" id="staffBadge">Area Riservata</span>
+    <a class="back-link" id="backLink" href="index.html?lang=it">← Indietro</a>
     <div class="langwrap">
       <button type="button" class="langbtn" id="langBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Lingua">
         <span class="langlabel"><span id="langName">Italiano</span><span class="langsizer" aria-hidden="true">Italiano</span></span><span class="chev" aria-hidden="true">▾</span>
@@ -157,7 +160,7 @@ function $(id){ return document.getElementById(id); }
    Meccanismo condiviso con le altre pagine: la lingua arriva da ?lang=en|it,
    altrimenti da localStorage "pizzeria-lang", altrimenti italiano (default).
    Al cambio salviamo in localStorage e aggiorniamo ?lang= senza ricaricare;
-   la lingua scelta viene portata anche nei link a queue.html e manage.html. */
+   la lingua scelta viene portata anche nei link a index.html, queue.html e manage.html. */
 var LANG_STORAGE_KEY = "pizzeria-lang";
 var lang = (function(){
   var param = null;
@@ -174,13 +177,13 @@ var lang = (function(){
 })();
 var STR = {
   it:{
-    staffBadge:"Area Riservata", langAria:"Lingua",
+    staffBadge:"Area Riservata", langAria:"Lingua", back:"Indietro",
     adminTitle:"Area Riservata",
     employeesName:"Dipendenti", employeesSub:"Coda ordini",
     ownerName:"Proprietario", ownerSub:"Vendite e menù"
   },
   en:{
-    staffBadge:"Reserved area", langAria:"Language",
+    staffBadge:"Reserved area", langAria:"Language", back:"Back",
     adminTitle:"Reserved area",
     employeesName:"Employees", employeesSub:"Order queue",
     ownerName:"Owner", ownerSub:"Sales and menu"
@@ -199,13 +202,15 @@ function applyLanguage(){
     b.querySelector(".check").textContent = on ? "✓" : "";
   });
   $("staffBadge").textContent = t("staffBadge");
+  $("backLink").textContent = "← " + t("back");
+  $("backLink").href = "index.html?lang=" + lang;
   $("adminTitle").textContent = t("adminTitle");
   $("areaChoices").setAttribute("aria-label", t("adminTitle"));
   $("employeesName").textContent = t("employeesName");
   $("employeesSub").textContent = t("employeesSub");
   $("ownerName").textContent = t("ownerName");
   $("ownerSub").textContent = t("ownerSub");
-  /* La lingua viaggia con i link alle due aree. */
+  /* La lingua viaggia con i link a index e alle due aree. */
   $("employeesLink").href = "queue.html?lang=" + lang;
   $("ownerLink").href = "manage.html?lang=" + lang;
 }
