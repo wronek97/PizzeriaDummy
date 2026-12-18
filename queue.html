@@ -1979,7 +1979,7 @@ function visibleOrders(){
        ancora pagato deve restare in cassa anche dopo mezzanotte. */
     return orders.filter(function(o){
       return o.status === "consegnato" && (!query || o.searchText.indexOf(query) !== -1);
-    }).sort(function(a,b){ return (b.deliveredAt||b.createdAt||0)-(a.deliveredAt||a.createdAt||0); });
+    }).sort(function(a,b){ return ((a.deliveredAt||a.createdAt||0)-(b.deliveredAt||b.createdAt||0)) || (Number(a.uid)-Number(b.uid)); });
   }
   var list = ordersInRange().filter(function(o){
     if(activeFilter === "attivi" && !isActive(o)) return false;
