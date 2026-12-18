@@ -220,10 +220,11 @@ a.btn{text-decoration:none}
 .report-line-price{text-align:right;white-space:nowrap;font-weight:800}
 .report-note{background:var(--surface2);border-radius:10px;padding:9px 11px;overflow-wrap:anywhere}
 .report-card-total{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:11px;margin-top:auto;font-size:1.12rem;font-weight:800}
-.report-more{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:16px;text-align:center}
-.report-more[hidden]{display:none}
-.report-more-count{color:var(--muted);font-weight:700}
-.report-more .btn{min-height:48px;padding-inline:22px}
+.report-pagination{display:flex;align-items:center;justify-content:center;gap:10px 14px;flex-wrap:wrap;margin-top:16px;text-align:center}
+.report-pagination[hidden]{display:none}
+.report-pagination-info{color:var(--muted);font-weight:700}
+.report-pagination .btn{min-height:48px;padding-inline:18px}
+.report-pagination .btn:disabled{opacity:.38;cursor:default}
 @media(max-width:640px){.report-presets{justify-content:flex-start;margin-left:0}.report-orders-shell{gap:7px}.report-arrow{width:40px;border-radius:13px}.report-arrow svg{width:22px;height:22px}.report-chart-box{padding-inline:2px}}
 
 
@@ -595,10 +596,11 @@ a.btn{text-decoration:none}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg>
         </button>
       </div>
-      <div class="report-more" id="reportMore" hidden>
-        <button class="btn" type="button" id="reportShowMore">Mostra altri 100 ordini</button>
-        <span class="report-more-count" id="reportShowing" role="status" aria-live="polite"></span>
-      </div>
+      <nav class="report-pagination" id="reportPagination" aria-label="Pagine degli ordini" hidden>
+        <button class="btn" type="button" id="reportPagePrev" disabled>Pagina precedente</button>
+        <span class="report-pagination-info" id="reportPageInfo" role="status" aria-live="polite"></span>
+        <button class="btn" type="button" id="reportPageNext" disabled>Pagina successiva</button>
+      </nav>
     </div>
   </div>
     </div>
@@ -688,8 +690,9 @@ var STR = {
     reportPrev:"Ordine precedente", reportNext:"Ordine successivo",
     reportEmptyCompleted:"Nessun ordine completato creato in questo periodo.",
     reportEmptyCancelled:"Nessun ordine annullato creato in questo periodo.",
-    reportShowMore:function(n){ return "Mostra altri " + n + " ordini"; },
-    reportShowing:function(visible,total){ return visible + " di " + total; },
+    reportPaginationAria:"Pagine degli ordini",
+    reportPagePrev:"Pagina precedente", reportPageNext:"Pagina successiva",
+    reportPageInfo:function(page,pages,start,end,total){ return "Pagina " + page + " di " + pages + " · " + start + "–" + end + " di " + total; },
     orderWord:"Ordine", tableWord:function(n){ return "Tavolo " + n; }, takeawayWord:"Asporto",
     statusCompleted:"Completato", statusCancelled:"Annullato",
     customerWord:"Cliente", phoneWord:"Telefono", pickupWord:"Ritiro",
@@ -791,8 +794,9 @@ var STR = {
     reportPrev:"Previous order", reportNext:"Next order",
     reportEmptyCompleted:"No completed orders created in this period.",
     reportEmptyCancelled:"No cancelled orders created in this period.",
-    reportShowMore:function(n){ return "Show " + n + " more orders"; },
-    reportShowing:function(visible,total){ return visible + " of " + total; },
+    reportPaginationAria:"Order pages",
+    reportPagePrev:"Previous page", reportPageNext:"Next page",
+    reportPageInfo:function(page,pages,start,end,total){ return "Page " + page + " of " + pages + " · " + start + "–" + end + " of " + total; },
     orderWord:"Order", tableWord:function(n){ return "Table " + n; }, takeawayWord:"Takeaway",
     statusCompleted:"Completed", statusCancelled:"Cancelled",
     customerWord:"Customer", phoneWord:"Phone", pickupWord:"Pickup",
@@ -909,11 +913,12 @@ function renderReportFigures(){
   renderReportOrders();
 }
 var reportOrdersMode = "completed";
-/* Le schede dettaglio si rendono a blocchi: con periodi molto grandi
-   (es. 10.000 ordini) creare subito tutte le schede appesantirebbe la
-   pagina. Grafico e totali invece usano sempre tutti gli ordini. */
+/* Le schede dettaglio sono paginate: in pagina restano sempre al
+   massimo 100 schede, anche con periodi enormi (es. 10.000 ordini);
+   cambiando pagina il blocco viene sostituito, non aggiunto. Grafico
+   e totali invece usano sempre tutti gli ordini. */
 var REPORT_ORDERS_PAGE_SIZE = 100;
-var reportOrdersVisible = REPORT_ORDERS_PAGE_SIZE;
+var reportOrdersPage = 1;
 var reportOrdersRenderKey = "";
 function reportDailyLabel(dateStr){
   var p = dateStr.split("-");
@@ -1039,45 +1044,41 @@ function updateReportArrows(){
   $("reportPrev").disabled = max <= 2 || cards.scrollLeft <= pad + 2;
   $("reportNext").disabled = max <= 2 || cards.scrollLeft >= max - 2;
 }
-function renderReportOrders(appendFrom){
+function renderReportOrders(){
   var completed = lastReport && Array.isArray(lastReport.completedOrders) ? lastReport.completedOrders : [];
   var cancelled = lastReport && Array.isArray(lastReport.cancelledOrders) ? lastReport.cancelledOrders : [];
   $("reportModeCompleted").textContent = t("reportModeCompleted") + " (" + completed.length + ")";
   $("reportModeCancelled").textContent = t("reportModeCancelled") + " (" + cancelled.length + ")";
   $("reportModeCompleted").setAttribute("aria-pressed", reportOrdersMode === "completed" ? "true" : "false");
   $("reportModeCancelled").setAttribute("aria-pressed", reportOrdersMode === "cancelled" ? "true" : "false");
-  /* Reset a 100 quando cambiano periodo o stato selezionato; gli
-     aggiornamenti automatici dello stesso periodo conservano invece
-     quante schede l'utente ha già chiesto di vedere. */
+  /* Reset alla prima pagina quando cambiano periodo o stato selezionato;
+     gli aggiornamenti automatici dello stesso periodo conservano invece
+     la pagina che l'utente sta guardando. */
   var renderKey = (lastReport ? lastReport.from + "|" + lastReport.to : "") + "|" + reportOrdersMode;
   if(renderKey !== reportOrdersRenderKey){
     reportOrdersRenderKey = renderKey;
-    reportOrdersVisible = REPORT_ORDERS_PAGE_SIZE;
-    appendFrom = null;
+    reportOrdersPage = 1;
   }
   var orders = reportOrdersMode === "cancelled" ? cancelled : completed;
-  var visible = Math.min(reportOrdersVisible, orders.length);
+  var totalPages = Math.max(1, Math.ceil(orders.length / REPORT_ORDERS_PAGE_SIZE));
+  reportOrdersPage = Math.max(1, Math.min(reportOrdersPage, totalPages));
+  var start = (reportOrdersPage - 1) * REPORT_ORDERS_PAGE_SIZE;
+  var end = Math.min(start + REPORT_ORDERS_PAGE_SIZE, orders.length);
   var cardsEl = $("reportCards");
-  if(typeof appendFrom === "number" && appendFrom > 0 && appendFrom < visible
-      && cardsEl.querySelector(".report-card")){
-    /* Aggiunta in coda senza ricreare le schede già visibili: la
-       posizione di scorrimento resta dov'era. */
-    cardsEl.insertAdjacentHTML("beforeend", orders.slice(appendFrom, visible).map(reportOrderCard).join(''));
-  }else{
-    cardsEl.innerHTML = orders.length
-      ? orders.slice(0, visible).map(reportOrderCard).join('')
-      : '<p class="report-orders-empty">' + esc(t(reportOrdersMode === "cancelled" ? "reportEmptyCancelled" : "reportEmptyCompleted")) + '</p>';
-    cardsEl.scrollLeft = 0;
-  }
-  var remaining = orders.length - visible;
-  $("reportMore").hidden = !orders.length;
-  $("reportShowMore").hidden = remaining <= 0;
-  if(remaining > 0){
-    $("reportShowMore").textContent = t("reportShowMore",
-      Math.min(REPORT_ORDERS_PAGE_SIZE, remaining).toLocaleString(locale()));
-  }
-  $("reportShowing").textContent = t("reportShowing",
-    visible.toLocaleString(locale()), orders.length.toLocaleString(locale()));
+  cardsEl.innerHTML = orders.length
+    ? orders.slice(start, end).map(reportOrderCard).join('')
+    : '<p class="report-orders-empty">' + esc(t(reportOrdersMode === "cancelled" ? "reportEmptyCancelled" : "reportEmptyCompleted")) + '</p>';
+  cardsEl.scrollLeft = 0;
+  $("reportPagination").hidden = !orders.length;
+  $("reportPagination").setAttribute("aria-label", t("reportPaginationAria"));
+  $("reportPagePrev").textContent = t("reportPagePrev");
+  $("reportPageNext").textContent = t("reportPageNext");
+  $("reportPagePrev").disabled = reportOrdersPage <= 1;
+  $("reportPageNext").disabled = reportOrdersPage >= totalPages;
+  $("reportPageInfo").textContent = orders.length ? t("reportPageInfo",
+    reportOrdersPage.toLocaleString(locale()), totalPages.toLocaleString(locale()),
+    (start + 1).toLocaleString(locale()), end.toLocaleString(locale()),
+    orders.length.toLocaleString(locale())) : "";
   requestAnimationFrame(updateReportArrows);
 }
 function scrollReportByOne(dir){
@@ -1709,7 +1710,7 @@ function clearAppState(){
   $("reportCancelled").textContent = "—";
   lastReport = null;
   reportOrdersMode = "completed";
-  reportOrdersVisible = REPORT_ORDERS_PAGE_SIZE;
+  reportOrdersPage = 1;
   reportOrdersRenderKey = "";
   renderReportFigures();
   setReportStatus(null, false);
@@ -2927,10 +2928,12 @@ $("reportMode").addEventListener("click", function(e){
   reportOrdersMode = b.dataset.reportMode === "cancelled" ? "cancelled" : "completed";
   renderReportOrders();
 });
-$("reportShowMore").addEventListener("click", function(){
-  var appendFrom = reportOrdersVisible;
-  reportOrdersVisible += REPORT_ORDERS_PAGE_SIZE;
-  renderReportOrders(appendFrom);
+$("reportPagePrev").addEventListener("click", function(){
+  if(reportOrdersPage > 1){ reportOrdersPage--; renderReportOrders(); }
+});
+$("reportPageNext").addEventListener("click", function(){
+  reportOrdersPage++;
+  renderReportOrders();
 });
 $("reportPrev").addEventListener("click", function(){ scrollReportByOne(-1); });
 $("reportNext").addEventListener("click", function(){ scrollReportByOne(1); });
