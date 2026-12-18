@@ -1113,6 +1113,27 @@ function renderMenu(){
   });
   $("menuRoot").innerHTML = shown ? html : '<div class="empty-note">'+esc(t("emptySearch",{q:q}))+'</div>';
 }
+/* Aggiornamento mirato dopo + / −: non ricreare il menu con innerHTML,
+   altrimenti anche le <img> vengono sostituite e su mobile possono
+   lampeggiare mentre il browser le decodifica di nuovo. */
+function updateItemQuantity(id){
+  var item = ITEMS[id];
+  if(!item) return;
+  var soldOut = item.available === false;
+  var q = soldOut ? 0 : (cart[id] || 0);
+  Array.prototype.forEach.call($("menuRoot").querySelectorAll(".item"), function(card){
+    if(card.dataset.item !== String(id)) return;
+    card.classList.toggle("in-cart", q > 0);
+    var qty = card.querySelector(".qty");
+    if(qty) qty.textContent = q;
+    var dec = card.querySelector('[data-act="dec"]');
+    if(dec) dec.disabled = q === 0 || soldOut;
+    var inc = card.querySelector('[data-act="inc"]');
+    if(inc) inc.disabled = soldOut;
+    var label = card.querySelector(".add-label");
+    if(label) label.textContent = q > 0 ? t("inOrder") : t("add");
+  });
+}
 /* Anteprima ingrandita: toccando la foto di una voce del menu si apre in
    grande, con nome, ingredienti e prezzo. Funziona anche in sola consultazione. */
 var photoDialog = $("photoDialog");
@@ -1156,7 +1177,7 @@ $("menuRoot").addEventListener("click", function(e){
   cartUserModifiedNames[normalizeMenuName(ITEMS[id].name)] = true;
   cart[id] = (cart[id]||0) + (b.dataset.act==="inc" ? 1 : -1);
   if(cart[id]<=0) delete cart[id];
-  renderMenu(); renderCart();
+  updateItemQuantity(id); renderCart();
 });
 
 /* ---------- Carrello ---------- */
