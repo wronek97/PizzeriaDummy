@@ -414,7 +414,7 @@ var STR = {
     nameHelp:"Aiuta la cucina a riconoscervi.",
     pickupName:"Nome per il ritiro *", pickupPhone:"Telefono *", phonePlaceholder:"Numero di telefono",
     pickupTime:"Orario di ritiro",
-    pickupTimeHelp:"Primo ritiro disponibile: {time} (almeno 30 minuti da ora).", nextDay:"giorno dopo", pickupTimeHelpNone:"Non ci sono più orari di ritiro disponibili prima della chiusura.", businessOpen:"Aperto ora", businessOpenSub:"Chiudiamo alle {time}.", businessClosed:"Siamo chiusi", businessClosedSub:"Prossima apertura: {when}. Puoi consultare il menu, ma non aggiungere prodotti né inviare ordini.", businessClosedNoNext:"Puoi consultare il menu, ma non aggiungere prodotti né inviare ordini.", sendClosed:"Siamo chiusi", errBusinessClosed:"Siamo chiusi: gli ordini riprendono alla prossima apertura.", errPickupOutside:"L'orario di ritiro deve cadere entro l'orario di apertura.",
+    pickupTimeHelp:"Primo ritiro disponibile: {time} (almeno 30 minuti da ora).", nextDay:"giorno dopo", pickupTimeHelpNone:"Non ci sono più orari di ritiro disponibili prima della chiusura.", businessOpen:"Aperto ora", businessOpenSub:"Chiudiamo alle {time}.", businessClosed:"Siamo chiusi", businessClosedSub:"Prossima apertura: {when}. Puoi consultare il menu, ma non aggiungere prodotti né inviare ordini.", businessClosedNoNext:"Puoi consultare il menu, ma non aggiungere prodotti né inviare ordini.", businessClosedInfoSub:"Prossima apertura: {when}.", sendClosed:"Siamo chiusi", errBusinessClosed:"Siamo chiusi: gli ordini riprendono alla prossima apertura.", errPickupOutside:"L'orario di ritiro deve cadere entro l'orario di apertura.",
     hourAria:"Ora di ritiro (0-23)", minuteAria:"Minuti di ritiro",
     searchPlaceholder:"Cerca una pizza o un ingrediente…", searchAria:"Cerca nel menu",
     catsAria:"Categorie del menu", cartTitle:"Il tuo ordine", cartAria:"Riepilogo ordine",
@@ -481,7 +481,7 @@ var STR = {
     nameHelp:"Helps the kitchen recognise you.",
     pickupName:"Name for pickup *", pickupPhone:"Phone *", phonePlaceholder:"Phone number",
     pickupTime:"Pickup time",
-    pickupTimeHelp:"First available pickup: {time} (at least 30 minutes from now).", nextDay:"next day", pickupTimeHelpNone:"No pickup times are left before closing.", businessOpen:"Open now", businessOpenSub:"We close at {time}.", businessClosed:"We are closed", businessClosedSub:"Next opening: {when}. You can browse the menu, but cannot add items or send orders.", businessClosedNoNext:"You can browse the menu, but cannot add items or send orders.", sendClosed:"We are closed", errBusinessClosed:"We are closed: ordering resumes at the next opening.", errPickupOutside:"Pickup time must fall within opening hours.",
+    pickupTimeHelp:"First available pickup: {time} (at least 30 minutes from now).", nextDay:"next day", pickupTimeHelpNone:"No pickup times are left before closing.", businessOpen:"Open now", businessOpenSub:"We close at {time}.", businessClosed:"We are closed", businessClosedSub:"Next opening: {when}. You can browse the menu, but cannot add items or send orders.", businessClosedNoNext:"You can browse the menu, but cannot add items or send orders.", businessClosedInfoSub:"Next opening: {when}.", sendClosed:"We are closed", errBusinessClosed:"We are closed: ordering resumes at the next opening.", errPickupOutside:"Pickup time must fall within opening hours.",
     hourAria:"Pickup hour (0-23)", minuteAria:"Pickup minutes",
     searchPlaceholder:"Search for a pizza or an ingredient…", searchAria:"Search the menu",
     catsAria:"Menu categories", cartTitle:"Your order", cartAria:"Order summary",
@@ -778,11 +778,13 @@ function formatNextOpening(st){
   var day=dt.toLocaleDateString(currentLang==="en"?"en-GB":"it-IT",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"});
   return day+" "+formatAbsMinutes(st.next);
 }
-function businessLine(service){
+function businessLine(service,isCurrent){
   var st=businessStatus(service); if(!st) return "";
   var label=t(service==="table"?"atTable":"takeaway").replace(/^\S+\s+/,"");
-  return label+": "+(st.open?t("businessOpen")+" · "+t("businessOpenSub",{time:formatPickupAbs(st.closes)})
-    :t("businessClosed")+(st.next!=null?" · "+t("businessClosedSub",{when:formatNextOpening(st)}):""));
+  if(st.open) return label+": "+t("businessOpen")+" · "+t("businessOpenSub",{time:formatPickupAbs(st.closes)});
+  /* Solo il servizio corrente mostra il blocco; l'altro è informativo. */
+  if(!isCurrent) return label+": "+t("businessClosed")+(st.next!=null?" · "+t("businessClosedInfoSub",{when:formatNextOpening(st)}):"");
+  return label+": "+t("businessClosed")+" · "+(st.next!=null?t("businessClosedSub",{when:formatNextOpening(st)}):t("businessClosedNoNext"));
 }
 function selectedServiceClosed(){
   /* Solo il servizio scelto dal cliente (tavolo oppure asporto):
@@ -811,8 +813,8 @@ function updateBusinessBanner(){
   note.classList.toggle("warn",!st.open);
   var selected=currentServiceType();
   var other=selected==="table"?"takeaway":"table";
-  $("businessNoteTitle").textContent=businessLine(selected);
-  $("businessNoteSub").textContent=businessLine(other);
+  $("businessNoteTitle").textContent=businessLine(selected,true);
+  $("businessNoteSub").textContent=businessLine(other,false);
   refreshQuantityButtons();
 }
 function loadBusinessHours(){

@@ -315,8 +315,8 @@ a.btn{text-decoration:none}
 .btn-cancel-changes:hover{border-color:var(--gold);background:var(--gold-soft);filter:brightness(.97)}
 .btn-del{color:var(--red)}
 @media(max-width:520px){.menu-fields{grid-template-columns:1fr}}
-.hours-grid{display:grid;gap:10px}.hours-row{display:grid;grid-template-columns:minmax(110px,1fr) auto minmax(120px,180px) minmax(120px,180px);gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
-.hours-row label{font-weight:800}.hours-open{display:flex;gap:8px;align-items:center;font-weight:700}.hours-open input{width:22px;height:22px}
+.hours-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hours-row{display:grid;grid-template-columns:minmax(92px,1fr) auto;grid-template-areas:"day state" "times times";gap:10px 14px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface2);min-width:0}
+.hours-row label{font-weight:800}.hours-day{grid-area:day}.hours-state{grid-area:state;display:grid;gap:6px}.hours-open,.hours-closed{display:flex;gap:8px;align-items:center;font-weight:700;cursor:pointer}.hours-state input{width:22px;height:22px;flex:none;margin:0}.hours-times{grid-area:times;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hours-times label{display:grid;gap:5px}
 .hours-row input[type="time"]{min-height:48px;width:100%;min-width:0;box-sizing:border-box;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .hours-row input[type="time"]:disabled{opacity:.45}.hours-status{font-weight:700;color:var(--muted)}
 /* Tendina servizio orari: pillola tonda come selettore lingua. */
@@ -329,7 +329,7 @@ a.btn{text-decoration:none}
 .hours-service-menu button:hover,.hours-service-menu button:focus-visible{background:var(--surface2);outline:none}
 .hours-service-menu button[aria-selected="true"]{background:var(--red-soft)}
 .hours-service-menu .check{margin-left:auto;color:var(--red);font-weight:700}
-@media(max-width:760px){.hours-row{grid-template-columns:1fr auto}.hours-row input[type="time"]{min-height:54px}}
+@media(max-width:760px){.hours-grid{grid-template-columns:1fr}.hours-row input[type="time"]{min-height:54px}}
 @media print{.topbar,.toast,.login-shell,.section-nav,.report-presets,.report-controls,.report-status .btn,.report-mode,.report-arrow,.panel-menu,.panel-head .btn{display:none!important}.panel{box-shadow:none}.report-cards{overflow:visible;flex-wrap:wrap}.report-card{flex:1 1 300px}}
 
 /* Leggibilità mobile: testo e controlli più grandi, header a capo e
@@ -724,7 +724,7 @@ var STR = {
     connConnected:function(time){ return "Collegato a Supabase" + (time ? " · aggiornato alle " + time : ""); },
     connFailed:"Connessione a Supabase non riuscita · riprova caricando i dati",
     sectionsNavAria:"Sezioni area manageriale",
-    salesTitle:"Riepilogo vendite", hoursTitle:"Orari di apertura", hoursTable:"Servizio al tavolo", hoursTakeaway:"Asporto", hoursServiceAria:"Servizio", hoursSub:"Giorni e orari in cui accetti ordini al tavolo e da asporto", hoursOpen:"Aperto", hoursOpens:"Apertura", hoursCloses:"Chiusura", hoursSave:"Salva orari", hoursSaving:"Salvataggio…", hoursSaved:"Orari salvati", hoursLoading:"Caricamento orari…", hoursFailed:function(e){return "Orari non caricati: "+e;}, hoursHint:"Se la chiusura è prima o uguale all’apertura, è il giorno dopo: per esempio 18:00–02:00. 00:00–00:00 significa aperto 24 ore.", day_1:"Lunedì",day_2:"Martedì",day_3:"Mercoledì",day_4:"Giovedì",day_5:"Venerdì",day_6:"Sabato",day_7:"Domenica", salesSub:"Ordini creati nel periodo selezionato e completati, anche successivamente",
+    salesTitle:"Riepilogo vendite", hoursTitle:"Orari di apertura", hoursTable:"Servizio al tavolo", hoursTakeaway:"Asporto", hoursServiceAria:"Servizio", hoursSub:"Giorni e orari in cui accetti ordini al tavolo e da asporto", hoursOpen:"Aperto", hoursClosed:"Chiuso", hoursOpens:"Apertura", hoursCloses:"Chiusura", hoursSave:"Salva orari", hoursSaving:"Salvataggio…", hoursSaved:"Orari salvati", hoursLoading:"Caricamento orari…", hoursFailed:function(e){return "Orari non caricati: "+e;}, hoursHint:"Se la chiusura è prima o uguale all’apertura, è il giorno dopo: per esempio 18:00–02:00. 00:00–00:00 significa aperto 24 ore.", day_1:"Lunedì",day_2:"Martedì",day_3:"Mercoledì",day_4:"Giovedì",day_5:"Venerdì",day_6:"Sabato",day_7:"Domenica", salesSub:"Ordini creati nel periodo selezionato e completati, anche successivamente",
     loginCheckingRole:"Verifica del ruolo…",
     ownerOnly:"Accesso riservato al proprietario",
     roleCheckFailed:function(err){ return "Non riesco a verificare il ruolo nella tabella profiles (" + err + "): accesso a Manage negato e sessione chiusa. Controlla tabella e policy, poi riprova."; },
@@ -828,7 +828,7 @@ var STR = {
     connConnected:function(time){ return "Connected to Supabase" + (time ? " · updated at " + time : ""); },
     connFailed:"Connection to Supabase failed · retry loading the data",
     sectionsNavAria:"Management area sections",
-    salesTitle:"Sales summary", hoursTitle:"Opening hours", hoursTable:"Table service", hoursTakeaway:"Takeaway", hoursServiceAria:"Service", hoursSub:"Days and times when you accept table and takeaway orders", hoursOpen:"Open", hoursOpens:"Opens", hoursCloses:"Closes", hoursSave:"Save hours", hoursSaving:"Saving…", hoursSaved:"Hours saved", hoursLoading:"Loading hours…", hoursFailed:function(e){return "Hours not loaded: "+e;}, hoursHint:"If closing is before or equal to opening, it is the next day: for example 18:00–02:00. 00:00–00:00 means open 24 hours.", day_1:"Monday",day_2:"Tuesday",day_3:"Wednesday",day_4:"Thursday",day_5:"Friday",day_6:"Saturday",day_7:"Sunday", salesSub:"Orders created in the selected period and completed, even afterwards",
+    salesTitle:"Sales summary", hoursTitle:"Opening hours", hoursTable:"Table service", hoursTakeaway:"Takeaway", hoursServiceAria:"Service", hoursSub:"Days and times when you accept table and takeaway orders", hoursOpen:"Open", hoursClosed:"Closed", hoursOpens:"Opens", hoursCloses:"Closes", hoursSave:"Save hours", hoursSaving:"Saving…", hoursSaved:"Hours saved", hoursLoading:"Loading hours…", hoursFailed:function(e){return "Hours not loaded: "+e;}, hoursHint:"If closing is before or equal to opening, it is the next day: for example 18:00–02:00. 00:00–00:00 means open 24 hours.", day_1:"Monday",day_2:"Tuesday",day_3:"Wednesday",day_4:"Thursday",day_5:"Friday",day_6:"Saturday",day_7:"Sunday", salesSub:"Orders created in the selected period and completed, even afterwards",
     loginCheckingRole:"Checking your role…",
     ownerOnly:"Owner-only access",
     roleCheckFailed:function(err){ return "Could not verify your role in the profiles table (" + err + "): Manage access denied and session closed. Check the table and its policies, then try again."; },
@@ -2533,18 +2533,22 @@ function renderBusinessHours(){
   var grid=$("hoursGrid");
   if(!businessHoursRows){ grid.innerHTML=""; return; }
   grid.innerHTML=businessHoursRows.filter(function(r){return r.service_type===hoursService;}).sort(function(a,b){return a.weekday-b.weekday;}).map(function(r){
-    return '<div class="hours-row" data-weekday="'+r.weekday+'" data-service="'+r.service_type+'"><label>'+esc(t("day_"+r.weekday))+'</label>'
-      +'<label class="hours-open"><input type="checkbox" data-hours-open '+(r.is_open?'checked':'')+'>'+esc(t("hoursOpen"))+'</label>'
-      +'<label>'+esc(t("hoursOpens"))+'<input type="time" data-hours-opens value="'+esc(String(r.opens_at).slice(0,5))+'" '+(r.is_open?'':'disabled')+'></label>'
-      +'<label>'+esc(t("hoursCloses"))+'<input type="time" data-hours-closes value="'+esc(String(r.closes_at).slice(0,5))+'" '+(r.is_open?'':'disabled')+'></label></div>';
+    return '<div class="hours-row" data-weekday="'+r.weekday+'" data-service="'+r.service_type+'"><label class="hours-day">'+esc(t("day_"+r.weekday))+'</label>'
+      +'<div class="hours-state"><label class="hours-open"><input type="checkbox" data-hours-open '+(r.is_open?'checked':'')+'>'+esc(t("hoursOpen"))+'</label>'
+      +'<label class="hours-closed"><input type="checkbox" data-hours-closed '+(r.is_open?'':'checked')+'>'+esc(t("hoursClosed"))+'</label></div>'
+      +'<div class="hours-times"><label>'+esc(t("hoursOpens"))+'<input type="time" data-hours-opens value="'+esc(String(r.opens_at).slice(0,5))+'" '+(r.is_open?'':'disabled')+'></label>'
+      +'<label>'+esc(t("hoursCloses"))+'<input type="time" data-hours-closes value="'+esc(String(r.closes_at).slice(0,5))+'" '+(r.is_open?'':'disabled')+'></label></div></div>';
   }).join("");
   Array.prototype.forEach.call(grid.querySelectorAll(".hours-row input"),function(input){
     input.addEventListener("input",syncBusinessHoursDraft);
     input.addEventListener("change",function(){
       var row=input.closest(".hours-row");
-      if(input.hasAttribute("data-hours-open")){
-        row.querySelector("[data-hours-opens]").disabled=!input.checked;
-        row.querySelector("[data-hours-closes]").disabled=!input.checked;
+      if(input.hasAttribute("data-hours-open")||input.hasAttribute("data-hours-closed")){
+        var isOpen=input.hasAttribute("data-hours-open")?input.checked:!input.checked;
+        row.querySelector("[data-hours-open]").checked=isOpen;
+        row.querySelector("[data-hours-closed]").checked=!isOpen;
+        row.querySelector("[data-hours-opens]").disabled=!isOpen;
+        row.querySelector("[data-hours-closes]").disabled=!isOpen;
       }
       syncBusinessHoursDraft();
     });
