@@ -317,8 +317,27 @@ a.btn{text-decoration:none}
 @media(max-width:520px){.menu-fields{grid-template-columns:1fr}}
 .hours-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hours-row{display:grid;grid-template-columns:minmax(92px,1fr) auto;grid-template-areas:"day state" "times times";gap:10px 14px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface2);min-width:0}
 .hours-row label{font-weight:800}.hours-day{grid-area:day}.hours-state{grid-area:state;display:grid;gap:6px}.hours-open,.hours-closed{display:flex;gap:8px;align-items:center;font-weight:700;cursor:pointer}.hours-state input{width:22px;height:22px;flex:none;margin:0}.hours-times{grid-area:times;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hours-times label{display:grid;gap:5px}
-.hours-row input[type="time"]{min-height:48px;width:100%;min-width:0;box-sizing:border-box;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
-.hours-row input[type="time"]:disabled{opacity:.45}.hours-status{font-weight:700;color:var(--muted)}
+.hours-status{font-weight:700;color:var(--muted)}
+/* Apertura/chiusura: UN solo controllo tondo HH:MM per orario,
+   con pannello ore/minuti; niente due selettori separati e niente
+   input time nativi (il cui pannello non è arrotondabile). */
+.hours-time-field{display:grid;gap:5px;min-width:0}.hours-time-field>span{font-weight:800}
+.hours-time-wrap{position:relative;min-width:0}
+.hours-time-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:9px 24px 9px 18px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;cursor:pointer;font:inherit;font-weight:700;text-align:center}
+.hours-time-btn:hover,.hours-time-btn[aria-expanded="true"]{border-color:var(--muted)}
+.hours-time-btn:disabled{opacity:.45;cursor:not-allowed}
+.hours-time-btn .time-clock-icon{width:18px;height:18px;color:var(--muted);flex:none}
+.hours-time-menu{position:absolute;left:0;top:calc(100% + 6px);z-index:70;width:min(248px,calc(100vw - 48px));background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.20);padding:6px}
+.hours-time-field:last-child .hours-time-menu{left:auto;right:0}
+.hours-time-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.hours-time-col{display:grid;align-content:start;gap:2px;min-width:0}
+.hours-time-col-title{font-size:.8rem;font-weight:800;color:var(--muted);padding:4px 10px;text-transform:capitalize;text-align:center}
+.hours-time-options{display:grid;gap:0;max-height:240px;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none}
+.hours-time-options::-webkit-scrollbar{display:none;width:0;height:0}
+.hours-time-options button{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:40px;background:transparent;border:0;border-radius:9px;padding:9px 10px;cursor:pointer;color:var(--ink);font:inherit;font-weight:600;text-align:center}
+.hours-time-options button:hover,.hours-time-options button:focus-visible{background:var(--surface2);outline:none}
+.hours-time-options button[aria-selected="true"]{background:var(--red-soft)}
+.hours-time-options .check{position:absolute;right:10px;color:var(--red);font-weight:700}
 /* Tendina servizio orari: pillola tonda come selettore lingua. */
 .hours-service{position:relative;max-width:360px;margin:0 0 14px}
 .hours-service-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:10px 24px 10px 18px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;cursor:pointer;font:inherit;font-weight:700;text-align:left}
@@ -329,7 +348,7 @@ a.btn{text-decoration:none}
 .hours-service-menu button:hover,.hours-service-menu button:focus-visible{background:var(--surface2);outline:none}
 .hours-service-menu button[aria-selected="true"]{background:var(--red-soft)}
 .hours-service-menu .check{margin-left:auto;color:var(--red);font-weight:700}
-@media(max-width:760px){.hours-grid{grid-template-columns:1fr}.hours-row input[type="time"]{min-height:54px}}
+@media(max-width:760px){.hours-grid{grid-template-columns:1fr}.hours-time-btn{min-height:54px}}
 @media print{.topbar,.toast,.login-shell,.section-nav,.report-presets,.report-controls,.report-status .btn,.report-mode,.report-arrow,.panel-menu,.panel-head .btn{display:none!important}.panel{box-shadow:none}.report-cards{overflow:visible;flex-wrap:wrap}.report-card{flex:1 1 300px}}
 
 /* Leggibilità mobile: testo e controlli più grandi, header a capo e
@@ -724,7 +743,7 @@ var STR = {
     connConnected:function(time){ return "Collegato a Supabase" + (time ? " · aggiornato alle " + time : ""); },
     connFailed:"Connessione a Supabase non riuscita · riprova caricando i dati",
     sectionsNavAria:"Sezioni area manageriale",
-    salesTitle:"Riepilogo vendite", hoursTitle:"Orari di apertura", hoursTable:"Servizio al tavolo", hoursTakeaway:"Asporto", hoursServiceAria:"Servizio", hoursSub:"Giorni e orari in cui accetti ordini al tavolo e da asporto", hoursOpen:"Aperto", hoursClosed:"Chiuso", hoursOpens:"Apertura", hoursCloses:"Chiusura", hoursSave:"Salva orari", hoursSaving:"Salvataggio…", hoursSaved:"Orari salvati", hoursLoading:"Caricamento orari…", hoursFailed:function(e){return "Orari non caricati: "+e;}, hoursHint:"Se la chiusura è prima o uguale all’apertura, è il giorno dopo: per esempio 18:00–02:00. 00:00–00:00 significa aperto 24 ore.", day_1:"Lunedì",day_2:"Martedì",day_3:"Mercoledì",day_4:"Giovedì",day_5:"Venerdì",day_6:"Sabato",day_7:"Domenica", salesSub:"Ordini creati nel periodo selezionato e completati, anche successivamente",
+    salesTitle:"Riepilogo vendite", hoursTitle:"Orari di apertura", hoursTable:"Servizio al tavolo", hoursTakeaway:"Asporto", hoursServiceAria:"Servizio", hoursSub:"Giorni e orari in cui accetti ordini al tavolo e da asporto", hoursOpen:"Aperto", hoursClosed:"Chiuso", hoursOpens:"Apertura", hoursCloses:"Chiusura", hoursHour:"ora", hoursMinute:"minuti", hoursSave:"Salva orari", hoursSaving:"Salvataggio…", hoursSaved:"Orari salvati", hoursLoading:"Caricamento orari…", hoursFailed:function(e){return "Orari non caricati: "+e;}, hoursHint:"Se la chiusura è prima o uguale all’apertura, è il giorno dopo: per esempio 18:00–02:00. 00:00–00:00 significa aperto 24 ore.", day_1:"Lunedì",day_2:"Martedì",day_3:"Mercoledì",day_4:"Giovedì",day_5:"Venerdì",day_6:"Sabato",day_7:"Domenica", salesSub:"Ordini creati nel periodo selezionato e completati, anche successivamente",
     loginCheckingRole:"Verifica del ruolo…",
     ownerOnly:"Accesso riservato al proprietario",
     roleCheckFailed:function(err){ return "Non riesco a verificare il ruolo nella tabella profiles (" + err + "): accesso a Manage negato e sessione chiusa. Controlla tabella e policy, poi riprova."; },
@@ -828,7 +847,7 @@ var STR = {
     connConnected:function(time){ return "Connected to Supabase" + (time ? " · updated at " + time : ""); },
     connFailed:"Connection to Supabase failed · retry loading the data",
     sectionsNavAria:"Management area sections",
-    salesTitle:"Sales summary", hoursTitle:"Opening hours", hoursTable:"Table service", hoursTakeaway:"Takeaway", hoursServiceAria:"Service", hoursSub:"Days and times when you accept table and takeaway orders", hoursOpen:"Open", hoursClosed:"Closed", hoursOpens:"Opens", hoursCloses:"Closes", hoursSave:"Save hours", hoursSaving:"Saving…", hoursSaved:"Hours saved", hoursLoading:"Loading hours…", hoursFailed:function(e){return "Hours not loaded: "+e;}, hoursHint:"If closing is before or equal to opening, it is the next day: for example 18:00–02:00. 00:00–00:00 means open 24 hours.", day_1:"Monday",day_2:"Tuesday",day_3:"Wednesday",day_4:"Thursday",day_5:"Friday",day_6:"Saturday",day_7:"Sunday", salesSub:"Orders created in the selected period and completed, even afterwards",
+    salesTitle:"Sales summary", hoursTitle:"Opening hours", hoursTable:"Table service", hoursTakeaway:"Takeaway", hoursServiceAria:"Service", hoursSub:"Days and times when you accept table and takeaway orders", hoursOpen:"Open", hoursClosed:"Closed", hoursOpens:"Opens", hoursCloses:"Closes", hoursHour:"hour", hoursMinute:"minutes", hoursSave:"Save hours", hoursSaving:"Saving…", hoursSaved:"Hours saved", hoursLoading:"Loading hours…", hoursFailed:function(e){return "Hours not loaded: "+e;}, hoursHint:"If closing is before or equal to opening, it is the next day: for example 18:00–02:00. 00:00–00:00 means open 24 hours.", day_1:"Monday",day_2:"Tuesday",day_3:"Wednesday",day_4:"Thursday",day_5:"Friday",day_6:"Saturday",day_7:"Sunday", salesSub:"Orders created in the selected period and completed, even afterwards",
     loginCheckingRole:"Checking your role…",
     ownerOnly:"Owner-only access",
     roleCheckFailed:function(err){ return "Could not verify your role in the profiles table (" + err + "): Manage access denied and session closed. Check the table and its policies, then try again."; },
@@ -2480,8 +2499,8 @@ function syncBusinessHoursDraft(){
     var r=businessHoursRows.filter(function(x){return x.service_type===row.dataset.service&&+x.weekday===+row.dataset.weekday;})[0];
     if(!r) return;
     r.is_open=row.querySelector("[data-hours-open]").checked;
-    r.opens_at=row.querySelector("[data-hours-opens]").value||r.opens_at||"11:00";
-    r.closes_at=row.querySelector("[data-hours-closes]").value||r.closes_at||"23:00";
+    r.opens_at=row.querySelector("[data-hours-opens]").dataset.value||r.opens_at||"11:00";
+    r.closes_at=row.querySelector("[data-hours-closes]").dataset.value||r.closes_at||"23:00";
   });
 }
 function updateHoursServiceLabels(){
@@ -2527,7 +2546,83 @@ $("hoursServiceMenu").addEventListener("keydown",function(e){
 });
 document.addEventListener("click",function(e){
   if(!$("hoursServiceWrap").contains(e.target)) closeHoursServiceMenu(false);
+  if(!e.target.closest||!e.target.closest(".hours-time-wrap")) closeHoursTimeMenus(null);
 });
+function hoursPad(n){ return (n<10?"0":"")+n; }
+function hoursTimeParts(value,fallback){
+  var m=/^(\d{1,2}):(\d{2})/.exec(String(value||""));
+  if(!m||+m[1]>23||+m[2]>59) m=/^(\d{1,2}):(\d{2})/.exec(fallback);
+  return {hour:hoursPad(+m[1]),minute:hoursPad(+m[2])};
+}
+function hoursTimeSelector(field,value,isOpen){
+  var parts=hoursTimeParts(value,field==="opens"?"11:00":"23:00");
+  var label=t(field==="opens"?"hoursOpens":"hoursCloses");
+  var current=parts.hour+":"+parts.minute;
+  return '<div class="hours-time-field"><span>'+esc(label)+'</span>'
+    +'<div class="hours-time-wrap" data-hours-'+field+' data-value="'+current+'" data-label="'+esc(label)+'">'
+    +'<button class="hours-time-btn" type="button" data-hours-time-btn aria-haspopup="true" aria-expanded="false" aria-label="'+esc(label+" "+current)+'" '+(isOpen?'':'disabled')+'><span>'+current+'</span><svg class="time-clock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>'
+    +'<div class="hours-time-menu" role="group" aria-label="'+esc(label)+'" hidden></div></div></div>';
+}
+function closeHoursTimeMenus(except){
+  Array.prototype.forEach.call(document.querySelectorAll(".hours-time-wrap"),function(wrap){
+    if(wrap===except) return;
+    var menu=wrap.querySelector(".hours-time-menu"),btn=wrap.querySelector("[data-hours-time-btn]");
+    if(menu) menu.hidden=true;
+    if(btn) btn.setAttribute("aria-expanded","false");
+  });
+}
+function populateHoursTimeMenu(wrap){
+  var btn=wrap.querySelector("[data-hours-time-btn]"),menu=wrap.querySelector(".hours-time-menu");
+  var parts=hoursTimeParts(wrap.dataset.value,"11:00");
+  function column(part,max,current,title){
+    var html='<div class="hours-time-col"><span class="hours-time-col-title">'+esc(title)+'</span>'
+      +'<div class="hours-time-options" data-hours-time-options="'+part+'" role="listbox" aria-label="'+esc(wrap.dataset.label+" "+title)+'">';
+    for(var i=0;i<=max;i++){
+      var value=hoursPad(i),selected=value===current;
+      html+='<button type="button" role="option" data-hours-time-option data-part="'+part+'" data-value="'+value+'" aria-selected="'+(selected?'true':'false')+'"><span>'+value+'</span><span class="check" aria-hidden="true">'+(selected?'✓':'')+'</span></button>';
+    }
+    return html+'</div></div>';
+  }
+  menu.innerHTML='<div class="hours-time-cols">'
+    +column("hour",23,parts.hour,t("hoursHour"))
+    +column("minute",59,parts.minute,t("hoursMinute"))+'</div>';
+  Array.prototype.forEach.call(menu.querySelectorAll("[data-hours-time-option]"),function(option){
+    option.addEventListener("click",function(){
+      var now=hoursTimeParts(wrap.dataset.value,"11:00");
+      if(option.dataset.part==="hour") now.hour=option.dataset.value;
+      else now.minute=option.dataset.value;
+      wrap.dataset.value=now.hour+":"+now.minute;
+      btn.querySelector("span").textContent=wrap.dataset.value;
+      btn.setAttribute("aria-label",wrap.dataset.label+" "+wrap.dataset.value);
+      Array.prototype.forEach.call(menu.querySelectorAll('[data-part="'+option.dataset.part+'"]'),function(o){
+        var selected=o===option;
+        o.setAttribute("aria-selected",selected?"true":"false");
+        o.querySelector(".check").textContent=selected?"✓":"";
+      });
+      syncBusinessHoursDraft();
+      if(option.dataset.part==="minute"){ closeHoursTimeMenus(null); btn.focus(); }
+      else option.focus();
+    });
+  });
+  menu.addEventListener("keydown",function(e){
+    var active=document.activeElement;
+    if(!active||!active.dataset||!active.dataset.part) return;
+    var box=menu.querySelector('[data-hours-time-options="'+active.dataset.part+'"]');
+    var opts=Array.prototype.slice.call(box.querySelectorAll("[data-hours-time-option]"));
+    var i=opts.indexOf(active);
+    if(e.key==="Escape"){closeHoursTimeMenus(null);btn.focus();}
+    else if(e.key==="ArrowDown"){e.preventDefault();(opts[i+1]||opts[0]).focus();}
+    else if(e.key==="ArrowUp"){e.preventDefault();(opts[i-1]||opts[opts.length-1]).focus();}
+    else if(e.key==="Home"){e.preventDefault();opts[0].focus();}
+    else if(e.key==="End"){e.preventDefault();opts[opts.length-1].focus();}
+    else if(e.key==="ArrowRight"||e.key==="ArrowLeft"){
+      e.preventDefault();
+      var other=menu.querySelector('[data-hours-time-options="'+(active.dataset.part==="hour"?"minute":"hour")+'"]');
+      var target=other.querySelector('[aria-selected="true"]')||other.querySelector("button");
+      if(target) target.focus();
+    }
+  });
+}
 function renderBusinessHours(){
   updateHoursServiceLabels();
   var grid=$("hoursGrid");
@@ -2536,21 +2631,37 @@ function renderBusinessHours(){
     return '<div class="hours-row" data-weekday="'+r.weekday+'" data-service="'+r.service_type+'"><label class="hours-day">'+esc(t("day_"+r.weekday))+'</label>'
       +'<div class="hours-state"><label class="hours-open"><input type="checkbox" data-hours-open '+(r.is_open?'checked':'')+'>'+esc(t("hoursOpen"))+'</label>'
       +'<label class="hours-closed"><input type="checkbox" data-hours-closed '+(r.is_open?'':'checked')+'>'+esc(t("hoursClosed"))+'</label></div>'
-      +'<div class="hours-times"><label>'+esc(t("hoursOpens"))+'<input type="time" data-hours-opens value="'+esc(String(r.opens_at).slice(0,5))+'" '+(r.is_open?'':'disabled')+'></label>'
-      +'<label>'+esc(t("hoursCloses"))+'<input type="time" data-hours-closes value="'+esc(String(r.closes_at).slice(0,5))+'" '+(r.is_open?'':'disabled')+'></label></div></div>';
+      +'<div class="hours-times">'+hoursTimeSelector("opens",r.opens_at,r.is_open)+hoursTimeSelector("closes",r.closes_at,r.is_open)+'</div></div>';
   }).join("");
-  Array.prototype.forEach.call(grid.querySelectorAll(".hours-row input"),function(input){
-    input.addEventListener("input",syncBusinessHoursDraft);
+  Array.prototype.forEach.call(grid.querySelectorAll(".hours-row input[type=checkbox]"),function(input){
     input.addEventListener("change",function(){
       var row=input.closest(".hours-row");
-      if(input.hasAttribute("data-hours-open")||input.hasAttribute("data-hours-closed")){
-        var isOpen=input.hasAttribute("data-hours-open")?input.checked:!input.checked;
-        row.querySelector("[data-hours-open]").checked=isOpen;
-        row.querySelector("[data-hours-closed]").checked=!isOpen;
-        row.querySelector("[data-hours-opens]").disabled=!isOpen;
-        row.querySelector("[data-hours-closes]").disabled=!isOpen;
-      }
+      var isOpen=input.hasAttribute("data-hours-open")?input.checked:!input.checked;
+      row.querySelector("[data-hours-open]").checked=isOpen;
+      row.querySelector("[data-hours-closed]").checked=!isOpen;
+      Array.prototype.forEach.call(row.querySelectorAll("[data-hours-time-btn]"),function(btn){btn.disabled=!isOpen;});
+      if(!isOpen) closeHoursTimeMenus(null);
       syncBusinessHoursDraft();
+    });
+  });
+  Array.prototype.forEach.call(grid.querySelectorAll("[data-hours-time-btn]"),function(btn){
+    btn.addEventListener("click",function(){
+      var wrap=btn.closest(".hours-time-wrap"),menu=wrap.querySelector(".hours-time-menu");
+      var opening=menu.hidden;
+      closeHoursTimeMenus(wrap);
+      if(!opening){closeHoursTimeMenus(null);return;}
+      populateHoursTimeMenu(wrap);
+      menu.hidden=false;
+      btn.setAttribute("aria-expanded","true");
+      Array.prototype.forEach.call(menu.querySelectorAll("[data-hours-time-options]"),function(box){
+        var selected=box.querySelector('[aria-selected="true"]');
+        if(selected) box.scrollTop=Math.max(0,selected.offsetTop-(box.clientHeight-selected.offsetHeight)/2);
+      });
+      var selected=menu.querySelector('[data-part="hour"][aria-selected="true"]');
+      if(selected) selected.focus({preventScroll:true});
+    });
+    btn.addEventListener("keydown",function(e){
+      if(e.key==="Escape") closeHoursTimeMenus(null);
     });
   });
 }

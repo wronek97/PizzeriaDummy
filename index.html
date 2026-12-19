@@ -12,7 +12,7 @@
 <style>
 :root{
   --bg:#fdfcf9; --surface:#ffffff; --surface2:#faf3e7; --ink:#211712; --muted:#6f5d4f;
-  --line:#e9dcc9; --red:#bf2418; --red-dark:#9c1a10; --red-ink:#ffffff;
+  --line:#e9dcc9; --red:#bf2418; --red-dark:#9c1a10; --red-soft:#fbe3de; --red-ink:#ffffff;
   --green:#2e6b3e; --green-soft:#e6f2e4; --gold:#e9a426; --gold-soft:#fdf0d3;
   --ok:#2e6b3e; --warn:#9a6200; --shadow:0 10px 30px rgba(90,45,10,.10);
   --display:"Bricolage Grotesque",system-ui,sans-serif;
@@ -21,7 +21,7 @@
 }
 @media (prefers-color-scheme:dark){
   :root{ --bg:#171210; --surface:#231b16; --surface2:#2b211a; --ink:#f6ecdd; --muted:#c2ab93;
-    --line:#3d2f24; --red:#e04a33; --red-dark:#c93a26; --red-ink:#ffffff;
+    --line:#3d2f24; --red:#e04a33; --red-dark:#c93a26; --red-soft:#40201a; --red-ink:#ffffff;
     --green:#7fc98f; --green-soft:#1e3322; --gold:#f0b64a; --gold-soft:#3a2c12;
     --ok:#7fc98f; --warn:#f0b64a; --shadow:0 10px 30px rgba(0,0,0,.35); }
 }
@@ -141,14 +141,29 @@ h2{font-family:var(--display);font-weight:800;font-size:clamp(1.5rem,4vw,2rem);m
 @media(min-width:560px){.fields.cols2{grid-template-columns:1fr 1fr}}
 label.f{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:.92rem}
 label.f small{font-weight:400;color:var(--muted)}
-input[type="text"],input[type="tel"],input[type="time"],input[type="url"],input[type="number"],select,textarea{
+input[type="text"],input[type="tel"],input[type="url"],input[type="number"],textarea{
   min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
 textarea{min-height:64px;resize:vertical}
 .f{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:.92rem}
 .f small{font-weight:400;color:var(--muted)}
-.time-select{display:flex;align-items:center;gap:8px}
-.time-select .ddwrap{flex:1}.time-select .ddbtn{justify-content:center;font-family:var(--mono);font-size:1.05rem;font-weight:600}.time-select .ddlabel{text-align:center}
-.time-sep{font-family:var(--mono);font-weight:700;font-size:1.1rem;color:var(--muted)}
+/* Ritiro: un solo controllo tondo HH:MM; il pannello ha due colonne
+   (ore e minuti 00-59), come le tendine tonde degli orari in manage. */
+.pickup-time-wrap{position:relative;min-width:0}
+.pickup-time-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:9px 24px 9px 18px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;cursor:pointer;font:inherit;font-weight:700;text-align:center}
+.pickup-time-btn:hover,.pickup-time-btn[aria-expanded="true"]{border-color:var(--muted)}
+.pickup-time-btn .pickup-time-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pickup-time-btn .time-clock-icon{width:18px;height:18px;color:var(--muted);flex:none}
+.pickup-time-menu{position:absolute;left:0;top:calc(100% + 6px);z-index:70;width:min(248px,calc(100vw - 48px));background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 28px rgba(90,45,10,.20);padding:6px}
+.pickup-time-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.pickup-time-col{display:grid;align-content:start;gap:2px;min-width:0}
+.pickup-time-col-title{font-size:.8rem;font-weight:800;color:var(--muted);padding:4px 10px;text-transform:capitalize;text-align:center}
+.pickup-time-options{display:grid;gap:0;max-height:240px;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none}
+.pickup-time-options::-webkit-scrollbar{display:none;width:0;height:0}
+.pickup-time-options button{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:40px;background:transparent;border:0;border-radius:9px;padding:9px 10px;cursor:pointer;color:var(--ink);font:inherit;font-weight:600;text-align:center}
+.pickup-time-options button:hover:not(:disabled),.pickup-time-options button:focus-visible{background:var(--surface2);outline:none}
+.pickup-time-options button[aria-selected="true"]{background:var(--gold-soft)}
+.pickup-time-options button:disabled{opacity:.38;cursor:default}
+.pickup-time-options .check{position:absolute;right:10px;color:var(--red);font-weight:700}
 .hint{font-size:.88rem;color:var(--muted);margin:10px 0 0}
 .hint b{color:var(--ink)}
 .lock-note{display:flex;gap:10px;align-items:flex-start;background:var(--green-soft);border:1px solid var(--green);border-radius:12px;padding:12px 14px;margin-bottom:16px;font-weight:700}
@@ -325,10 +340,14 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding:22px 0 8px}
               <input type="tel" id="pickupPhone" placeholder="Numero di telefono" autocomplete="tel" required aria-required="true">
             </label>
             <div class="f"><span id="pickupTimeLabel">Orario di ritiro</span>
-              <div class="time-select">
-                <div class="ddwrap" id="pickupHour"></div>
-                <span class="time-sep" aria-hidden="true">:</span>
-                <div class="ddwrap" id="pickupMinute"></div>
+              <div class="pickup-time-wrap" id="pickupTimeWrap">
+                <button type="button" class="pickup-time-btn" id="pickupTimeBtn" aria-haspopup="true" aria-expanded="false" aria-label="Orario di ritiro"><span class="pickup-time-value" id="pickupTimeValue">--:--</span><svg class="time-clock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+                <div class="pickup-time-menu" id="pickupTimeMenu" role="group" aria-label="Orario di ritiro" hidden>
+                  <div class="pickup-time-cols">
+                    <div class="pickup-time-col"><span class="pickup-time-col-title" id="pickupHourTitle">Ora</span><div class="pickup-time-options" id="pickupHourOptions" role="listbox" aria-label="Ora di ritiro (0-23)"></div></div>
+                    <div class="pickup-time-col"><span class="pickup-time-col-title" id="pickupMinuteTitle">Minuti</span><div class="pickup-time-options" id="pickupMinuteOptions" role="listbox" aria-label="Minuti di ritiro"></div></div>
+                  </div>
+                </div>
               </div>
               <small id="pickupTimeHelp">Primo ritiro disponibile: --:-- (almeno 30 minuti da ora).</small>
             </div>
@@ -415,7 +434,7 @@ var STR = {
     pickupName:"Nome per il ritiro *", pickupPhone:"Telefono *", phonePlaceholder:"Numero di telefono",
     pickupTime:"Orario di ritiro",
     pickupTimeHelp:"Primo ritiro disponibile: {time} (almeno 30 minuti da ora).", nextDay:"giorno dopo", pickupTimeHelpNone:"Non ci sono più orari di ritiro disponibili prima della chiusura.", businessOpen:"Aperto ora", businessOpenSub:"Chiudiamo alle {time}.", businessClosed:"Siamo chiusi", businessClosedSub:"Prossima apertura: {when}. Puoi consultare il menu, ma non aggiungere prodotti né inviare ordini.", businessClosedNoNext:"Puoi consultare il menu, ma non aggiungere prodotti né inviare ordini.", businessClosedInfoSub:"Prossima apertura: {when}.", sendClosed:"Siamo chiusi", errBusinessClosed:"Siamo chiusi: gli ordini riprendono alla prossima apertura.", errPickupOutside:"L'orario di ritiro deve cadere entro l'orario di apertura.",
-    hourAria:"Ora di ritiro (0-23)", minuteAria:"Minuti di ritiro",
+    hourAria:"Ora di ritiro (0-23)", minuteAria:"Minuti di ritiro", hourLabel:"Ora", minuteLabel:"Minuti",
     searchPlaceholder:"Cerca una pizza o un ingrediente…", searchAria:"Cerca nel menu",
     catsAria:"Categorie del menu", cartTitle:"Il tuo ordine", cartAria:"Riepilogo ordine",
     noteLabel:"Note per la cucina", notePlaceholder:"Allergie, cottura, ingredienti da togliere…",
@@ -482,7 +501,7 @@ var STR = {
     pickupName:"Name for pickup *", pickupPhone:"Phone *", phonePlaceholder:"Phone number",
     pickupTime:"Pickup time",
     pickupTimeHelp:"First available pickup: {time} (at least 30 minutes from now).", nextDay:"next day", pickupTimeHelpNone:"No pickup times are left before closing.", businessOpen:"Open now", businessOpenSub:"We close at {time}.", businessClosed:"We are closed", businessClosedSub:"Next opening: {when}. You can browse the menu, but cannot add items or send orders.", businessClosedNoNext:"You can browse the menu, but cannot add items or send orders.", businessClosedInfoSub:"Next opening: {when}.", sendClosed:"We are closed", errBusinessClosed:"We are closed: ordering resumes at the next opening.", errPickupOutside:"Pickup time must fall within opening hours.",
-    hourAria:"Pickup hour (0-23)", minuteAria:"Pickup minutes",
+    hourAria:"Pickup hour (0-23)", minuteAria:"Pickup minutes", hourLabel:"Hour", minuteLabel:"Minutes",
     searchPlaceholder:"Search for a pizza or an ingredient…", searchAria:"Search the menu",
     catsAria:"Menu categories", cartTitle:"Your order", cartAria:"Order summary",
     noteLabel:"Notes for the kitchen", notePlaceholder:"Allergies, cooking preferences, ingredients to leave out…",
@@ -823,7 +842,7 @@ function loadBusinessHours(){
   }).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
   .then(function(rows){
     if(Array.isArray(rows)&&rows.length){ businessHours={}; rows.forEach(function(r){ if((r.service_type==="table"||r.service_type==="takeaway")&&+r.weekday>=1&&+r.weekday<=7) businessHours[r.service_type+"_"+(+r.weekday)]=r; }); }
-    updateBusinessBanner(); refreshPickupOptions(true); renderCart();
+    updateBusinessBanner(); refreshPickupOptions(true,!pickupTouched); renderCart();
   }).catch(function(){});
 }
 
@@ -907,8 +926,8 @@ function makeDropdown(id, ariaLabel){
   btn.addEventListener("click",function(){
     if(api.disabled)return;
     var opening=menu.hidden;
-    Array.prototype.forEach.call(document.querySelectorAll(".ddmenu:not([hidden])"),function(m){m.hidden=true;});
-    Array.prototype.forEach.call(document.querySelectorAll(".ddbtn"),function(b){b.setAttribute("aria-expanded","false");});
+    Array.prototype.forEach.call(document.querySelectorAll(".ddmenu:not([hidden]),.pickup-time-menu:not([hidden])"),function(m){m.hidden=true;});
+    Array.prototype.forEach.call(document.querySelectorAll(".ddbtn,.pickup-time-btn"),function(b){b.setAttribute("aria-expanded","false");});
     menu.hidden=!opening; btn.setAttribute("aria-expanded",opening?"true":"false");
     if(opening){var sel=menu.querySelector('[aria-selected="true"]:not(:disabled)')||menu.querySelector('button:not(:disabled)');if(sel)sel.focus();}
   });
@@ -926,14 +945,125 @@ function makeDropdown(id, ariaLabel){
 var tableSelect = makeDropdown("tableSelect", t("tableNumber"));
 for(var i=1;i<=12;i++){ tableSelect.appendChild({value:i,textContent:t("table")+" "+i,disabled:false}); }
 
-/* Selettore orario di ritiro: solo formato 24 ore, quarti d'ora.
+/* Selettore orario di ritiro: solo formato 24 ore, minuti 00-59.
    Il primo ritiro possibile è almeno 30 minuti da ora (Europe/Rome),
-   arrotondato al quarto d'ora successivo; gli orari prima sono
+   arrotondato al minuto successivo; gli orari prima sono
    disabilitati. Il database ricontrolla la stessa regola. */
 function pad2(n){ return (n<10?"0":"")+n; }
-var hourSelect = makeDropdown("pickupHour", t("hourAria")), minuteSelect = makeDropdown("pickupMinute", t("minuteAria"));
-for(var h=0;h<24;h++){ hourSelect.appendChild({value:pad2(h),textContent:pad2(h),disabled:false}); }
-[0,15,30,45].forEach(function(m){ minuteSelect.appendChild({value:pad2(m),textContent:pad2(m),disabled:false}); });
+/* Un solo controllo tondo HH:MM: il pannello mostra ore e minuti
+   00-59 in due colonne. hourSelect/minuteSelect restano come
+   interfaccia interna (value/options/change) per il resto della pagina. */
+function makePickupTimeControl(){
+  var wrap=$("pickupTimeWrap"), btn=$("pickupTimeBtn"), menu=$("pickupTimeMenu"),
+      hourBox=$("pickupHourOptions"), minuteBox=$("pickupMinuteOptions"),
+      listeners={hour:[],minute:[]};
+  function partApi(part,values){
+    var api={options:values.map(function(v){return {value:pad2(v),textContent:pad2(v),disabled:false};}),_value:pad2(values[0])};
+    api.addEventListener=function(type,fn){ if(type==="change") listeners[part].push(fn); };
+    api.setAttribute=function(){ render(); };
+    api.focus=function(){ btn.focus(); };
+    api.render=render;
+    Object.defineProperty(api,"value",{get:function(){return api._value;},set:function(v){api._value=String(v);render();}});
+    return api;
+  }
+  var hour=partApi("hour",Array.apply(null,{length:24}).map(function(_,i){return i;}));
+  var minute=partApi("minute",Array.apply(null,{length:60}).map(function(_,i){return i;}));
+  function build(box,api,part){
+    api.options.forEach(function(o){
+      var b=document.createElement("button"); b.type="button"; b.setAttribute("role","option");
+      b.dataset.part=part; b.dataset.value=o.value;
+      var txt=document.createElement("span"); b.appendChild(txt);
+      var check=document.createElement("span"); check.className="check"; check.setAttribute("aria-hidden","true"); b.appendChild(check);
+      b.addEventListener("click",function(){
+        if(b.disabled) return;
+        if(part==="hour"){
+          hour._value=o.value;
+          var sel=(+o.value)*60+(+minute._value);
+          if(!(pickupCandidateValid(sel)||pickupCandidateValid(sel+1440))){
+            var first=Array.apply(null,{length:60}).map(function(_,i){return i;}).filter(function(m){
+              var c=(+o.value)*60+m; return pickupCandidateValid(c)||pickupCandidateValid(c+1440);
+            })[0];
+            if(first!=null) minute._value=pad2(first);
+          }
+          render();
+          listeners.hour.forEach(function(fn){fn({target:hour});});
+          b.focus();
+        }else{
+          minute._value=o.value;
+          render(); close(true);
+          listeners.minute.forEach(function(fn){fn({target:minute});});
+        }
+      });
+      box.appendChild(b); o._btn=b;
+    });
+  }
+  function renderPart(api){
+    api.options.forEach(function(o){
+      if(!o._btn) return;
+      var selected=String(o.value)===String(api._value);
+      o._btn.disabled=!!o.disabled;
+      o._btn.setAttribute("aria-selected",selected?"true":"false");
+      o._btn.children[0].textContent=o.textContent;
+      o._btn.children[1].textContent=selected?"✓":"";
+    });
+  }
+  function render(){
+    renderPart(hour); renderPart(minute);
+    var label=hour._value+":"+minute._value;
+    /* Non usare selectedPickupAbs() qui: durante la creazione del controllo
+       hourSelect/minuteSelect non sono ancora assegnati e bloccherebbe
+       l'intero script (menu compreso). Calcola dai valori locali. */
+    var sel=(+hour._value)*60+(+minute._value);
+    var abs=pickupCandidateValid(sel)?sel:(pickupCandidateValid(sel+1440)?sel+1440:sel);
+    if(abs>=1440) label+=" ("+t("nextDay")+")";
+    $("pickupTimeValue").textContent=label;
+    btn.setAttribute("aria-label",t("pickupTime")+" "+label);
+    menu.setAttribute("aria-label",t("pickupTime"));
+    $("pickupHourTitle").textContent=t("hourLabel");
+    $("pickupMinuteTitle").textContent=t("minuteLabel");
+    hourBox.setAttribute("aria-label",t("hourAria"));
+    minuteBox.setAttribute("aria-label",t("minuteAria"));
+  }
+  function close(refocus){ menu.hidden=true; btn.setAttribute("aria-expanded","false"); if(refocus) btn.focus(); }
+  build(hourBox,hour,"hour"); build(minuteBox,minute,"minute");
+  btn.addEventListener("click",function(){
+    var opening=menu.hidden;
+    Array.prototype.forEach.call(document.querySelectorAll(".ddmenu:not([hidden])"),function(m){m.hidden=true;});
+    Array.prototype.forEach.call(document.querySelectorAll(".ddbtn"),function(b){b.setAttribute("aria-expanded","false");});
+    menu.hidden=!opening; btn.setAttribute("aria-expanded",opening?"true":"false");
+    if(opening){
+      [hourBox,minuteBox].forEach(function(box){
+        var selected=box.querySelector('[aria-selected="true"]');
+        if(selected) box.scrollTop=Math.max(0,selected.offsetTop-(box.clientHeight-selected.offsetHeight)/2);
+      });
+      var sel=hourBox.querySelector('[aria-selected="true"]:not(:disabled)')||hourBox.querySelector("button:not(:disabled)");
+      if(sel) sel.focus({preventScroll:true});
+    }
+  });
+  menu.addEventListener("keydown",function(e){
+    var active=document.activeElement;
+    if(!active||!active.dataset||!active.dataset.part) return;
+    var box=active.dataset.part==="hour"?hourBox:minuteBox;
+    var opts=Array.prototype.slice.call(box.querySelectorAll("button:not(:disabled)"));
+    var i=opts.indexOf(active);
+    if(e.key==="Escape"){ close(true); }
+    else if(e.key==="ArrowDown"){ e.preventDefault(); (opts[i+1]||opts[0]).focus(); }
+    else if(e.key==="ArrowUp"){ e.preventDefault(); (opts[i-1]||opts[opts.length-1]).focus(); }
+    else if(e.key==="Home"){ e.preventDefault(); if(opts[0]) opts[0].focus(); }
+    else if(e.key==="End"){ e.preventDefault(); if(opts.length) opts[opts.length-1].focus(); }
+    else if(e.key==="ArrowRight"||e.key==="ArrowLeft"){
+      e.preventDefault();
+      var other=active.dataset.part==="hour"?minuteBox:hourBox;
+      var target=other.querySelector('[aria-selected="true"]:not(:disabled)')||other.querySelector("button:not(:disabled)");
+      if(target) target.focus();
+    }
+  });
+  document.addEventListener("click",function(e){ if(!wrap.contains(e.target)) close(false); });
+  render();
+  return {hour:hour,minute:minute};
+}
+var pickupTimeControl = makePickupTimeControl();
+var hourSelect = pickupTimeControl.hour, minuteSelect = pickupTimeControl.minute;
 function romeNowSeconds(){
   var parts = {};
   new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",hour12:false,
@@ -943,7 +1073,7 @@ function romeNowSeconds(){
     parseInt(parts.minute,10)*60 + parseInt(parts.second,10);
 }
 function earliestPickupMinutes(){
-  return Math.ceil((romeNowSeconds()+30*60)/900)*15;
+  return Math.ceil((romeNowSeconds()+30*60)/60);
 }
 function formatPickupMinutes(mins){ return pad2(Math.floor(mins/60)%24)+":"+pad2(mins%60); }
 function selectedPickupMinutes(){
@@ -971,14 +1101,15 @@ function firstPickupAbs(){
   var earliest=earliestPickupMinutes(), st=businessStatus("takeaway"), close=st&&st.open?st.closes:1440;
   return earliest<=close?earliest:null;
 }
-function refreshPickupOptions(adjust){
+var pickupTouched=false;
+function refreshPickupOptions(adjust,forceFirst){
   var first=firstPickupAbs(), changed=false;
-  if(adjust && first!=null && !selectedPickupValid()){
+  if(first!=null && (forceFirst || (adjust && !selectedPickupValid()))){
     hourSelect.value=pad2(Math.floor(first/60)%24); minuteSelect.value=pad2(first%60); changed=true;
   }
   Array.prototype.forEach.call(hourSelect.options,function(o){
     var today=false, tomorrow=false;
-    [0,15,30,45].forEach(function(m){
+    Array.apply(null,{length:60}).map(function(_,i){return i;}).forEach(function(m){
       var sel=(+o.value)*60+m;
       if(pickupCandidateValid(sel)) today=true;
       if(pickupCandidateValid(sel+1440)) tomorrow=true;
@@ -996,9 +1127,9 @@ function refreshPickupOptions(adjust){
   updateBusinessBanner();
   return changed;
 }
-refreshPickupOptions(true);
-hourSelect.addEventListener("change", function(){ refreshPickupOptions(true); });
-minuteSelect.addEventListener("change", function(){ refreshPickupOptions(true); });
+refreshPickupOptions(true,true);
+hourSelect.addEventListener("change", function(){ pickupTouched=true; refreshPickupOptions(true); });
+minuteSelect.addEventListener("change", function(){ pickupTouched=true; refreshPickupOptions(true); });
 setInterval(function(){
   refreshPickupOptions(true);
   updateBusinessBanner();
@@ -1127,7 +1258,7 @@ function restoreSavedCart(){
   if(lockedMode === "asporto" && /^\d{2}:\d{2}$/.test(data.pickupTime || "")){
     var parts = data.pickupTime.split(":");
     var hh = parseInt(parts[0],10), mm = parseInt(parts[1],10);
-    if(hh >= 0 && hh <= 23 && [0,15,30,45].indexOf(mm) !== -1){
+    if(hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59){
       var defaultHour = hourSelect.value, defaultMinute = minuteSelect.value;
       hourSelect.value = pad2(hh); minuteSelect.value = pad2(mm);
       var savedOffset = Number(data.pickupDayOffset);
