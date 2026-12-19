@@ -315,6 +315,11 @@ a.btn{text-decoration:none}
 .btn-cancel-changes:hover{border-color:var(--gold);background:var(--gold-soft);filter:brightness(.97)}
 .btn-del{color:var(--red)}
 @media(max-width:520px){.menu-fields{grid-template-columns:1fr}}
+.hours-grid{display:grid;gap:10px}.hours-row{display:grid;grid-template-columns:minmax(110px,1fr) auto minmax(120px,180px) minmax(120px,180px);gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
+.hours-row label{font-weight:800}.hours-open{display:flex;gap:8px;align-items:center;font-weight:700}.hours-open input{width:22px;height:22px}
+.hours-row input[type="time"]{min-height:48px;width:100%;min-width:0;box-sizing:border-box;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.hours-row input[type="time"]:disabled{opacity:.45}.hours-status{font-weight:700;color:var(--muted)}
+@media(max-width:760px){.hours-row{grid-template-columns:1fr auto}.hours-row input[type="time"]{min-height:54px}}
 @media print{.topbar,.toast,.login-shell,.section-nav,.report-presets,.report-controls,.report-status .btn,.report-mode,.report-arrow,.panel-menu,.panel-head .btn{display:none!important}.panel{box-shadow:none}.report-cards{overflow:visible;flex-wrap:wrap}.report-card{flex:1 1 300px}}
 
 /* Leggibilità mobile: testo e controlli più grandi, header a capo e
@@ -539,6 +544,7 @@ a.btn{text-decoration:none}
 
   <nav class="section-nav" id="sectionNav" aria-label="Sezioni area manageriale">
     <a href="#sezione-vendite"><span class="panel-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21.5" fill="#2e6b3e"/><circle cx="24" cy="24" r="21.5" fill="none" stroke="#1e4d2a" stroke-width="1.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#f0b64a" stroke-width="2.4" stroke-dasharray="3.1 3.5" stroke-linecap="round"/><text x="24" y="32" text-anchor="middle" font-family="'Bricolage Grotesque',sans-serif" font-size="22" font-weight="800" fill="#ffffff">€</text></svg></span><span id="navSales">Riepilogo vendite</span></a>
+    <a href="#hoursSection"><span class="panel-icon" aria-hidden="true">🕒</span><span id="navHours">Orari di apertura</span></a>
     <a href="#menuSection"><span class="panel-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M12 4.5h20.5L42 14v27.5a2.5 2.5 0 0 1-2.5 2.5H12A2.5 2.5 0 0 1 9.5 41.5v-34A2.5 2.5 0 0 1 12 4.5Z" fill="#2563a8"/><path d="M12 4.5h20.5L42 14v27.5a2.5 2.5 0 0 1-2.5 2.5H12A2.5 2.5 0 0 1 9.5 41.5v-34A2.5 2.5 0 0 1 12 4.5Z" fill="none" stroke="#174a7d" stroke-width="1.6"/><rect x="17" y="4.5" width="17" height="13.5" fill="#d8dee6"/><rect x="27.5" y="7.5" width="4.6" height="10.5" rx="1" fill="#211712"/><rect x="15" y="23.5" width="21.5" height="16" rx="2" fill="#fdf3e3"/><path d="M18.5 28.5h9M18.5 32.5h9M18.5 36.5h6" stroke="#8fa9c4" stroke-width="2.2" stroke-linecap="round"/><g transform="rotate(38 35 34)"><rect x="32.4" y="21" width="5.2" height="13.5" rx="1" fill="#e04a33"/><rect x="32.4" y="21" width="5.2" height="3" fill="#f0b64a"/><path d="M32.4 34.5h5.2L35 40.5Z" fill="#f6c453"/><path d="M34 38.3h2L35 40.5Z" fill="#211712"/></g></svg></span><span id="navMenu">Aggiornamento menù</span></a>
   </nav>
 
@@ -619,6 +625,22 @@ a.btn{text-decoration:none}
     </div>
   </section>
 
+  <section class="panel" id="hoursSection" aria-labelledby="hoursTitle">
+    <div class="panel-head">
+      <span class="panel-icon" aria-hidden="true">🕒</span>
+      <div class="panel-head-text">
+        <h2 id="hoursTitle">Orari di apertura</h2>
+        <p class="panel-sub" id="hoursSub">Giorni e orari in cui accetti ordini al tavolo e da asporto</p>
+      </div>
+    </div>
+    <div class="panel-body">
+      <p class="hours-status" id="hoursStatus" role="status" aria-live="polite"></p>
+      <h3 id="hoursTableTitle">Servizio al tavolo</h3><div class="hours-grid" id="hoursGridTable"></div><h3 id="hoursTakeawayTitle">Asporto</h3><div class="hours-grid" id="hoursGridTakeaway"></div>
+      <p id="hoursHint">Se la chiusura è prima o uguale all’apertura, è il giorno dopo: per esempio 18:00–02:00. 00:00–00:00 significa aperto 24 ore.</p>
+      <button class="btn btn-save" type="button" id="hoursSave">Salva orari</button>
+    </div>
+  </section>
+
   <section class="panel panel-menu" id="menuSection" aria-labelledby="menuTitle">
     <div class="panel-head">
       <span class="panel-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M12 4.5h20.5L42 14v27.5a2.5 2.5 0 0 1-2.5 2.5H12A2.5 2.5 0 0 1 9.5 41.5v-34A2.5 2.5 0 0 1 12 4.5Z" fill="#2563a8"/><path d="M12 4.5h20.5L42 14v27.5a2.5 2.5 0 0 1-2.5 2.5H12A2.5 2.5 0 0 1 9.5 41.5v-34A2.5 2.5 0 0 1 12 4.5Z" fill="none" stroke="#174a7d" stroke-width="1.6"/><rect x="17" y="4.5" width="17" height="13.5" fill="#d8dee6"/><rect x="27.5" y="7.5" width="4.6" height="10.5" rx="1" fill="#211712"/><rect x="15" y="23.5" width="21.5" height="16" rx="2" fill="#fdf3e3"/><path d="M18.5 28.5h9M18.5 32.5h9M18.5 36.5h6" stroke="#8fa9c4" stroke-width="2.2" stroke-linecap="round"/><g transform="rotate(38 35 34)"><rect x="32.4" y="21" width="5.2" height="13.5" rx="1" fill="#e04a33"/><rect x="32.4" y="21" width="5.2" height="3" fill="#f0b64a"/><path d="M32.4 34.5h5.2L35 40.5Z" fill="#f6c453"/><path d="M34 38.3h2L35 40.5Z" fill="#211712"/></g></svg></span>
@@ -683,7 +705,7 @@ var STR = {
     connConnected:function(time){ return "Collegato a Supabase" + (time ? " · aggiornato alle " + time : ""); },
     connFailed:"Connessione a Supabase non riuscita · riprova caricando i dati",
     sectionsNavAria:"Sezioni area manageriale",
-    salesTitle:"Riepilogo vendite", salesSub:"Ordini creati nel periodo selezionato e completati, anche successivamente",
+    salesTitle:"Riepilogo vendite", hoursTitle:"Orari di apertura", hoursTable:"Servizio al tavolo", hoursTakeaway:"Asporto", hoursSub:"Giorni e orari in cui accetti ordini al tavolo e da asporto", hoursOpen:"Aperto", hoursOpens:"Apertura", hoursCloses:"Chiusura", hoursSave:"Salva orari", hoursSaving:"Salvataggio…", hoursSaved:"Orari salvati", hoursLoading:"Caricamento orari…", hoursFailed:function(e){return "Orari non caricati: "+e;}, hoursHint:"Se la chiusura è prima o uguale all’apertura, è il giorno dopo: per esempio 18:00–02:00. 00:00–00:00 significa aperto 24 ore.", day_1:"Lunedì",day_2:"Martedì",day_3:"Mercoledì",day_4:"Giovedì",day_5:"Venerdì",day_6:"Sabato",day_7:"Domenica", salesSub:"Ordini creati nel periodo selezionato e completati, anche successivamente",
     loginCheckingRole:"Verifica del ruolo…",
     ownerOnly:"Accesso riservato al proprietario",
     roleCheckFailed:function(err){ return "Non riesco a verificare il ruolo nella tabella profiles (" + err + "): accesso a Manage negato e sessione chiusa. Controlla tabella e policy, poi riprova."; },
@@ -708,7 +730,7 @@ var STR = {
     reportPageInfo:function(page,pages,start,end,total){ return "Pagina " + page + " di " + pages + " · " + start + "–" + end + " di " + total; },
     orderWord:"Ordine", tableWord:function(n){ return "Tavolo " + n; }, takeawayWord:"Asporto",
     statusCompleted:"Completato", statusCancelled:"Annullato",
-    customerWord:"Cliente", phoneWord:"Telefono", pickupWord:"Ritiro",
+    customerWord:"Cliente", phoneWord:"Telefono", pickupWord:"Ritiro", nextDay:"giorno dopo",
     createdWord:"Creato", acceptedWord:"Accettato", readyWord:"Pronto", deliveredWord:"Consegnato", completedWord:"Completato",
     notesWord:"Note", totalWord:"Totale", eachWord:"cad.",
     langAria:"Lingua", backAdmin:"← Area Riservata",
@@ -787,7 +809,7 @@ var STR = {
     connConnected:function(time){ return "Connected to Supabase" + (time ? " · updated at " + time : ""); },
     connFailed:"Connection to Supabase failed · retry loading the data",
     sectionsNavAria:"Management area sections",
-    salesTitle:"Sales summary", salesSub:"Orders created in the selected period and completed, even afterwards",
+    salesTitle:"Sales summary", hoursTitle:"Opening hours", hoursTable:"Table service", hoursTakeaway:"Takeaway", hoursSub:"Days and times when you accept table and takeaway orders", hoursOpen:"Open", hoursOpens:"Opens", hoursCloses:"Closes", hoursSave:"Save hours", hoursSaving:"Saving…", hoursSaved:"Hours saved", hoursLoading:"Loading hours…", hoursFailed:function(e){return "Hours not loaded: "+e;}, hoursHint:"If closing is before or equal to opening, it is the next day: for example 18:00–02:00. 00:00–00:00 means open 24 hours.", day_1:"Monday",day_2:"Tuesday",day_3:"Wednesday",day_4:"Thursday",day_5:"Friday",day_6:"Saturday",day_7:"Sunday", salesSub:"Orders created in the selected period and completed, even afterwards",
     loginCheckingRole:"Checking your role…",
     ownerOnly:"Owner-only access",
     roleCheckFailed:function(err){ return "Could not verify your role in the profiles table (" + err + "): Manage access denied and session closed. Check the table and its policies, then try again."; },
@@ -812,7 +834,7 @@ var STR = {
     reportPageInfo:function(page,pages,start,end,total){ return "Page " + page + " of " + pages + " · " + start + "–" + end + " of " + total; },
     orderWord:"Order", tableWord:function(n){ return "Table " + n; }, takeawayWord:"Takeaway",
     statusCompleted:"Completed", statusCancelled:"Cancelled",
-    customerWord:"Customer", phoneWord:"Phone", pickupWord:"Pickup",
+    customerWord:"Customer", phoneWord:"Phone", pickupWord:"Pickup", nextDay:"next day",
     createdWord:"Created", acceptedWord:"Accepted", readyWord:"Ready", deliveredWord:"Delivered", completedWord:"Completed",
     notesWord:"Notes", totalWord:"Total", eachWord:"each",
     langAria:"Language", backAdmin:"← Restricted area",
@@ -1026,7 +1048,7 @@ function reportOrderCard(o){
   var meta = [];
   if(o.name) meta.push(t("customerWord") + ": " + o.name);
   if(o.phone) meta.push(t("phoneWord") + ": " + o.phone);
-  if(o.takeaway && o.pickup) meta.push(t("pickupWord") + ": " + o.pickup);
+  if(o.takeaway && o.pickup) meta.push(t("pickupWord") + ": " + pickupDisplay(o));
   [["createdWord",o.createdAt],["acceptedWord",o.acceptedAt],["readyWord",o.readyAt],
    ["deliveredWord",o.deliveredAt],["completedWord",o.completedAt]].forEach(function(pair){
     if(pair[1]) meta.push(t(pair[0]) + ": " + reportDateTime(pair[1]));
@@ -1137,6 +1159,7 @@ function applyLanguage(){
   $("sectionNav").setAttribute("aria-label", t("sectionsNavAria"));
   $("navSales").textContent = t("salesTitle");
   $("navMenu").textContent = t("menuTitle");
+  $("navHours").textContent=t("hoursTitle"); $("hoursTitle").textContent=t("hoursTitle"); $("hoursSub").textContent=t("hoursSub"); $("hoursHint").textContent=t("hoursHint"); $("hoursSave").textContent=t("hoursSave"); $("hoursTableTitle").textContent=t("hoursTable"); $("hoursTakeawayTitle").textContent=t("hoursTakeaway"); renderBusinessHours();
   $("salesTitle").textContent = t("salesTitle");
   $("salesSub").textContent = t("salesSub");
   $("menuSub").textContent = t("menuSub");
@@ -1632,6 +1655,28 @@ function normalizeItems(raw){
   }
   return [];
 }
+function pickupDateTime(o){
+  if(o && o.pickupAt) return o.pickupAt;
+  if(!o || !o.pickup) return null;
+  var m=/^(\d{1,2})[:.](\d{2})/.exec(o.pickup);
+  if(!m) return null;
+  var hour=+m[1], minute=+m[2];
+  if(hour>23||minute>59) return null;
+  var dateStr=romeDateStr(o.createdAt||Date.now());
+  var ts=romeDateTimeMs(dateStr,hour,minute);
+  if(o.createdAt && ts<o.createdAt-6*3600000) ts=romeDateTimeMs(addDaysStr(dateStr,1),hour,minute);
+  return ts;
+}
+function pickupDisplay(o){
+  var ts=pickupDateTime(o);
+  if(!ts) return o.pickup;
+  var time=new Date(ts).toLocaleTimeString(locale(),{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Europe/Rome"});
+  if(o.createdAt && romeDateStr(ts)!==romeDateStr(o.createdAt)){
+    var day=new Date(ts).toLocaleDateString(locale(),{day:"numeric",month:"short",timeZone:"Europe/Rome"});
+    return time+" ("+t("nextDay")+", "+day+")";
+  }
+  return time;
+}
 function normalizeOrder(row){
   if(!row || row.id === undefined || row.id === null) return null;
   var type = String(row.type || "").trim().toLowerCase();
@@ -1641,6 +1686,7 @@ function normalizeOrder(row){
   var name = String(row.name || "").trim();
   var phone = String(row.phone || "").trim();
   var pickup = String(row.pickup_time || "").trim();
+  var pickupAt = Date.parse(row.pickup_at);
   var createdAt = Date.parse(row.created_at);
   var acceptedAt = Date.parse(row.accepted_at);
   var readyAt = Date.parse(row.prepared_at);
@@ -1656,6 +1702,7 @@ function normalizeOrder(row){
     name:name,
     phone:phone,
     pickup:pickup,
+    pickupAt:isFinite(pickupAt) ? pickupAt : null,
     status:normalizeStatus(row.status),
     createdAt:isFinite(createdAt) ? createdAt : null,
     acceptedAt:isFinite(acceptedAt) ? acceptedAt : null,
@@ -1778,6 +1825,7 @@ function showApp(){
   }
   if(needsReport) loadReport();
   if(needsMenu) loadMenu();
+  loadBusinessHours();
 }
 /* Logout forzato per chi non è proprietario: chiudiamo la sessione su
    Supabase (best effort) e la rimuoviamo in locale, così da Manage non
@@ -2377,6 +2425,49 @@ function sortMenuItems(){
     return a.name.localeCompare(b.name);
   });
 }
+
+var businessHoursRows=null;
+function renderBusinessHours(){
+  if(!businessHoursRows){ $("hoursGridTable").innerHTML=""; $("hoursGridTakeaway").innerHTML=""; return; }
+  ["table","takeaway"].forEach(function(service){
+    var grid=$(service==="table"?"hoursGridTable":"hoursGridTakeaway");
+    grid.innerHTML=businessHoursRows.filter(function(r){return r.service_type===service;}).map(function(r){
+      return '<div class="hours-row" data-weekday="'+r.weekday+'" data-service="'+service+'"><label>'+esc(t("day_"+r.weekday))+'</label>'
+        +'<label class="hours-open"><input type="checkbox" data-hours-open '+(r.is_open?'checked':'')+'>'+esc(t("hoursOpen"))+'</label>'
+        +'<label>'+esc(t("hoursOpens"))+'<input type="time" data-hours-opens value="'+esc(String(r.opens_at).slice(0,5))+'" '+(r.is_open?'':'disabled')+'></label>'
+        +'<label>'+esc(t("hoursCloses"))+'<input type="time" data-hours-closes value="'+esc(String(r.closes_at).slice(0,5))+'" '+(r.is_open?'':'disabled')+'></label></div>';
+    }).join("");
+    Array.prototype.forEach.call(grid.querySelectorAll("[data-hours-open]"),function(cb){
+      cb.addEventListener("change",function(){
+        var row=cb.closest(".hours-row");
+        row.querySelector("[data-hours-opens]").disabled=!cb.checked;
+        row.querySelector("[data-hours-closes]").disabled=!cb.checked;
+      });
+    });
+  });
+}
+function loadBusinessHours(){
+  if(!session||!ownerVerified) return;
+  $("hoursStatus").textContent=t("hoursLoading");
+  supabaseRequest(SUPABASE_URL+"/rest/v1/business_hours?select=weekday,service_type,is_open,opens_at,closes_at&order=service_type.asc,weekday.asc",{method:"GET"})
+   .then(function(rows){
+     businessHoursRows=Array.isArray(rows)&&rows.length===14?rows:["table","takeaway"].reduce(function(a,svc){return a.concat([1,2,3,4,5,6,7].map(function(d){return{weekday:d,service_type:svc,is_open:true,opens_at:"11:00",closes_at:"23:00"};}));},[]);
+     $("hoursStatus").textContent=""; renderBusinessHours();
+   }).catch(function(err){ $("hoursStatus").textContent=t("hoursFailed",friendlyError(err)); });
+}
+$("hoursSave").addEventListener("click",function(){
+  var rows=Array.prototype.map.call(document.querySelectorAll(".hours-row"),function(row){
+    return {weekday:+row.dataset.weekday,service_type:row.dataset.service,is_open:row.querySelector("[data-hours-open]").checked,
+      opens_at:row.querySelector("[data-hours-opens]").value||"11:00",
+      closes_at:row.querySelector("[data-hours-closes]").value||"23:00"};
+  });
+  $("hoursSave").disabled=true; $("hoursSave").textContent=t("hoursSaving");
+  supabaseRequest(SUPABASE_URL+"/rest/v1/rpc/save_business_hours",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({p_hours:rows})})
+   .then(function(){ businessHoursRows=rows; $("hoursStatus").textContent=t("hoursSaved"); toast(t("hoursSaved")); })
+   .catch(function(err){ $("hoursStatus").textContent=t("hoursFailed",friendlyError(err)); })
+   .then(function(){ $("hoursSave").disabled=false; $("hoursSave").textContent=t("hoursSave"); });
+});
+
 function loadMenu(){
   if(!session || !ownerVerified || menuInFlight) return Promise.resolve(false);
   var generation = authGeneration;

@@ -273,6 +273,11 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding:22px 0 8px}
           <div><span id="menuOnlyTitle">Stai ordinando da asporto</span><small id="menuOnlySub">Se sei al tavolo, inquadra il QR code sul tavolo.</small></div>
         </div>
 
+        <div class="lock-note warn" id="businessNote" role="status" hidden>
+          <span aria-hidden="true">🕒</span>
+          <div><span id="businessNoteTitle"></span><small id="businessNoteSub"></small></div>
+        </div>
+
         <div class="panel" id="orderPanel">
           <div class="mode-toggle" id="modeToggle" role="group" aria-label="Tipo di ordine">
             <button class="mode-btn" id="modeTavolo" aria-pressed="true"><span id="modeTavoloLabel">🪑 Al tavolo</span><small id="modeTavoloSub">servito al tuo tavolo</small></button>
@@ -396,7 +401,7 @@ var STR = {
     nameHelp:"Aiuta la cucina a riconoscervi.",
     pickupName:"Nome per il ritiro *", pickupPhone:"Telefono *", phonePlaceholder:"Numero di telefono",
     pickupTime:"Orario di ritiro",
-    pickupTimeHelp:"Primo ritiro disponibile: {time} (almeno 30 minuti da ora).", pickupTimeHelpNone:"Per oggi non ci sono più orari di ritiro disponibili: servono almeno 30 minuti.",
+    pickupTimeHelp:"Primo ritiro disponibile: {time} (almeno 30 minuti da ora).", nextDay:"giorno dopo", pickupTimeHelpNone:"Non ci sono più orari di ritiro disponibili prima della chiusura.", businessOpen:"Aperto ora", businessOpenSub:"Chiudiamo alle {time}.", businessClosed:"Siamo chiusi", businessClosedSub:"Prossima apertura: {when}. Puoi consultare il menu, ma non inviare ordini.", businessClosedNoNext:"Puoi consultare il menu, ma non inviare ordini.", sendClosed:"Siamo chiusi", errBusinessClosed:"Siamo chiusi: gli ordini riprendono alla prossima apertura.", errPickupOutside:"L'orario di ritiro deve cadere entro l'orario di apertura.",
     hourAria:"Ora di ritiro (0-23)", minuteAria:"Minuti di ritiro",
     searchPlaceholder:"Cerca una pizza o un ingrediente…", searchAria:"Cerca nel menu",
     catsAria:"Categorie del menu", cartTitle:"Il tuo ordine", cartAria:"Riepilogo ordine",
@@ -430,7 +435,7 @@ var STR = {
     errAddItem:"Aggiungi almeno una voce dal menu.",
     errPickupName:"Per l'asporto serve il nome per il ritiro.",
     errPickupPhone:"Per l'asporto serve il numero di telefono.",
-    errPickupTooSoon:"L'orario di ritiro deve essere almeno 30 minuti da ora: il primo disponibile è {time}.", errPickupNone:"Per oggi non ci sono più orari di ritiro disponibili: servono almeno 30 minuti.",
+    errPickupTooSoon:"L'orario di ritiro deve essere almeno 30 minuti da ora: il primo disponibile è {time}.", errPickupNone:"Non ci sono più orari di ritiro disponibili prima della chiusura.",
     toastQrOnly:"Per ordinare inquadra il QR code del tavolo oppure quello da asporto.",
     toastLocked:"Ordine già inviato: premi «Fai un altro ordine» per ordinarne un altro.",
     errNoId:"Ordine inviato, ma il database non ha restituito il numero d'ordine. Non reinviarlo: chiedi conferma in pizzeria.",
@@ -462,7 +467,7 @@ var STR = {
     nameHelp:"Helps the kitchen recognise you.",
     pickupName:"Name for pickup *", pickupPhone:"Phone *", phonePlaceholder:"Phone number",
     pickupTime:"Pickup time",
-    pickupTimeHelp:"First available pickup: {time} (at least 30 minutes from now).", pickupTimeHelpNone:"No pickup times are left today: at least 30 minutes are required.",
+    pickupTimeHelp:"First available pickup: {time} (at least 30 minutes from now).", nextDay:"next day", pickupTimeHelpNone:"No pickup times are left before closing.", businessOpen:"Open now", businessOpenSub:"We close at {time}.", businessClosed:"We are closed", businessClosedSub:"Next opening: {when}. You can browse the menu, but cannot send orders.", businessClosedNoNext:"You can browse the menu, but cannot send orders.", sendClosed:"We are closed", errBusinessClosed:"We are closed: ordering resumes at the next opening.", errPickupOutside:"Pickup time must fall within opening hours.",
     hourAria:"Pickup hour (0-23)", minuteAria:"Pickup minutes",
     searchPlaceholder:"Search for a pizza or an ingredient…", searchAria:"Search the menu",
     catsAria:"Menu categories", cartTitle:"Your order", cartAria:"Order summary",
@@ -496,7 +501,7 @@ var STR = {
     errAddItem:"Add at least one item from the menu.",
     errPickupName:"Takeaway orders need a name for pickup.",
     errPickupPhone:"Takeaway orders need a phone number.",
-    errPickupTooSoon:"Pickup must be at least 30 minutes from now: the first available time is {time}.", errPickupNone:"No pickup times are left today: at least 30 minutes are required.",
+    errPickupTooSoon:"Pickup must be at least 30 minutes from now: the first available time is {time}.", errPickupNone:"No pickup times are left before closing.",
     toastQrOnly:"To order, scan the table QR code or the takeaway one.",
     toastLocked:"Order already sent: press “Place another order” to order again.",
     errNoId:"Order sent, but the database did not return an order number. Do not send it again: please ask the pizzeria to confirm.",
@@ -687,6 +692,93 @@ var simulateDbOff = new URLSearchParams(window.location.search).get("db") === "o
 var SUPABASE_URL = "https://efemlxggdaakkgqmajuf.supabase.co";
 var SUPABASE_KEY = "sb_publishable_WC4Sbeyy7NM_GvdkhQhubw_b1lV6kxH";
 
+var businessHours = null;
+function timeToMinutes(v){ var p=String(v||"").slice(0,5).split(":"); return (+p[0])*60+(+p[1]); }
+function romeDateParts(){
+  var parts={};
+  new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false})
+   .formatToParts(new Date()).forEach(function(x){parts[x.type]=x.value;});
+  return {y:+parts.year,m:+parts.month,d:+parts.day,minutes:(+parts.hour%24)*60+(+parts.minute),seconds:+parts.second};
+}
+function businessIntervals(service){
+  if(!businessHours) return null;
+  var now=romeDateParts(), out=[];
+  for(var off=-1;off<=8;off++){
+    var dt=new Date(Date.UTC(now.y,now.m-1,now.d+off));
+    var wd=((dt.getUTCDay()+6)%7)+1;
+    var row=businessHours[service+"_"+wd];
+    if(!row||!row.is_open) continue;
+    var start=off*1440+timeToMinutes(row.opens_at), end=off*1440+timeToMinutes(row.closes_at);
+    if(timeToMinutes(row.closes_at)<=timeToMinutes(row.opens_at)) end+=1440;
+    out.push({start:start,end:end,date:dt});
+  }
+  return out;
+}
+function businessStatus(service){
+  service=service||(mode==="tavolo"?"table":"takeaway");
+  var iv=businessIntervals(service); if(!iv) return null;
+  var now=romeDateParts(), cur=now.minutes+now.seconds/60;
+  for(var i=0;i<iv.length;i++) if(cur>=iv[i].start&&cur<iv[i].end) return {open:true,closes:iv[i].end,interval:iv[i]};
+  for(var j=0;j<iv.length;j++) if(iv[j].start>cur) return {open:false,next:iv[j].start,nextDate:iv[j].date};
+  return {open:false,next:null};
+}
+function formatAbsMinutes(abs){
+  var mins=((Math.round(abs)%1440)+1440)%1440;
+  return pad2(Math.floor(mins/60))+":"+pad2(mins%60);
+}
+function pickupDateStrForAbs(abs){
+  var now=romeDateParts();
+  var dt=new Date(Date.UTC(now.y,now.m-1,now.d+Math.floor(abs/1440)));
+  return dt.toISOString().slice(0,10);
+}
+function pickupDateLabel(dateStr){
+  var p=String(dateStr||"").split("-");
+  if(p.length!==3) return "";
+  return new Date(Date.UTC(+p[0],+p[1]-1,+p[2]))
+    .toLocaleDateString(currentLang==="en"?"en-GB":"it-IT",{day:"numeric",month:"short",timeZone:"UTC"});
+}
+function formatPickupAbs(abs){
+  var label=formatAbsMinutes(abs);
+  if(abs>=1440) label+=" ("+t("nextDay")+", "+pickupDateLabel(pickupDateStrForAbs(abs))+")";
+  return label;
+}
+function formatStoredPickup(time,dateStr,dayOffset){
+  var label=String(time||"");
+  if(dayOffset>0) label+=" ("+t("nextDay")+(dateStr?", "+pickupDateLabel(dateStr):"")+")";
+  return label;
+}
+function formatNextOpening(st){
+  if(!st||st.next==null) return "";
+  var now=romeDateParts();
+  var dt=new Date(Date.UTC(now.y,now.m-1,now.d+Math.floor(st.next/1440)));
+  var day=dt.toLocaleDateString(currentLang==="en"?"en-GB":"it-IT",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"});
+  return day+" "+formatAbsMinutes(st.next);
+}
+function businessLine(service){
+  var st=businessStatus(service); if(!st) return "";
+  var label=t(service==="table"?"atTable":"takeaway").replace(/^\S+\s+/,"");
+  return label+": "+(st.open?t("businessOpen")+" · "+t("businessOpenSub",{time:formatPickupAbs(st.closes)})
+    :t("businessClosed")+(st.next!=null?" · "+t("businessClosedSub",{when:formatNextOpening(st)}):""));
+}
+function updateBusinessBanner(){
+  var note=$("businessNote"); if(!note) return;
+  var st=businessStatus();
+  if(!st){ note.hidden=true; return; }
+  note.hidden=false;
+  note.classList.toggle("warn",!st.open);
+  $("businessNoteTitle").textContent=businessLine("table");
+  $("businessNoteSub").textContent=businessLine("takeaway");
+}
+function loadBusinessHours(){
+  fetch(SUPABASE_URL+"/rest/v1/business_hours?select=weekday,service_type,is_open,opens_at,closes_at&order=weekday.asc",{
+    headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY}
+  }).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+  .then(function(rows){
+    if(Array.isArray(rows)&&rows.length){ businessHours={}; rows.forEach(function(r){businessHours[(r.service_type||"takeaway")+"_"+r.weekday]=r;}); }
+    updateBusinessBanner(); refreshPickupOptions(true); renderCart();
+  }).catch(function(){});
+}
+
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 /* Prezzi sempre in formato 0,00 €, in entrambe le lingue: parte intera
@@ -750,26 +842,49 @@ function selectedPickupMinutes(){
   return parseInt(hourSelect.value,10)*60 + parseInt(minuteSelect.value,10);
 }
 function pickupTimeText(){ return hourSelect.value + ":" + minuteSelect.value; }
-function pickupTimeTooSoon(){ return selectedPickupMinutes() < earliestPickupMinutes(); }
+function pickupCandidateValid(abs){
+  var st=businessStatus("takeaway");
+  var close=st&&st.open?st.closes:1440;
+  return abs>=earliestPickupMinutes() && abs<=close;
+}
+function selectedPickupAbs(){
+  var sel=selectedPickupMinutes();
+  if(pickupCandidateValid(sel)) return sel;
+  if(pickupCandidateValid(sel+1440)) return sel+1440;
+  return sel;
+}
+function selectedPickupValid(){
+  var sel=selectedPickupMinutes();
+  return pickupCandidateValid(sel)||pickupCandidateValid(sel+1440);
+}
+function pickupDisplayText(){ return formatPickupAbs(selectedPickupAbs()); }
+function pickupTimeTooSoon(){ return !selectedPickupValid(); }
+function firstPickupAbs(){
+  var earliest=earliestPickupMinutes(), st=businessStatus("takeaway"), close=st&&st.open?st.closes:1440;
+  return earliest<=close?earliest:null;
+}
 function refreshPickupOptions(adjust){
-  var earliest = earliestPickupMinutes();
-  var changed = false;
-  if(adjust && earliest < 1440 && selectedPickupMinutes() < earliest){
-    hourSelect.value = pad2(Math.floor(earliest/60));
-    minuteSelect.value = pad2(earliest%60);
-    changed = true;
+  var first=firstPickupAbs(), changed=false;
+  if(adjust && first!=null && !selectedPickupValid()){
+    hourSelect.value=pad2(Math.floor(first/60)%24); minuteSelect.value=pad2(first%60); changed=true;
   }
-  Array.prototype.forEach.call(hourSelect.options, function(o){
-    o.disabled = earliest >= 1440 || parseInt(o.value,10)*60+45 < earliest;
+  Array.prototype.forEach.call(hourSelect.options,function(o){
+    var today=false, tomorrow=false;
+    [0,15,30,45].forEach(function(m){
+      var sel=(+o.value)*60+m;
+      if(pickupCandidateValid(sel)) today=true;
+      if(pickupCandidateValid(sel+1440)) tomorrow=true;
+    });
+    o.disabled=!(today||tomorrow);
+    o.textContent=pad2(+o.value)+(tomorrow&&!today?" ("+t("nextDay")+")":"");
   });
-  var selectedHour = parseInt(hourSelect.value,10);
-  Array.prototype.forEach.call(minuteSelect.options, function(o){
-    o.disabled = earliest >= 1440 || selectedHour*60+parseInt(o.value,10) < earliest;
+  var sh=+hourSelect.value;
+  Array.prototype.forEach.call(minuteSelect.options,function(o){
+    var sel=sh*60+(+o.value); o.disabled=!(pickupCandidateValid(sel)||pickupCandidateValid(sel+1440));
   });
-  var help = $("pickupTimeHelp");
-  if(help) help.textContent = earliest >= 1440
-    ? t("pickupTimeHelpNone")
-    : t("pickupTimeHelp",{time:formatPickupMinutes(earliest)});
+  var help=$("pickupTimeHelp");
+  if(help) help.textContent=first==null?t("pickupTimeHelpNone"):t("pickupTimeHelp",{time:formatPickupAbs(first)});
+  updateBusinessBanner();
   return changed;
 }
 refreshPickupOptions(true);
@@ -866,6 +981,8 @@ function saveCart(){
     pickupName: $("pickupName").value,
     pickupPhone: $("pickupPhone").value,
     pickupTime: pickupTimeText(),
+    pickupDayOffset: Math.floor(selectedPickupAbs()/1440),
+    pickupDate: pickupDateStrForAbs(selectedPickupAbs()),
     note: $("orderNote").value
   };
   var hasFields = [data.tableName, data.pickupName, data.pickupPhone, data.note]
@@ -900,7 +1017,12 @@ function restoreSavedCart(){
     if(hh >= 0 && hh <= 23 && [0,15,30,45].indexOf(mm) !== -1){
       var defaultHour = hourSelect.value, defaultMinute = minuteSelect.value;
       hourSelect.value = pad2(hh); minuteSelect.value = pad2(mm);
-      if(pickupTimeTooSoon()){ hourSelect.value = defaultHour; minuteSelect.value = defaultMinute; }
+      var savedOffset = Number(data.pickupDayOffset);
+      var savedAbs = hh*60+mm+(savedOffset===1?1440:0);
+      var dateMatches = !data.pickupDate || data.pickupDate===pickupDateStrForAbs(savedAbs);
+      if(!dateMatches || !pickupCandidateValid(savedAbs)){
+        hourSelect.value = defaultHour; minuteSelect.value = defaultMinute;
+      }
       refreshPickupOptions(true);
     }
   }
@@ -1197,7 +1319,7 @@ function whoText(){
     return t("whoTable",{n:tableSelect.value}) + (n ? " · " + n : "");
   }
   var pn = $("pickupName").value.trim();
-  return t("whoTakeaway") + (pn ? " · " + pn : "") + " · " + t("pickupAt",{time:pickupTimeText()});
+  return t("whoTakeaway") + (pn ? " · " + pn : "") + " · " + t("pickupAt",{time:pickupDisplayText()});
 }
 function renderCart(){
   var entries = cartEntries();
@@ -1212,8 +1334,10 @@ function renderCart(){
   $("cartBarCount").textContent = !canOrder ? t("menuOnlyTitle") : (n===0 ? t("noItems") : (n===1 ? t("oneItem") : t("manyItems",{n:n})) + " · " + (mode==="tavolo" ? t("table")+" "+tableSelect.value : t("takeawayShort")));
   $("cartBarTotal").textContent = euro(cartTotal());
   $("cartBarBtn").disabled = !canOrder || n===0;
-  $("sendOrder").disabled = !canOrder || n===0 || sending || orderLocked;
-  $("sendOrder").textContent = !canOrder ? t("sendQrOnly")
+  var bst=businessStatus(), closed=!!(bst&&!bst.open);
+  $("sendOrder").disabled = !canOrder || closed || n===0 || sending || orderLocked;
+  $("sendOrder").textContent = closed ? t("sendClosed")
+    : !canOrder ? t("sendQrOnly")
     : sending ? t("sending")
     : orderLocked ? t("sendLocked")
     : t("sendOrder");
@@ -1231,6 +1355,7 @@ function showFormError(msg){
 
 $("sendOrder").addEventListener("click", function(){
   var err = $("formErr"); err.classList.remove("show");
+  var bst=businessStatus(); if(bst&&!bst.open){ showFormError(t("errBusinessClosed")); return; }
   if(!canOrder){ toast(t("toastQrOnly")); return; }
   if(orderLocked){ toast(t("toastLocked")); return; }
   if(sending) return;
@@ -1245,9 +1370,9 @@ $("sendOrder").addEventListener("click", function(){
   }
   refreshPickupOptions(false);
   if(mode==="asporto" && pickupTimeTooSoon()){
-    var earliest = earliestPickupMinutes();
-    showFormError(earliest >= 1440 ? t("errPickupNone")
-      : t("errPickupTooSoon",{time:formatPickupMinutes(earliest)}));
+    var earliest = firstPickupAbs();
+    showFormError(earliest == null ? t("errPickupNone")
+      : t("errPickupTooSoon",{time:formatPickupAbs(earliest)}));
     hourSelect.focus(); return;
   }
 
@@ -1257,6 +1382,10 @@ $("sendOrder").addEventListener("click", function(){
   var total = Number(cartTotal().toFixed(2));
   var dest = mode==="tavolo" ? "Tavolo "+tableSelect.value : "Asporto — "+$("pickupName").value.trim();
   var pickupAt = pickupTimeText();
+  var pickupAbs = selectedPickupAbs();
+  var pickupDayOffset = Math.floor(pickupAbs/1440);
+  var pickupDate = pickupDateStrForAbs(pickupAbs);
+  var pickupDisplay = formatStoredPickup(pickupAt,pickupDate,pickupDayOffset);
 
   /* Parametri per la funzione create_order nel database. I clienti non
      toccano più direttamente la tabella orders (niente inserimento né
@@ -1322,11 +1451,17 @@ $("sendOrder").addEventListener("click", function(){
           $("pickupPhone").focus();
           throw new Error(t("errPickupPhone"));
         }
+        if(String(detail).indexOf("BUSINESS_CLOSED") === 0){
+          loadBusinessHours(); throw new Error(t("errBusinessClosed"));
+        }
+        if(String(detail).indexOf("PICKUP_OUTSIDE_HOURS") === 0){
+          refreshPickupOptions(true); throw new Error(t("errPickupOutside"));
+        }
         if(String(detail).indexOf("PICKUP_TOO_SOON") === 0){
           refreshPickupOptions(true);
-          var earliestDb = earliestPickupMinutes();
-          throw new Error(earliestDb >= 1440 ? t("errPickupNone")
-            : t("errPickupTooSoon",{time:formatPickupMinutes(earliestDb)}));
+          var earliestDb = firstPickupAbs();
+          throw new Error(earliestDb == null ? t("errPickupNone")
+            : t("errPickupTooSoon",{time:formatAbsMinutes(earliestDb)}));
         }
         if(String(detail).indexOf("PRICE_CHANGED") === 0){
           loadMenuFromDatabase();
@@ -1351,7 +1486,7 @@ $("sendOrder").addEventListener("click", function(){
       status: "nuovo", example: false, dest: dest,
       detail: mode==="tavolo"
         ? (nome ? "Nome: "+nome : "")
-        : "Ritiro alle "+pickupAt + " · Tel. "+telefono,
+        : "Ritiro alle "+pickupDisplay + " · Tel. "+telefono,
       lines: entries.map(function(e){ return {id:e.item.id, qty:e.qty}; }),
       note: note || "", total: total
     };
@@ -1360,7 +1495,7 @@ $("sendOrder").addEventListener("click", function(){
     cart = {}; $("orderNote").value = "";
     cartPersistenceCleared = true; pendingSavedCartItems = []; clearSavedCart();
     orderLocked = true; // tasto ordine bloccato finché non si preme "Fai un altro ordine"
-    lastSuccess = {code:code, total:total, kind:mode, pickupAt:pickupAt,
+    lastSuccess = {code:code, total:total, kind:mode, pickupAt:pickupAt, pickupDate:pickupDate, pickupDayOffset:pickupDayOffset,
       table: mode==="tavolo" ? tableSelect.value : null,
       name: mode==="asporto" ? $("pickupName").value.trim() : ""};
     renderSuccess();
@@ -1385,7 +1520,7 @@ function renderSuccess(){
   var destText = lastSuccess.kind==="tavolo"
     ? t("table") + " " + lastSuccess.table
     : t("takeawayShort") + (lastSuccess.name ? " — " + lastSuccess.name : "");
-  var eta = lastSuccess.kind==="tavolo" ? t("etaTable") : t("etaTakeaway",{time:lastSuccess.pickupAt});
+  var eta = lastSuccess.kind==="tavolo" ? t("etaTable") : t("etaTakeaway",{time:formatStoredPickup(lastSuccess.pickupAt,lastSuccess.pickupDate,lastSuccess.pickupDayOffset)});
   var s = $("orderSuccess");
   s.innerHTML = "<h4>"+esc(t("successTitle"))+"</h4>"
     + "<p>"+esc(t("successIntro"))+" <span class='code'>"+esc(lastSuccess.code)+"</span> · "+esc(destText)+" · "+euro(lastSuccess.total)+"<br>"+esc(eta)+"</p>"
@@ -1503,6 +1638,8 @@ if(simulateDbOff){
   saveCart();
   if(cartRestoreNotice){ toast(t(cartRestoreNotice === "adjusted" ? "cartAdjusted" : "cartRestored")); cartRestoreNotice = null; }
 }else loadMenuFromDatabase();
+loadBusinessHours();
+setInterval(loadBusinessHours,60000);
 })();
 </script>
 </body>
