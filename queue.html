@@ -1420,8 +1420,8 @@ function formatBusinessWhen(iso,withDay){
   var ts=Date.parse(iso);
   var label=new Date(ts).toLocaleString(lang==="en"?"en-GB":"it-IT",{timeZone:"Europe/Rome",weekday:withDay?"long":undefined,day:withDay?"numeric":undefined,month:withDay?"long":undefined,hour:"2-digit",minute:"2-digit"});
   if(!withDay && romeDateStr(ts)!==romeDateStr(Date.now())){
-    var day=new Date(ts).toLocaleDateString(locale(),{day:"numeric",month:"short",timeZone:"Europe/Rome"});
-    label+=" ("+t("nextDay")+", "+day+")";
+    var day=new Date(ts).toLocaleDateString(locale(),{day:"numeric",month:"long",timeZone:"Europe/Rome"});
+    label+=" ("+day+")";
   }
   return label;
 }

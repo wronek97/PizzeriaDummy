@@ -154,6 +154,7 @@ input[aria-invalid="true"]{border-color:var(--red);box-shadow:0 0 0 1px var(--re
 .btn.primary{background:var(--red);border-color:var(--red);color:#fff;width:100%}
 .btn.primary:hover{background:var(--red-dark)}
 .btn.wide{width:100%}
+#tablesSaveBtn{margin-bottom:18px}
 .btn.small{min-height:44px;padding:8px 13px;font-size:.9rem;border-radius:10px}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .actions{display:grid;gap:10px;margin-top:18px}
@@ -412,13 +413,16 @@ body.print-mode .grid{grid-template-columns:1fr 1fr}
       </label>
 
       <div class="rowline">
-        <span class="lab"><span data-i18n="tables">Tavoli</span><small data-i18n="tablesHint">Seleziona quanti tavoli hai a disposizione</small></span>
+        <span class="lab"><span data-i18n="tables">Tavoli</span><small data-i18n="tablesHint">Viene generato un qr code per ogni tavolo</small></span>
         <span class="stepper">
           <button class="step-btn" id="tablesMinus" aria-label="Un tavolo in meno" data-i18n-aria="tablesMinus">−</button>
           <span class="qty" id="tablesQty" aria-label="Numero di tavoli" data-i18n-aria="tablesCount">5</span>
           <button class="step-btn plus" id="tablesPlus" aria-label="Un tavolo in più" data-i18n-aria="tablesPlus">+</button>
         </span>
       </div>
+
+      <p class="err" id="tablesStatus" role="status" aria-live="polite"></p>
+      <button class="btn wide" id="tablesSaveBtn" data-i18n="tablesSaveBtn" disabled>Salva numero tavoli</button>
 
       <div class="rowline">
         <span class="lab"><span data-i18n="takeawayQr">QR asporto</span><small data-i18n="takeawayHint">Da mettere al banco o in vetrina.</small></span>
@@ -449,12 +453,13 @@ body.print-mode .grid{grid-template-columns:1fr 1fr}
 <script>
 (function(){
 "use strict";
-var tables = 5, includeTakeaway = true, cards = [];
+var tables = 5, savedTables = 5, tablesLoaded = false, tablesSaving = false, tablesStatusKey = "", tablesStatusVars = null, includeTakeaway = true, cards = [];
 var ownerVerified = false; /* i cartellini si generano solo dopo la verifica del ruolo owner */
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 var toastTimer = null;
+var tablesStatusTimer = null;
 function toast(msg){
   var t = $("toast"); t.textContent = msg; t.classList.add("show");
   clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3000);
@@ -506,7 +511,12 @@ var STRINGS = {
     shopNameLabel: "Nome sul cartellino",
     shopNameHint: "Compare in alto su ogni QR stampato.",
     tables: "Tavoli",
-    tablesHint: "Seleziona quanti tavoli hai a disposizione",
+    tablesHint: "Viene generato un qr code per ogni tavolo",
+    tablesLoading: "Caricamento numero tavoli dal database…",
+    tablesSaving: "Salvataggio numero tavoli…",
+    tablesSaved: "Numero tavoli salvato",
+    tablesSaveBtn: "Salva numero tavoli",
+    tablesSaveFailed: "Numero tavoli non salvato: {detail}",
     tablesMinus: "Un tavolo in meno",
     tablesPlus: "Un tavolo in più",
     tablesCount: "Numero di tavoli",
@@ -577,7 +587,12 @@ var STRINGS = {
     shopNameLabel: "Name on the card",
     shopNameHint: "Shown at the top of every printed QR code.",
     tables: "Tables",
-    tablesHint: "Select how many tables you have available",
+    tablesHint: "A QR code is generated for each table",
+    tablesLoading: "Loading number of tables from the database…",
+    tablesSaving: "Saving number of tables…",
+    tablesSaved: "Number of tables saved",
+    tablesSaveBtn: "Save number of tables",
+    tablesSaveFailed: "Number of tables not saved: {detail}",
     tablesMinus: "One table fewer",
     tablesPlus: "One more table",
     tablesCount: "Number of tables",
@@ -725,8 +740,11 @@ function render(){
   var shop = $("shopName").value.trim() || "Pizzeria";
   $("brandName").textContent = shop;
   $("tablesQty").textContent = tables;
-  $("tablesMinus").disabled = tables <= 0;
-  $("tablesPlus").disabled = false;
+  $("tablesMinus").disabled = !tablesLoaded || tablesSaving || tables <= 0;
+  $("tablesPlus").disabled = !tablesLoaded || tablesSaving || tables >= 9999;
+  $("tablesSaveBtn").disabled = !tablesLoaded || tablesSaving || tables === savedTables;
+  var tablesStatus = $("tablesStatus");
+  if(tablesStatus){ tablesStatus.textContent = tablesStatusKey ? t(tablesStatusKey, tablesStatusVars) : ""; tablesStatus.classList.toggle("show", !!tablesStatusKey); }
   var tw = $("takeawayToggle");
   tw.setAttribute("aria-pressed", includeTakeaway ? "true" : "false");
   tw.textContent = includeTakeaway ? t("included") : t("excluded");
@@ -745,7 +763,7 @@ function render(){
     $("qrEmpty").textContent = t("qrEmpty"); $("qrEmpty").hidden = false; return; }
 
   cards = [];
-  for(var i=1;i<=tables;i++) cards.push({kind:"tavolo", n:i, title:t("tableTitle", {n:i}),
+  for(var i=1;i<=savedTables;i++) cards.push({kind:"tavolo", n:i, title:t("tableTitle", {n:i}),
     how:t("tableHow"), url:buildUrl("tavolo", i),
     file:(currentLang === "en" ? "qr-table-" : "qr-tavolo-") + i + ".png"});
   if(includeTakeaway) cards.push({kind:"asporto", n:0, title:t("takeawayTitle"),
@@ -905,8 +923,15 @@ $("qrGrid").addEventListener("click", function(e){
 });
 $("baseUrl").addEventListener("input", render);
 $("shopName").addEventListener("input", render);
-$("tablesMinus").addEventListener("click", function(){ if(tables>0){ tables--; render(); } });
-$("tablesPlus").addEventListener("click", function(){ tables++; render(); });
+function tablesDraftChanged(){
+  clearTimeout(tablesStatusTimer);
+  tablesStatusKey = "";
+  tablesStatusVars = null;
+  render();
+}
+$("tablesMinus").addEventListener("click", function(){ if(tablesLoaded && !tablesSaving && tables>0){ tables--; tablesDraftChanged(); } });
+$("tablesPlus").addEventListener("click", function(){ if(tablesLoaded && !tablesSaving && tables<9999){ tables++; tablesDraftChanged(); } });
+$("tablesSaveBtn").addEventListener("click", saveTableCount);
 $("takeawayToggle").addEventListener("click", function(){ includeTakeaway = !includeTakeaway; render(); });
 $("sheetBtn").addEventListener("click", downloadSheet);
 $("printBtn").addEventListener("click", function(){
@@ -1103,6 +1128,64 @@ function showLogin(messageKey, isError, errorVars){
   $("loginError").hidden = !loginErrorKey;
   if(!isError && messageKey) setLoginBusy(false, messageKey);
 }
+/* Numero tavoli nel database (business_settings): qr lo legge,
+   lo modifica e genera i cartellini su quel numero; manage vede
+   e modifica lo stesso valore. */
+function settingsRequest(path, options){
+  options = options || {};
+  options.headers = {"apikey":SUPABASE_KEY, "Authorization":"Bearer " + (session ? session.access_token : SUPABASE_KEY),
+                     "Content-Type":"application/json", "Accept":"application/json"};
+  return fetch(SUPABASE_URL + path, options).then(function(response){
+    return response.text().then(function(text){
+      var data = null;
+      try{ data = text ? JSON.parse(text) : null; }catch(e){ data = text; }
+      if(!response.ok){
+        var message = data && typeof data === "object" ? (data.message || data.details || data.hint || data.msg) : "";
+        throw new Error(message || ("Supabase ha risposto con errore " + response.status));
+      }
+      return data;
+    });
+  });
+}
+function loadTableCount(){
+  tablesLoaded = false; tablesStatusKey = "tablesLoading"; tablesStatusVars = null; render();
+  settingsRequest("/rest/v1/business_settings?select=table_count&id=eq.1", {method:"GET"})
+    .then(function(rows){
+      if(Array.isArray(rows) && rows.length && isFinite(+rows[0].table_count)){
+        tables = Math.max(0, Math.min(9999, Math.floor(+rows[0].table_count)));
+        savedTables = tables;
+      }
+      tablesLoaded = true; tablesStatusKey = ""; render();
+    }).catch(function(err){
+      tablesLoaded = false;
+      tablesStatusKey = "tablesSaveFailed";
+      tablesStatusVars = {detail: err && err.message ? err.message : t("errGeneric")};
+      render();
+    });
+}
+function saveTableCount(){
+  if(!ownerVerified || !tablesLoaded || tablesSaving || tables === savedTables) return;
+  var value = tables;
+  clearTimeout(tablesStatusTimer);
+  tablesSaving = true; tablesStatusKey = "tablesSaving"; tablesStatusVars = null; render();
+  settingsRequest("/rest/v1/rpc/save_table_count", {method:"POST", body:JSON.stringify({p_table_count:value})})
+    .then(function(result){
+      savedTables = isFinite(+result) ? Math.floor(+result) : value;
+      tables = savedTables;
+      tablesStatusKey = "tablesSaved"; tablesStatusVars = null;
+      clearTimeout(tablesStatusTimer);
+      tablesStatusTimer = setTimeout(function(){
+        if(tablesStatusKey === "tablesSaved"){
+          tablesStatusKey = "";
+          tablesStatusVars = null;
+          render();
+        }
+      }, 3000);
+    }).catch(function(err){
+      tablesStatusKey = "tablesSaveFailed";
+      tablesStatusVars = {detail: err && err.message ? err.message : t("errGeneric")};
+    }).then(function(){ tablesSaving = false; render(); });
+}
 function showApp(){
   ownerVerified = true;
   $("authLoadingView").hidden = true;
@@ -1114,6 +1197,7 @@ function showApp(){
   loginBusyState = false; loginStatusKey = ""; loginErrorKey = ""; loginErrorVars = null;
   $("logoutBtn").textContent = t("logout");
   render();
+  loadTableCount();
 }
 /* Logout forzato per chi non è proprietario: chiudiamo la sessione su
    Supabase (best effort) e la rimuoviamo in locale, così da questa

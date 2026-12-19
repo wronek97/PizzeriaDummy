@@ -348,6 +348,7 @@ a.btn{text-decoration:none}
 .hours-service-menu button:hover,.hours-service-menu button:focus-visible{background:var(--surface2);outline:none}
 .hours-service-menu button[aria-selected="true"]{background:var(--red-soft)}
 .hours-service-menu .check{margin-left:auto;color:var(--red);font-weight:700}
+.tables-control{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.tables-stepper{display:inline-flex;align-items:center;gap:12px}.tables-step-btn{width:48px;height:48px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:1.35rem;font-weight:700;cursor:pointer}.tables-step-btn:hover:not(:disabled){border-color:var(--gold)}.tables-step-btn:disabled{opacity:.38;cursor:default}.tables-qty{min-width:56px;text-align:center;font-size:1.5rem;font-weight:800}.tables-hint{color:var(--muted);margin:12px 0 0}.tables-status{min-height:1.4em;color:var(--muted);margin:10px 0 0}
 @media(max-width:760px){.hours-grid{grid-template-columns:1fr}.hours-time-btn{min-height:54px}}
 @media print{.topbar,.toast,.login-shell,.section-nav,.report-presets,.report-controls,.report-status .btn,.report-mode,.report-arrow,.panel-menu,.panel-head .btn{display:none!important}.panel{box-shadow:none}.report-cards{overflow:visible;flex-wrap:wrap}.report-card{flex:1 1 300px}}
 
@@ -574,6 +575,7 @@ a.btn{text-decoration:none}
   <nav class="section-nav" id="sectionNav" aria-label="Sezioni area manageriale">
     <a href="#sezione-vendite"><span class="panel-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21.5" fill="#2e6b3e"/><circle cx="24" cy="24" r="21.5" fill="none" stroke="#1e4d2a" stroke-width="1.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#f0b64a" stroke-width="2.4" stroke-dasharray="3.1 3.5" stroke-linecap="round"/><text x="24" y="32" text-anchor="middle" font-family="'Bricolage Grotesque',sans-serif" font-size="22" font-weight="800" fill="#ffffff">€</text></svg></span><span id="navSales">Riepilogo vendite</span></a>
     <a href="#hoursSection"><span class="panel-icon" aria-hidden="true">🕒</span><span id="navHours">Orari di apertura</span></a>
+    <a href="#tablesSection"><span class="panel-icon" aria-hidden="true">🪑</span><span id="navTables">Tavoli a disposizione</span></a>
     <a href="#menuSection"><span class="panel-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M12 4.5h20.5L42 14v27.5a2.5 2.5 0 0 1-2.5 2.5H12A2.5 2.5 0 0 1 9.5 41.5v-34A2.5 2.5 0 0 1 12 4.5Z" fill="#2563a8"/><path d="M12 4.5h20.5L42 14v27.5a2.5 2.5 0 0 1-2.5 2.5H12A2.5 2.5 0 0 1 9.5 41.5v-34A2.5 2.5 0 0 1 12 4.5Z" fill="none" stroke="#174a7d" stroke-width="1.6"/><rect x="17" y="4.5" width="17" height="13.5" fill="#d8dee6"/><rect x="27.5" y="7.5" width="4.6" height="10.5" rx="1" fill="#211712"/><rect x="15" y="23.5" width="21.5" height="16" rx="2" fill="#fdf3e3"/><path d="M18.5 28.5h9M18.5 32.5h9M18.5 36.5h6" stroke="#8fa9c4" stroke-width="2.2" stroke-linecap="round"/><g transform="rotate(38 35 34)"><rect x="32.4" y="21" width="5.2" height="13.5" rx="1" fill="#e04a33"/><rect x="32.4" y="21" width="5.2" height="3" fill="#f0b64a"/><path d="M32.4 34.5h5.2L35 40.5Z" fill="#f6c453"/><path d="M34 38.3h2L35 40.5Z" fill="#211712"/></g></svg></span><span id="navMenu">Aggiornamento menù</span></a>
   </nav>
 
@@ -679,6 +681,28 @@ a.btn{text-decoration:none}
     </div>
   </section>
 
+  <section class="panel" id="tablesSection" aria-labelledby="tablesTitle">
+    <div class="panel-head">
+      <span class="panel-icon" aria-hidden="true">🪑</span>
+      <div class="panel-head-text">
+        <h2 id="tablesTitle">Tavoli a disposizione</h2>
+        <p class="panel-sub" id="tablesSub">Numero massimo di tavoli a disposizione</p>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="tables-control">
+        <span class="tables-stepper">
+          <button class="tables-step-btn" type="button" id="tablesMinus" aria-label="Un tavolo in meno">−</button>
+          <span class="tables-qty" id="tablesQty" aria-label="Numero di tavoli">5</span>
+          <button class="tables-step-btn" type="button" id="tablesPlus" aria-label="Un tavolo in più">+</button>
+        </span>
+        <button class="btn btn-save" type="button" id="tablesSave">Salva numero tavoli</button>
+      </div>
+      <p class="tables-hint" id="tablesHint">Lo stesso numero si può modificare anche dalla pagina QR, che genera i cartellini su quel numero.</p>
+      <p class="tables-status" id="tablesStatus" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
   <section class="panel panel-menu" id="menuSection" aria-labelledby="menuTitle">
     <div class="panel-head">
       <span class="panel-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M12 4.5h20.5L42 14v27.5a2.5 2.5 0 0 1-2.5 2.5H12A2.5 2.5 0 0 1 9.5 41.5v-34A2.5 2.5 0 0 1 12 4.5Z" fill="#2563a8"/><path d="M12 4.5h20.5L42 14v27.5a2.5 2.5 0 0 1-2.5 2.5H12A2.5 2.5 0 0 1 9.5 41.5v-34A2.5 2.5 0 0 1 12 4.5Z" fill="none" stroke="#174a7d" stroke-width="1.6"/><rect x="17" y="4.5" width="17" height="13.5" fill="#d8dee6"/><rect x="27.5" y="7.5" width="4.6" height="10.5" rx="1" fill="#211712"/><rect x="15" y="23.5" width="21.5" height="16" rx="2" fill="#fdf3e3"/><path d="M18.5 28.5h9M18.5 32.5h9M18.5 36.5h6" stroke="#8fa9c4" stroke-width="2.2" stroke-linecap="round"/><g transform="rotate(38 35 34)"><rect x="32.4" y="21" width="5.2" height="13.5" rx="1" fill="#e04a33"/><rect x="32.4" y="21" width="5.2" height="3" fill="#f0b64a"/><path d="M32.4 34.5h5.2L35 40.5Z" fill="#f6c453"/><path d="M34 38.3h2L35 40.5Z" fill="#211712"/></g></svg></span>
@@ -743,7 +767,7 @@ var STR = {
     connConnected:function(time){ return "Collegato a Supabase" + (time ? " · aggiornato alle " + time : ""); },
     connFailed:"Connessione a Supabase non riuscita · riprova caricando i dati",
     sectionsNavAria:"Sezioni area manageriale",
-    salesTitle:"Riepilogo vendite", hoursTitle:"Orari di apertura", hoursTable:"Servizio al tavolo", hoursTakeaway:"Asporto", hoursServiceAria:"Servizio", hoursSub:"Giorni e orari in cui accetti ordini al tavolo e da asporto", hoursOpen:"Aperto", hoursClosed:"Chiuso", hoursOpens:"Apertura", hoursCloses:"Chiusura", hoursHour:"ora", hoursMinute:"minuti", hoursSave:"Salva orari", hoursSaving:"Salvataggio…", hoursSaved:"Orari salvati", hoursLoading:"Caricamento orari…", hoursFailed:function(e){return "Orari non caricati: "+e;}, hoursHint:"Se la chiusura è prima o uguale all’apertura, è il giorno dopo: per esempio 18:00–02:00. 00:00–00:00 significa aperto 24 ore.", day_1:"Lunedì",day_2:"Martedì",day_3:"Mercoledì",day_4:"Giovedì",day_5:"Venerdì",day_6:"Sabato",day_7:"Domenica", salesSub:"Ordini creati nel periodo selezionato e completati, anche successivamente",
+    salesTitle:"Riepilogo vendite", hoursTitle:"Orari di apertura", hoursTable:"Servizio al tavolo", hoursTakeaway:"Asporto", hoursServiceAria:"Servizio", hoursSub:"Giorni e orari in cui accetti ordini al tavolo e da asporto", hoursOpen:"Aperto", hoursClosed:"Chiuso", hoursOpens:"Apertura", hoursCloses:"Chiusura", hoursHour:"ora", hoursMinute:"minuti", hoursSave:"Salva orari", hoursSaving:"Salvataggio…", hoursSaved:"Orari salvati", hoursLoading:"Caricamento orari…", hoursFailed:function(e){return "Orari non caricati: "+e;}, hoursHint:"Se la chiusura è prima o uguale all’apertura, è il giorno dopo: per esempio 18:00–02:00. 00:00–00:00 significa aperto 24 ore.", tablesTitle:"Tavoli a disposizione", tablesSub:"Numero massimo di tavoli a disposizione", tablesMinus:"Un tavolo in meno", tablesPlus:"Un tavolo in più", tablesCount:"Numero di tavoli", tablesSave:"Salva numero tavoli", tablesSaving:"Salvataggio…", tablesSaved:"Numero tavoli salvato", tablesLoading:"Caricamento numero tavoli…", tablesFailed:function(e){return "Numero tavoli non salvato: "+e;}, tablesHint:"Lo stesso numero si può modificare anche dalla pagina QR, che genera i cartellini su quel numero.", day_1:"Lunedì",day_2:"Martedì",day_3:"Mercoledì",day_4:"Giovedì",day_5:"Venerdì",day_6:"Sabato",day_7:"Domenica", salesSub:"Ordini creati nel periodo selezionato e completati, anche successivamente",
     loginCheckingRole:"Verifica del ruolo…",
     ownerOnly:"Accesso riservato al proprietario",
     roleCheckFailed:function(err){ return "Non riesco a verificare il ruolo nella tabella profiles (" + err + "): accesso a Manage negato e sessione chiusa. Controlla tabella e policy, poi riprova."; },
@@ -847,7 +871,7 @@ var STR = {
     connConnected:function(time){ return "Connected to Supabase" + (time ? " · updated at " + time : ""); },
     connFailed:"Connection to Supabase failed · retry loading the data",
     sectionsNavAria:"Management area sections",
-    salesTitle:"Sales summary", hoursTitle:"Opening hours", hoursTable:"Table service", hoursTakeaway:"Takeaway", hoursServiceAria:"Service", hoursSub:"Days and times when you accept table and takeaway orders", hoursOpen:"Open", hoursClosed:"Closed", hoursOpens:"Opens", hoursCloses:"Closes", hoursHour:"hour", hoursMinute:"minutes", hoursSave:"Save hours", hoursSaving:"Saving…", hoursSaved:"Hours saved", hoursLoading:"Loading hours…", hoursFailed:function(e){return "Hours not loaded: "+e;}, hoursHint:"If closing is before or equal to opening, it is the next day: for example 18:00–02:00. 00:00–00:00 means open 24 hours.", day_1:"Monday",day_2:"Tuesday",day_3:"Wednesday",day_4:"Thursday",day_5:"Friday",day_6:"Saturday",day_7:"Sunday", salesSub:"Orders created in the selected period and completed, even afterwards",
+    salesTitle:"Sales summary", hoursTitle:"Opening hours", hoursTable:"Table service", hoursTakeaway:"Takeaway", hoursServiceAria:"Service", hoursSub:"Days and times when you accept table and takeaway orders", hoursOpen:"Open", hoursClosed:"Closed", hoursOpens:"Opens", hoursCloses:"Closes", hoursHour:"hour", hoursMinute:"minutes", hoursSave:"Save hours", hoursSaving:"Saving…", hoursSaved:"Hours saved", hoursLoading:"Loading hours…", hoursFailed:function(e){return "Hours not loaded: "+e;}, hoursHint:"If closing is before or equal to opening, it is the next day: for example 18:00–02:00. 00:00–00:00 means open 24 hours.", tablesTitle:"Available tables", tablesSub:"Maximum number of available tables", tablesMinus:"One table fewer", tablesPlus:"One more table", tablesCount:"Number of tables", tablesSave:"Save number of tables", tablesSaving:"Saving…", tablesSaved:"Number of tables saved", tablesLoading:"Loading number of tables…", tablesFailed:function(e){return "Number of tables not saved: "+e;}, tablesHint:"The same number can also be changed from the QR page, which generates the cards for that number.", day_1:"Monday",day_2:"Tuesday",day_3:"Wednesday",day_4:"Thursday",day_5:"Friday",day_6:"Saturday",day_7:"Sunday", salesSub:"Orders created in the selected period and completed, even afterwards",
     loginCheckingRole:"Checking your role…",
     ownerOnly:"Owner-only access",
     roleCheckFailed:function(err){ return "Could not verify your role in the profiles table (" + err + "): Manage access denied and session closed. Check the table and its policies, then try again."; },
@@ -1197,6 +1221,7 @@ function applyLanguage(){
   $("sectionNav").setAttribute("aria-label", t("sectionsNavAria"));
   $("navSales").textContent = t("salesTitle");
   $("navMenu").textContent = t("menuTitle");
+  $("navTables").textContent=t("tablesTitle"); $("tablesTitle").textContent=t("tablesTitle"); $("tablesSub").textContent=t("tablesSub"); $("tablesHint").textContent=t("tablesHint"); $("tablesMinus").setAttribute("aria-label",t("tablesMinus")); $("tablesPlus").setAttribute("aria-label",t("tablesPlus")); $("tablesQty").setAttribute("aria-label",t("tablesCount")); if(typeof renderTableCount==="function") renderTableCount();
   $("navHours").textContent=t("hoursTitle"); $("hoursTitle").textContent=t("hoursTitle"); $("hoursSub").textContent=t("hoursSub"); $("hoursHint").textContent=t("hoursHint"); $("hoursSave").textContent=t("hoursSave"); syncBusinessHoursDraft(); updateHoursServiceLabels(); renderBusinessHours();
   $("salesTitle").textContent = t("salesTitle");
   $("salesSub").textContent = t("salesSub");
@@ -1822,6 +1847,9 @@ function clearAppState(){
   menuAddSortTouched = false;
   setMenuStatus(null, false);
   renderMenu();
+  tableCount=null; tableCountDraft=5; tableCountSaving=false;
+  if($("tablesStatus")) $("tablesStatus").textContent="";
+  if(typeof renderTableCount==="function") renderTableCount();
 }
 function setLoginBusy(busy, renderFn){
   loginBusyState = busy;
@@ -1864,6 +1892,7 @@ function showApp(){
   if(needsReport) loadReport();
   if(needsMenu) loadMenu();
   loadBusinessHours();
+  loadTableCount();
 }
 /* Logout forzato per chi non è proprietario: chiudiamo la sessione su
    Supabase (best effort) e la rimuoviamo in locale, così da Manage non
@@ -2695,6 +2724,47 @@ $("hoursSave").addEventListener("click",function(){
    .then(function(rows){ businessHoursRows=rows; $("hoursStatus").textContent=t("hoursSaved"); toast(t("hoursSaved")); renderBusinessHours(); })
    .catch(function(err){ $("hoursStatus").textContent=t("hoursFailed",friendlyError(err)); })
    .then(function(){ $("hoursSave").disabled=false; $("hoursSave").textContent=t("hoursSave"); });
+});
+
+/* ---------- Numero tavoli (business_settings nel database) ----------
+   Lo stesso valore si modifica anche da qr.html: i link ?tavolo=N
+   oltre questo numero rimandano il cliente all'asporto e
+   create_order li rifiuta nel database. */
+var tableCount=null, tableCountDraft=5, tableCountSaving=false, tableCountStatusKey="";
+function renderTableCount(){
+  var qty=$("tablesQty"); if(!qty) return;
+  qty.textContent=tableCountDraft;
+  $("tablesMinus").disabled=tableCountSaving||tableCountDraft<=0;
+  $("tablesPlus").disabled=tableCountSaving||tableCountDraft>=9999;
+  var save=$("tablesSave");
+  save.disabled=tableCountSaving||tableCount===tableCountDraft;
+  save.textContent=tableCountSaving?t("tablesSaving"):t("tablesSave");
+  if(tableCountStatusKey) $("tablesStatus").textContent=t(tableCountStatusKey);
+}
+function loadTableCount(){
+  if(!session||!ownerVerified) return;
+  tableCountStatusKey="tablesLoading"; renderTableCount();
+  supabaseRequest(SUPABASE_URL+"/rest/v1/business_settings?select=table_count&id=eq.1",{method:"GET"})
+   .then(function(rows){
+     if(Array.isArray(rows)&&rows.length&&isFinite(+rows[0].table_count)){
+       tableCount=Math.max(0,Math.min(9999,Math.floor(+rows[0].table_count)));
+       tableCountDraft=tableCount;
+     }
+     tableCountStatusKey=""; $("tablesStatus").textContent=""; renderTableCount();
+   }).catch(function(err){ tableCountStatusKey=""; $("tablesStatus").textContent=t("tablesFailed",friendlyError(err)); renderTableCount(); });
+}
+$("tablesMinus").addEventListener("click",function(){ if(tableCountDraft>0){ tableCountDraft--; tableCountStatusKey=""; $("tablesStatus").textContent=""; renderTableCount(); } });
+$("tablesPlus").addEventListener("click",function(){ if(tableCountDraft<9999){ tableCountDraft++; tableCountStatusKey=""; $("tablesStatus").textContent=""; renderTableCount(); } });
+$("tablesSave").addEventListener("click",function(){
+  if(tableCountSaving) return;
+  tableCountSaving=true; tableCountStatusKey=""; renderTableCount();
+  supabaseRequest(SUPABASE_URL+"/rest/v1/rpc/save_table_count",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({p_table_count:tableCountDraft})})
+   .then(function(value){
+     tableCount=isFinite(+value)?Math.floor(+value):tableCountDraft;
+     tableCountDraft=tableCount;
+     tableCountStatusKey="tablesSaved"; toast(t("tablesSaved"));
+   }).catch(function(err){ tableCountStatusKey=""; $("tablesStatus").textContent=t("tablesFailed",friendlyError(err)); })
+   .then(function(){ tableCountSaving=false; renderTableCount(); });
 });
 
 function loadMenu(){

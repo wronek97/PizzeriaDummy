@@ -4,6 +4,63 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<script>
+/* Verifica tavolo immediata, prima di CSS/font/body: se il tavolo del QR
+   non esiste si passa subito al link base da asporto, senza mostrare il
+   menu del tavolo invalido. Se il database è lento, dopo 1,5 s la pagina
+   viene comunque mostrata (ordinazioni bloccate) e la verifica continua. */
+(function(){
+  var params=new URLSearchParams(window.location.search);
+  var raw=params.get("tavolo");
+  if(params.get("asporto")==="1"||!raw||!/^\d+$/.test(raw)) return;
+  var table=parseInt(raw,10);
+  if(!(table>=1)) return;
+  document.documentElement.style.visibility="hidden";
+  var check={table:table,settled:false,tableCount:null,invalid:false,error:false,consumed:false,promise:null};
+  window.__earlyTableCheck=check;
+  var revealed=false;
+  function reveal(){
+    if(revealed) return;
+    revealed=true;
+    document.documentElement.style.visibility="";
+  }
+  var timer=setTimeout(reveal,1500);
+  var controller=window.AbortController?new AbortController():null;
+  var abortTimer=controller?setTimeout(function(){ controller.abort(); },4000):null;
+  function finish(){
+    check.settled=true;
+    clearTimeout(timer);
+    if(abortTimer) clearTimeout(abortTimer);
+    if(check.invalid){
+      window.location.replace(window.location.pathname);
+      return check;
+    }
+    reveal();
+    return check;
+  }
+  try{
+    check.promise=fetch("https://efemlxggdaakkgqmajuf.supabase.co/rest/v1/business_settings?select=table_count&id=eq.1",{
+      headers:{"apikey":"sb_publishable_WC4Sbeyy7NM_GvdkhQhubw_b1lV6kxH","Authorization":"Bearer sb_publishable_WC4Sbeyy7NM_GvdkhQhubw_b1lV6kxH"},
+      cache:"no-store",
+      priority:"high",
+      signal:controller?controller.signal:undefined
+    }).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(rows){
+      if(Array.isArray(rows)&&rows.length&&isFinite(+rows[0].table_count)){
+        check.tableCount=Math.max(0,Math.floor(+rows[0].table_count));
+        check.invalid=table>check.tableCount;
+      }
+      return finish();
+    }).catch(function(){
+      check.error=true;
+      return finish();
+    });
+  }catch(e){
+    check.error=true;
+    check.promise=Promise.resolve(finish());
+  }
+})();
+</script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M9 17 Q32 7 55 17 L32 59 Z' fill='%23f6c453'/%3E%3Cpath d='M7 18 Q32 4 57 18' fill='none' stroke='%23d98a3d' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='24' r='5.5' fill='%23bf2418'/%3E%3Ccircle cx='41' cy='25' r='5.5' fill='%23bf2418'/%3E%3Ccircle cx='32' cy='38' r='5.5' fill='%23bf2418'/%3E%3C/svg%3E">
 <title>Pizzeria Dummy</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -151,6 +208,7 @@ textarea{min-height:64px;resize:vertical}
 .pickup-time-wrap{position:relative;min-width:0}
 .pickup-time-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:9px 24px 9px 18px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;cursor:pointer;font:inherit;font-weight:700;text-align:center}
 .pickup-time-btn:hover,.pickup-time-btn[aria-expanded="true"]{border-color:var(--muted)}
+.pickup-time-btn:disabled{opacity:.45;cursor:default}
 .pickup-time-btn .pickup-time-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pickup-time-btn .time-clock-icon{width:18px;height:18px;color:var(--muted);flex:none}
 .pickup-time-menu{position:absolute;left:0;top:calc(100% + 6px);z-index:70;width:min(248px,calc(100vw - 48px));background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 28px rgba(90,45,10,.20);padding:6px}
@@ -433,7 +491,7 @@ var STR = {
     nameHelp:"Aiuta la cucina a riconoscervi.",
     pickupName:"Nome per il ritiro *", pickupPhone:"Telefono *", phonePlaceholder:"Numero di telefono",
     pickupTime:"Orario di ritiro",
-    pickupTimeHelp:"Primo ritiro disponibile: {time} (almeno 30 minuti da ora).", nextDay:"giorno dopo", pickupTimeHelpNone:"Non ci sono più orari di ritiro disponibili prima della chiusura.", businessOpen:"Aperto ora", businessOpenSub:"Chiudiamo alle {time}.", businessClosed:"Siamo chiusi", businessClosedSub:"Prossima apertura: {when}. Puoi consultare il menu, ma non aggiungere prodotti né inviare ordini.", businessClosedNoNext:"Puoi consultare il menu, ma non aggiungere prodotti né inviare ordini.", businessClosedInfoSub:"Prossima apertura: {when}.", sendClosed:"Siamo chiusi", errBusinessClosed:"Siamo chiusi: gli ordini riprendono alla prossima apertura.", errPickupOutside:"L'orario di ritiro deve cadere entro l'orario di apertura.",
+    pickupTimeHelp:"Primo ritiro disponibile: {time} (almeno 30 minuti da ora).", nextDay:"giorno dopo", pickupTimeHelpNone:"Non ci sono più orari di ritiro disponibili prima della chiusura.", businessOpen:"Aperto ora", businessOpenSub:"Chiudiamo alle {time}.", businessClosed:"Siamo chiusi", businessClosedSub:"Prossima apertura: {when}. Puoi consultare il menu, ma non aggiungere prodotti né inviare ordini.", businessClosedNoNext:"Puoi consultare il menu, ma non aggiungere prodotti né inviare ordini.", businessClosedInfoSub:"Prossima apertura: {when}.", sendClosed:"Siamo chiusi", tableChecking:"Verifica tavolo…", errInvalidTable:"Questo tavolo non esiste: ti abbiamo portato all'asporto.", errBusinessClosed:"Siamo chiusi: gli ordini riprendono alla prossima apertura.", errPickupOutside:"L'orario di ritiro deve cadere entro l'orario di apertura.",
     hourAria:"Ora di ritiro (0-23)", minuteAria:"Minuti di ritiro", hourLabel:"Ora", minuteLabel:"Minuti",
     searchPlaceholder:"Cerca una pizza o un ingrediente…", searchAria:"Cerca nel menu",
     catsAria:"Categorie del menu", cartTitle:"Il tuo ordine", cartAria:"Riepilogo ordine",
@@ -500,7 +558,7 @@ var STR = {
     nameHelp:"Helps the kitchen recognise you.",
     pickupName:"Name for pickup *", pickupPhone:"Phone *", phonePlaceholder:"Phone number",
     pickupTime:"Pickup time",
-    pickupTimeHelp:"First available pickup: {time} (at least 30 minutes from now).", nextDay:"next day", pickupTimeHelpNone:"No pickup times are left before closing.", businessOpen:"Open now", businessOpenSub:"We close at {time}.", businessClosed:"We are closed", businessClosedSub:"Next opening: {when}. You can browse the menu, but cannot add items or send orders.", businessClosedNoNext:"You can browse the menu, but cannot add items or send orders.", businessClosedInfoSub:"Next opening: {when}.", sendClosed:"We are closed", errBusinessClosed:"We are closed: ordering resumes at the next opening.", errPickupOutside:"Pickup time must fall within opening hours.",
+    pickupTimeHelp:"First available pickup: {time} (at least 30 minutes from now).", nextDay:"next day", pickupTimeHelpNone:"No pickup times are left before closing.", businessOpen:"Open now", businessOpenSub:"We close at {time}.", businessClosed:"We are closed", businessClosedSub:"Next opening: {when}. You can browse the menu, but cannot add items or send orders.", businessClosedNoNext:"You can browse the menu, but cannot add items or send orders.", businessClosedInfoSub:"Next opening: {when}.", sendClosed:"We are closed", tableChecking:"Checking table…", errInvalidTable:"This table does not exist: we have taken you to takeaway.", errBusinessClosed:"We are closed: ordering resumes at the next opening.", errPickupOutside:"Pickup time must fall within opening hours.",
     hourAria:"Pickup hour (0-23)", minuteAria:"Pickup minutes", hourLabel:"Hour", minuteLabel:"Minutes",
     searchPlaceholder:"Search for a pizza or an ingredient…", searchAria:"Search the menu",
     catsAria:"Menu categories", cartTitle:"Your order", cartAria:"Order summary",
@@ -702,6 +760,8 @@ var cart = {};            // id -> quantità
 var mode = null;          // "tavolo" | "asporto", solo con un QR code valido
 var lockedMode = null;    // modalità imposta dal QR code (?tavolo=N; vecchio ?asporto=1 ancora accettato): non modificabile
 var lockedTable = null;   // numero del tavolo arrivato dal QR code
+var tableCount = null;    // numero tavoli salvato nel database (business_settings)
+var tableValidationPending = false; // tavolo da QR in attesa di verifica contro il limite DB
 var canOrder = true;      // sempre ordinabile: senza QR valido si apre da asporto
 var activeCat = "Tutte";
 var sending = false;      // true mentre l'ordine viaggia verso Supabase: blocca i doppi invii
@@ -785,6 +845,16 @@ function formatPickupAbs(abs){
   if(abs>=1440) label+=" ("+t("nextDay")+", "+pickupDateLabel(pickupDateStrForAbs(abs))+")";
   return label;
 }
+function formatClosingAbs(abs){
+  var label=formatAbsMinutes(abs);
+  if(abs>=1440){
+    var p=pickupDateStrForAbs(abs).split("-");
+    var day=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]))
+      .toLocaleDateString(currentLang==="en"?"en-GB":"it-IT",{day:"numeric",month:"long",timeZone:"UTC"});
+    label+=" ("+day+")";
+  }
+  return label;
+}
 function formatStoredPickup(time,dateStr,dayOffset){
   var label=String(time||"");
   if(dayOffset>0) label+=" ("+t("nextDay")+(dateStr?", "+pickupDateLabel(dateStr):"")+")";
@@ -800,7 +870,7 @@ function formatNextOpening(st){
 function businessLine(service,isCurrent){
   var st=businessStatus(service); if(!st) return "";
   var label=t(service==="table"?"atTable":"takeaway").replace(/^\S+\s+/,"");
-  if(st.open) return label+": "+t("businessOpen")+" · "+t("businessOpenSub",{time:formatPickupAbs(st.closes)});
+  if(st.open) return label+": "+t("businessOpen")+" · "+t("businessOpenSub",{time:formatClosingAbs(st.closes)});
   /* Solo il servizio corrente mostra il blocco; l'altro è informativo. */
   if(!isCurrent) return label+": "+t("businessClosed")+(st.next!=null?" · "+t("businessClosedInfoSub",{when:formatNextOpening(st)}):"");
   return label+": "+t("businessClosed")+" · "+(st.next!=null?t("businessClosedSub",{when:formatNextOpening(st)}):t("businessClosedNoNext"));
@@ -811,9 +881,49 @@ function selectedServiceClosed(){
   var st=businessStatus(currentServiceType());
   return !!(st&&!st.open);
 }
+function tableOrderBlocked(){
+  /* Tavolo inesistente (oltre il numero salvato nel database):
+     quantità/invio restano bloccati finché non arriva la verifica,
+     poi il cliente viene rimandato all'asporto. */
+  return mode==="tavolo" && (tableValidationPending || (tableCount!=null && lockedTable>tableCount));
+}
+function orderingBlocked(){ return selectedServiceClosed() || tableOrderBlocked(); }
+function noPickupTimes(){ return mode==="asporto" && firstPickupAbs()==null; }
+function redirectToTakeaway(){
+  window.location.replace(window.location.pathname);
+}
+function loadBusinessSettings(){
+  var early=window.__earlyTableCheck;
+  if(early&&!early.consumed){
+    early.consumed=true;
+    if(early.tableCount!=null) tableCount=early.tableCount;
+    tableValidationPending=!early.settled;
+    early.promise.then(function(result){
+      if(result.tableCount!=null) tableCount=result.tableCount;
+      tableValidationPending=false;
+      if(mode==="tavolo"&&tableCount!=null&&lockedTable>tableCount){ redirectToTakeaway(); return; }
+      refreshQuantityButtons(); renderCart();
+    });
+    return;
+  }
+  fetch(SUPABASE_URL+"/rest/v1/business_settings?select=table_count&id=eq.1",{
+    headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY}
+  }).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+  .then(function(rows){
+    if(Array.isArray(rows)&&rows.length&&isFinite(+rows[0].table_count)) tableCount=Math.max(0,Math.floor(+rows[0].table_count));
+    tableValidationPending=false;
+    if(mode==="tavolo"&&tableCount!=null&&lockedTable>tableCount){ redirectToTakeaway(); return; }
+    refreshQuantityButtons(); renderCart();
+  }).catch(function(){
+    /* Database non ancora aggiornato o irraggiungibile: non bloccare
+       per sempre; all'invio decide comunque create_order nel DB. */
+    tableValidationPending=false;
+    refreshQuantityButtons(); renderCart();
+  });
+}
 function refreshQuantityButtons(){
   var root=$("menuRoot"); if(!root) return;
-  var closed=selectedServiceClosed();
+  var closed=orderingBlocked();
   Array.prototype.forEach.call(root.querySelectorAll(".item"),function(card){
     var item=ITEMS[card.dataset.item]; if(!item) return;
     var soldOut=item.available===false;
@@ -825,6 +935,17 @@ function refreshQuantityButtons(){
   });
 }
 function updateBusinessBanner(){
+  var pickupBtn=$("pickupTimeBtn");
+  if(pickupBtn){
+    var takeawayStatus=businessStatus("takeaway");
+    var takeawayClosed=!!(takeawayStatus&&!takeawayStatus.open);
+    pickupBtn.disabled=takeawayClosed || firstPickupAbs()==null;
+    if(pickupBtn.disabled){
+      var pickupMenu=$("pickupTimeMenu");
+      if(pickupMenu) pickupMenu.hidden=true;
+      pickupBtn.setAttribute("aria-expanded","false");
+    }
+  }
   var note=$("businessNote"); if(!note) return;
   var st=businessStatus();
   if(!st){ note.hidden=true; refreshQuantityButtons(); return; }
@@ -1172,7 +1293,7 @@ var params = new URLSearchParams(window.location.search);
 var tableParam = params.get("tavolo");
 var qrTable = tableParam && /^\d+$/.test(tableParam) ? parseInt(tableParam,10) : NaN;
 if(params.get("asporto")==="1"){ lockedMode = "asporto"; }
-else if(qrTable>=1){ lockedMode = "tavolo"; lockedTable = qrTable; }
+else if(qrTable>=1){ lockedMode = "tavolo"; lockedTable = qrTable; var earlyCheck = window.__earlyTableCheck; tableValidationPending = !(earlyCheck && earlyCheck.settled); if(earlyCheck && earlyCheck.tableCount!=null) tableCount = earlyCheck.tableCount; }
 else { lockedMode = "asporto"; defaultTakeaway = true; }
 canOrder = true;
 
@@ -1181,9 +1302,9 @@ canOrder = true;
   $("lockNote").hidden = defaultTakeaway;
   $("menuOnlyNote").hidden = !defaultTakeaway;
   if(lockedMode==="tavolo"){
-    /* Nessun limite massimo al numero del tavolo: se supera le opzioni
-       preimpostate (1-12) aggiungiamo la sua, così il selettore nascosto
-       conserva il numero arrivato dal QR per carrello e ordine. */
+    /* Il limite è il numero tavoli salvato nel database: se questo
+       tavolo non esiste, loadBusinessSettings rimanda all'asporto.
+       Intanto il selettore nascosto conserva il numero dal QR. */
     if(lockedTable>12){ tableSelect.appendChild({value:lockedTable,textContent:t("table")+" "+lockedTable,disabled:false}); }
     tableSelect.value = String(lockedTable);
     tableSelect.disabled = true;
@@ -1440,7 +1561,7 @@ $("menuSearch").addEventListener("input", renderMenu);
 
 function itemCard(item){
   var soldOut = item.available === false;
-  var closed = selectedServiceClosed();
+  var closed = orderingBlocked();
   var q = soldOut ? 0 : (cart[item.id]||0);
   var tags = (soldOut ? '<span class="tag soldout">'+esc(t("soldOut"))+'</span>' : '')
     + item.tags.map(function(tag){
@@ -1490,7 +1611,7 @@ function updateItemQuantity(id){
   var item = ITEMS[id];
   if(!item) return;
   var soldOut = item.available === false;
-  var closed = selectedServiceClosed();
+  var closed = orderingBlocked();
   var q = soldOut ? 0 : (cart[id] || 0);
   Array.prototype.forEach.call($("menuRoot").querySelectorAll(".item"), function(card){
     if(card.dataset.item !== String(id)) return;
@@ -1540,7 +1661,7 @@ $("menuRoot").addEventListener("error", function(e){
 $("menuRoot").addEventListener("click", function(e){
   var pb = e.target.closest(".item-photo-btn");
   if(pb){ var pit = ITEMS[pb.dataset.photo]; if(pit && pit.img) openPhoto(pit); return; }
-  if(!canOrder || selectedServiceClosed()) return;
+  if(!canOrder || orderingBlocked()) return;
   var b = e.target.closest(".step-btn"); if(!b || b.disabled) return;
   var id = b.dataset.id;
   if(!ITEMS[id] || ITEMS[id].available === false) return; // esaurito: non ordinabile
@@ -1581,9 +1702,10 @@ function renderCart(){
   $("cartBarCount").textContent = !canOrder ? t("menuOnlyTitle") : (n===0 ? t("noItems") : (n===1 ? t("oneItem") : t("manyItems",{n:n})) + " · " + (mode==="tavolo" ? t("table")+" "+tableSelect.value : t("takeawayShort")));
   $("cartBarTotal").textContent = euro(cartTotal());
   $("cartBarBtn").disabled = !canOrder || n===0;
-  var closed=selectedServiceClosed();
-  $("sendOrder").disabled = !canOrder || closed || n===0 || sending || orderLocked;
-  $("sendOrder").textContent = closed ? t("sendClosed")
+  var closed=orderingBlocked();
+  $("sendOrder").disabled = !canOrder || closed || noPickupTimes() || n===0 || sending || orderLocked;
+  $("sendOrder").textContent = tableOrderBlocked() ? t("tableChecking")
+    : closed ? t("sendClosed")
     : !canOrder ? t("sendQrOnly")
     : sending ? t("sending")
     : orderLocked ? t("sendLocked")
@@ -1602,6 +1724,7 @@ function showFormError(msg){
 
 $("sendOrder").addEventListener("click", function(){
   var err = $("formErr"); err.classList.remove("show");
+  if(tableOrderBlocked()){ if(tableCount!=null&&lockedTable>tableCount) redirectToTakeaway(); return; }
   if(selectedServiceClosed()){ showFormError(t("errBusinessClosed")); return; }
   if(!canOrder){ toast(t("toastQrOnly")); return; }
   if(orderLocked){ toast(t("toastLocked")); return; }
@@ -1705,6 +1828,9 @@ $("sendOrder").addEventListener("click", function(){
         if(String(detail).indexOf("PHONE_REQUIRED") === 0){
           $("pickupPhone").focus();
           throw new Error(t("errPickupPhone"));
+        }
+        if(String(detail).indexOf("TABLE_OUT_OF_RANGE") === 0 || String(detail).indexOf("INVALID_TABLE_NUMBER") === 0){
+          redirectToTakeaway(); throw new Error(t("errInvalidTable"));
         }
         if(String(detail).indexOf("BUSINESS_CLOSED") === 0){
           loadBusinessHours(); throw new Error(t("errBusinessClosed"));
@@ -1906,7 +2032,9 @@ if(simulateDbOff){
   if(cartRestoreNotice){ toast(t(cartRestoreNotice === "adjusted" ? "cartAdjusted" : "cartRestored")); cartRestoreNotice = null; }
 }else loadMenuFromDatabase();
 loadBusinessHours();
+loadBusinessSettings();
 setInterval(loadBusinessHours,60000);
+setInterval(loadBusinessSettings,60000);
 })();
 </script>
 </body>
