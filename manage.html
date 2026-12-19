@@ -319,6 +319,16 @@ a.btn{text-decoration:none}
 .hours-row label{font-weight:800}.hours-open{display:flex;gap:8px;align-items:center;font-weight:700}.hours-open input{width:22px;height:22px}
 .hours-row input[type="time"]{min-height:48px;width:100%;min-width:0;box-sizing:border-box;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .hours-row input[type="time"]:disabled{opacity:.45}.hours-status{font-weight:700;color:var(--muted)}
+/* Tendina servizio orari: pillola tonda come selettore lingua. */
+.hours-service{position:relative;max-width:360px;margin:0 0 14px}
+.hours-service-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:10px 24px 10px 18px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;cursor:pointer;font:inherit;font-weight:700;text-align:left}
+.hours-service-btn:hover,.hours-service-btn[aria-expanded="true"]{border-color:var(--gold)}
+.hours-service-btn .chev{color:var(--muted);font-size:15px;width:15px;height:15px;line-height:15px;text-align:center;flex:none}
+.hours-service-menu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.20);padding:6px}
+.hours-service-menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;background:transparent;border:0;border-radius:9px;padding:10px 12px;cursor:pointer;color:var(--ink);font:inherit;font-weight:600;text-align:left}
+.hours-service-menu button:hover,.hours-service-menu button:focus-visible{background:var(--surface2);outline:none}
+.hours-service-menu button[aria-selected="true"]{background:var(--red-soft)}
+.hours-service-menu .check{margin-left:auto;color:var(--red);font-weight:700}
 @media(max-width:760px){.hours-row{grid-template-columns:1fr auto}.hours-row input[type="time"]{min-height:54px}}
 @media print{.topbar,.toast,.login-shell,.section-nav,.report-presets,.report-controls,.report-status .btn,.report-mode,.report-arrow,.panel-menu,.panel-head .btn{display:none!important}.panel{box-shadow:none}.report-cards{overflow:visible;flex-wrap:wrap}.report-card{flex:1 1 300px}}
 
@@ -635,7 +645,16 @@ a.btn{text-decoration:none}
     </div>
     <div class="panel-body">
       <p class="hours-status" id="hoursStatus" role="status" aria-live="polite"></p>
-      <h3 id="hoursTableTitle">Servizio al tavolo</h3><div class="hours-grid" id="hoursGridTable"></div><h3 id="hoursTakeawayTitle">Asporto</h3><div class="hours-grid" id="hoursGridTakeaway"></div>
+      <div class="hours-service" id="hoursServiceWrap">
+        <button class="hours-service-btn" type="button" id="hoursServiceBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Servizio">
+          <span id="hoursServiceLabel">Servizio al tavolo</span><span class="chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="hours-service-menu" id="hoursServiceMenu" role="listbox" aria-label="Servizio" hidden>
+          <button type="button" role="option" data-hours-service="table" aria-selected="true"><span>Servizio al tavolo</span><span class="check" aria-hidden="true">✓</span></button>
+          <button type="button" role="option" data-hours-service="takeaway" aria-selected="false"><span>Asporto</span><span class="check" aria-hidden="true"></span></button>
+        </div>
+      </div>
+      <div class="hours-grid" id="hoursGrid"></div>
       <p id="hoursHint">Se la chiusura è prima o uguale all’apertura, è il giorno dopo: per esempio 18:00–02:00. 00:00–00:00 significa aperto 24 ore.</p>
       <button class="btn btn-save" type="button" id="hoursSave">Salva orari</button>
     </div>
@@ -705,7 +724,7 @@ var STR = {
     connConnected:function(time){ return "Collegato a Supabase" + (time ? " · aggiornato alle " + time : ""); },
     connFailed:"Connessione a Supabase non riuscita · riprova caricando i dati",
     sectionsNavAria:"Sezioni area manageriale",
-    salesTitle:"Riepilogo vendite", hoursTitle:"Orari di apertura", hoursTable:"Servizio al tavolo", hoursTakeaway:"Asporto", hoursSub:"Giorni e orari in cui accetti ordini al tavolo e da asporto", hoursOpen:"Aperto", hoursOpens:"Apertura", hoursCloses:"Chiusura", hoursSave:"Salva orari", hoursSaving:"Salvataggio…", hoursSaved:"Orari salvati", hoursLoading:"Caricamento orari…", hoursFailed:function(e){return "Orari non caricati: "+e;}, hoursHint:"Se la chiusura è prima o uguale all’apertura, è il giorno dopo: per esempio 18:00–02:00. 00:00–00:00 significa aperto 24 ore.", day_1:"Lunedì",day_2:"Martedì",day_3:"Mercoledì",day_4:"Giovedì",day_5:"Venerdì",day_6:"Sabato",day_7:"Domenica", salesSub:"Ordini creati nel periodo selezionato e completati, anche successivamente",
+    salesTitle:"Riepilogo vendite", hoursTitle:"Orari di apertura", hoursTable:"Servizio al tavolo", hoursTakeaway:"Asporto", hoursServiceAria:"Servizio", hoursSub:"Giorni e orari in cui accetti ordini al tavolo e da asporto", hoursOpen:"Aperto", hoursOpens:"Apertura", hoursCloses:"Chiusura", hoursSave:"Salva orari", hoursSaving:"Salvataggio…", hoursSaved:"Orari salvati", hoursLoading:"Caricamento orari…", hoursFailed:function(e){return "Orari non caricati: "+e;}, hoursHint:"Se la chiusura è prima o uguale all’apertura, è il giorno dopo: per esempio 18:00–02:00. 00:00–00:00 significa aperto 24 ore.", day_1:"Lunedì",day_2:"Martedì",day_3:"Mercoledì",day_4:"Giovedì",day_5:"Venerdì",day_6:"Sabato",day_7:"Domenica", salesSub:"Ordini creati nel periodo selezionato e completati, anche successivamente",
     loginCheckingRole:"Verifica del ruolo…",
     ownerOnly:"Accesso riservato al proprietario",
     roleCheckFailed:function(err){ return "Non riesco a verificare il ruolo nella tabella profiles (" + err + "): accesso a Manage negato e sessione chiusa. Controlla tabella e policy, poi riprova."; },
@@ -809,7 +828,7 @@ var STR = {
     connConnected:function(time){ return "Connected to Supabase" + (time ? " · updated at " + time : ""); },
     connFailed:"Connection to Supabase failed · retry loading the data",
     sectionsNavAria:"Management area sections",
-    salesTitle:"Sales summary", hoursTitle:"Opening hours", hoursTable:"Table service", hoursTakeaway:"Takeaway", hoursSub:"Days and times when you accept table and takeaway orders", hoursOpen:"Open", hoursOpens:"Opens", hoursCloses:"Closes", hoursSave:"Save hours", hoursSaving:"Saving…", hoursSaved:"Hours saved", hoursLoading:"Loading hours…", hoursFailed:function(e){return "Hours not loaded: "+e;}, hoursHint:"If closing is before or equal to opening, it is the next day: for example 18:00–02:00. 00:00–00:00 means open 24 hours.", day_1:"Monday",day_2:"Tuesday",day_3:"Wednesday",day_4:"Thursday",day_5:"Friday",day_6:"Saturday",day_7:"Sunday", salesSub:"Orders created in the selected period and completed, even afterwards",
+    salesTitle:"Sales summary", hoursTitle:"Opening hours", hoursTable:"Table service", hoursTakeaway:"Takeaway", hoursServiceAria:"Service", hoursSub:"Days and times when you accept table and takeaway orders", hoursOpen:"Open", hoursOpens:"Opens", hoursCloses:"Closes", hoursSave:"Save hours", hoursSaving:"Saving…", hoursSaved:"Hours saved", hoursLoading:"Loading hours…", hoursFailed:function(e){return "Hours not loaded: "+e;}, hoursHint:"If closing is before or equal to opening, it is the next day: for example 18:00–02:00. 00:00–00:00 means open 24 hours.", day_1:"Monday",day_2:"Tuesday",day_3:"Wednesday",day_4:"Thursday",day_5:"Friday",day_6:"Saturday",day_7:"Sunday", salesSub:"Orders created in the selected period and completed, even afterwards",
     loginCheckingRole:"Checking your role…",
     ownerOnly:"Owner-only access",
     roleCheckFailed:function(err){ return "Could not verify your role in the profiles table (" + err + "): Manage access denied and session closed. Check the table and its policies, then try again."; },
@@ -1159,7 +1178,7 @@ function applyLanguage(){
   $("sectionNav").setAttribute("aria-label", t("sectionsNavAria"));
   $("navSales").textContent = t("salesTitle");
   $("navMenu").textContent = t("menuTitle");
-  $("navHours").textContent=t("hoursTitle"); $("hoursTitle").textContent=t("hoursTitle"); $("hoursSub").textContent=t("hoursSub"); $("hoursHint").textContent=t("hoursHint"); $("hoursSave").textContent=t("hoursSave"); $("hoursTableTitle").textContent=t("hoursTable"); $("hoursTakeawayTitle").textContent=t("hoursTakeaway"); renderBusinessHours();
+  $("navHours").textContent=t("hoursTitle"); $("hoursTitle").textContent=t("hoursTitle"); $("hoursSub").textContent=t("hoursSub"); $("hoursHint").textContent=t("hoursHint"); $("hoursSave").textContent=t("hoursSave"); syncBusinessHoursDraft(); updateHoursServiceLabels(); renderBusinessHours();
   $("salesTitle").textContent = t("salesTitle");
   $("salesSub").textContent = t("salesSub");
   $("menuSub").textContent = t("menuSub");
@@ -2427,22 +2446,107 @@ function sortMenuItems(){
 }
 
 var businessHoursRows=null;
+var hoursService="table";
+function normalizeBusinessHoursRows(rows){
+  var byKey={};
+  (Array.isArray(rows)?rows:[]).forEach(function(r){
+    if(r&&(r.service_type==="table"||r.service_type==="takeaway")&&+r.weekday>=1&&+r.weekday<=7){
+      byKey[r.service_type+"_"+(+r.weekday)]={weekday:+r.weekday,service_type:r.service_type,
+        is_open:!!r.is_open,opens_at:String(r.opens_at||"11:00").slice(0,5),
+        closes_at:String(r.closes_at||"23:00").slice(0,5)};
+    }
+  });
+  return ["table","takeaway"].reduce(function(a,svc){
+    return a.concat([1,2,3,4,5,6,7].map(function(d){
+      return byKey[svc+"_"+d]||{weekday:d,service_type:svc,is_open:true,opens_at:"11:00",closes_at:"23:00"};
+    }));
+  },[]);
+}
+function mergeBusinessHoursForSave(freshRows,draftRows,service){
+  /* Salvare il servizio selezionato senza riscrivere l'altro:
+     l'altro servizio viene ripreso fresco dal database, così
+     modificare gli orari del tavolo non può alterare l'asporto
+     (e viceversa), anche con bozze vecchie o dati incompleti. */
+  var fresh=normalizeBusinessHoursRows(freshRows);
+  var draft=normalizeBusinessHoursRows(draftRows);
+  return fresh.map(function(r){
+    if(r.service_type!==service) return r;
+    return draft.filter(function(x){return x.service_type===service&&x.weekday===r.weekday;})[0]||r;
+  });
+}
+function syncBusinessHoursDraft(){
+  if(!businessHoursRows) return;
+  Array.prototype.forEach.call(document.querySelectorAll(".hours-row"),function(row){
+    var r=businessHoursRows.filter(function(x){return x.service_type===row.dataset.service&&+x.weekday===+row.dataset.weekday;})[0];
+    if(!r) return;
+    r.is_open=row.querySelector("[data-hours-open]").checked;
+    r.opens_at=row.querySelector("[data-hours-opens]").value||r.opens_at||"11:00";
+    r.closes_at=row.querySelector("[data-hours-closes]").value||r.closes_at||"23:00";
+  });
+}
+function updateHoursServiceLabels(){
+  $("hoursServiceBtn").setAttribute("aria-label",t("hoursServiceAria"));
+  $("hoursServiceMenu").setAttribute("aria-label",t("hoursServiceAria"));
+  $("hoursServiceLabel").textContent=t(hoursService==="table"?"hoursTable":"hoursTakeaway");
+  Array.prototype.forEach.call($("hoursServiceMenu").querySelectorAll("[data-hours-service]"),function(b){
+    var selected=b.dataset.hoursService===hoursService;
+    b.setAttribute("aria-selected",selected?"true":"false");
+    b.querySelector("span").textContent=t(b.dataset.hoursService==="table"?"hoursTable":"hoursTakeaway");
+    b.querySelector(".check").textContent=selected?"✓":"";
+  });
+}
+function closeHoursServiceMenu(refocus){
+  $("hoursServiceMenu").hidden=true;
+  $("hoursServiceBtn").setAttribute("aria-expanded","false");
+  if(refocus) $("hoursServiceBtn").focus();
+}
+$("hoursServiceBtn").addEventListener("click",function(){
+  var opening=$("hoursServiceMenu").hidden;
+  $("hoursServiceMenu").hidden=!opening;
+  $("hoursServiceBtn").setAttribute("aria-expanded",opening?"true":"false");
+  if(opening){
+    var sel=$("hoursServiceMenu").querySelector('[aria-selected="true"]');
+    if(sel) sel.focus();
+  }
+});
+Array.prototype.forEach.call($("hoursServiceMenu").querySelectorAll("[data-hours-service]"),function(b){
+  b.addEventListener("click",function(){
+    syncBusinessHoursDraft();
+    hoursService=b.dataset.hoursService;
+    closeHoursServiceMenu(true);
+    updateHoursServiceLabels();
+    renderBusinessHours();
+  });
+});
+$("hoursServiceMenu").addEventListener("keydown",function(e){
+  var opts=Array.prototype.slice.call($("hoursServiceMenu").querySelectorAll("[data-hours-service]"));
+  var i=opts.indexOf(document.activeElement);
+  if(e.key==="Escape") closeHoursServiceMenu(true);
+  else if(e.key==="ArrowDown"){e.preventDefault();(opts[i+1]||opts[0]).focus();}
+  else if(e.key==="ArrowUp"){e.preventDefault();(opts[i-1]||opts[opts.length-1]).focus();}
+});
+document.addEventListener("click",function(e){
+  if(!$("hoursServiceWrap").contains(e.target)) closeHoursServiceMenu(false);
+});
 function renderBusinessHours(){
-  if(!businessHoursRows){ $("hoursGridTable").innerHTML=""; $("hoursGridTakeaway").innerHTML=""; return; }
-  ["table","takeaway"].forEach(function(service){
-    var grid=$(service==="table"?"hoursGridTable":"hoursGridTakeaway");
-    grid.innerHTML=businessHoursRows.filter(function(r){return r.service_type===service;}).map(function(r){
-      return '<div class="hours-row" data-weekday="'+r.weekday+'" data-service="'+service+'"><label>'+esc(t("day_"+r.weekday))+'</label>'
-        +'<label class="hours-open"><input type="checkbox" data-hours-open '+(r.is_open?'checked':'')+'>'+esc(t("hoursOpen"))+'</label>'
-        +'<label>'+esc(t("hoursOpens"))+'<input type="time" data-hours-opens value="'+esc(String(r.opens_at).slice(0,5))+'" '+(r.is_open?'':'disabled')+'></label>'
-        +'<label>'+esc(t("hoursCloses"))+'<input type="time" data-hours-closes value="'+esc(String(r.closes_at).slice(0,5))+'" '+(r.is_open?'':'disabled')+'></label></div>';
-    }).join("");
-    Array.prototype.forEach.call(grid.querySelectorAll("[data-hours-open]"),function(cb){
-      cb.addEventListener("change",function(){
-        var row=cb.closest(".hours-row");
-        row.querySelector("[data-hours-opens]").disabled=!cb.checked;
-        row.querySelector("[data-hours-closes]").disabled=!cb.checked;
-      });
+  updateHoursServiceLabels();
+  var grid=$("hoursGrid");
+  if(!businessHoursRows){ grid.innerHTML=""; return; }
+  grid.innerHTML=businessHoursRows.filter(function(r){return r.service_type===hoursService;}).sort(function(a,b){return a.weekday-b.weekday;}).map(function(r){
+    return '<div class="hours-row" data-weekday="'+r.weekday+'" data-service="'+r.service_type+'"><label>'+esc(t("day_"+r.weekday))+'</label>'
+      +'<label class="hours-open"><input type="checkbox" data-hours-open '+(r.is_open?'checked':'')+'>'+esc(t("hoursOpen"))+'</label>'
+      +'<label>'+esc(t("hoursOpens"))+'<input type="time" data-hours-opens value="'+esc(String(r.opens_at).slice(0,5))+'" '+(r.is_open?'':'disabled')+'></label>'
+      +'<label>'+esc(t("hoursCloses"))+'<input type="time" data-hours-closes value="'+esc(String(r.closes_at).slice(0,5))+'" '+(r.is_open?'':'disabled')+'></label></div>';
+  }).join("");
+  Array.prototype.forEach.call(grid.querySelectorAll(".hours-row input"),function(input){
+    input.addEventListener("input",syncBusinessHoursDraft);
+    input.addEventListener("change",function(){
+      var row=input.closest(".hours-row");
+      if(input.hasAttribute("data-hours-open")){
+        row.querySelector("[data-hours-opens]").disabled=!input.checked;
+        row.querySelector("[data-hours-closes]").disabled=!input.checked;
+      }
+      syncBusinessHoursDraft();
     });
   });
 }
@@ -2451,19 +2555,29 @@ function loadBusinessHours(){
   $("hoursStatus").textContent=t("hoursLoading");
   supabaseRequest(SUPABASE_URL+"/rest/v1/business_hours?select=weekday,service_type,is_open,opens_at,closes_at&order=service_type.asc,weekday.asc",{method:"GET"})
    .then(function(rows){
-     businessHoursRows=Array.isArray(rows)&&rows.length===14?rows:["table","takeaway"].reduce(function(a,svc){return a.concat([1,2,3,4,5,6,7].map(function(d){return{weekday:d,service_type:svc,is_open:true,opens_at:"11:00",closes_at:"23:00"};}));},[]);
+     businessHoursRows=normalizeBusinessHoursRows(rows);
      $("hoursStatus").textContent=""; renderBusinessHours();
    }).catch(function(err){ $("hoursStatus").textContent=t("hoursFailed",friendlyError(err)); });
 }
 $("hoursSave").addEventListener("click",function(){
-  var rows=Array.prototype.map.call(document.querySelectorAll(".hours-row"),function(row){
-    return {weekday:+row.dataset.weekday,service_type:row.dataset.service,is_open:row.querySelector("[data-hours-open]").checked,
-      opens_at:row.querySelector("[data-hours-opens]").value||"11:00",
-      closes_at:row.querySelector("[data-hours-closes]").value||"23:00"};
+  syncBusinessHoursDraft();
+  if(!businessHoursRows||businessHoursRows.length!==14) return;
+  var draft=businessHoursRows.map(function(r){
+    return {weekday:+r.weekday,service_type:r.service_type,is_open:!!r.is_open,
+      opens_at:String(r.opens_at||"11:00").slice(0,5),
+      closes_at:String(r.closes_at||"23:00").slice(0,5)};
   });
+  var service=hoursService;
   $("hoursSave").disabled=true; $("hoursSave").textContent=t("hoursSaving");
-  supabaseRequest(SUPABASE_URL+"/rest/v1/rpc/save_business_hours",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({p_hours:rows})})
-   .then(function(){ businessHoursRows=rows; $("hoursStatus").textContent=t("hoursSaved"); toast(t("hoursSaved")); })
+  /* Rileggi gli orari correnti e sostituisci solo il servizio
+     selezionato: l'altro servizio resta esattamente com'è nel DB. */
+  supabaseRequest(SUPABASE_URL+"/rest/v1/business_hours?select=weekday,service_type,is_open,opens_at,closes_at&order=service_type.asc,weekday.asc",{method:"GET"})
+   .then(function(freshRows){
+     var rows=mergeBusinessHoursForSave(freshRows,draft,service);
+     return supabaseRequest(SUPABASE_URL+"/rest/v1/rpc/save_business_hours",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({p_hours:rows})})
+       .then(function(){ return rows; });
+   })
+   .then(function(rows){ businessHoursRows=rows; $("hoursStatus").textContent=t("hoursSaved"); toast(t("hoursSaved")); renderBusinessHours(); })
    .catch(function(err){ $("hoursStatus").textContent=t("hoursFailed",friendlyError(err)); })
    .then(function(){ $("hoursSave").disabled=false; $("hoursSave").textContent=t("hoursSave"); });
 });

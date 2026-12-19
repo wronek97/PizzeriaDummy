@@ -67,6 +67,19 @@ button{cursor:pointer}
 .langmenu button:hover,.langmenu button:focus-visible{background:var(--surface2);outline:none}
 .langmenu button[aria-selected="true"]{background:var(--gold-soft)}
 .langmenu .check{margin-left:auto;color:var(--red);font-weight:700}
+/* Tendine personalizzate: stessa pillola tonda del selettore lingua. */
+.ddwrap{position:relative;width:100%;min-width:0}
+.ddbtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:10px 24px 10px 18px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;cursor:pointer;font:inherit;font-weight:700;text-align:left}
+.ddbtn:hover,.ddbtn[aria-expanded="true"]{border-color:var(--gold)}
+.ddbtn:disabled{opacity:.5;cursor:default}
+.ddbtn .ddlabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ddbtn .chev{color:var(--muted);font-size:15px;width:15px;height:15px;line-height:15px;text-align:center;flex:none}
+.ddmenu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;max-height:280px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 28px rgba(90,45,10,.20);padding:6px}
+.ddmenu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;background:transparent;border:0;border-radius:9px;padding:10px 12px;cursor:pointer;color:var(--ink);font:inherit;font-weight:600;text-align:left}
+.ddmenu button:hover:not(:disabled),.ddmenu button:focus-visible{background:var(--surface2);outline:none}
+.ddmenu button[aria-selected="true"]{background:var(--gold-soft)}
+.ddmenu button:disabled{opacity:.38;cursor:default}
+.ddmenu .check{margin-left:auto;color:var(--red);font-weight:700}
 @media(max-width:560px){
   .topbar .wrap{flex-wrap:nowrap;gap:6px}
   .brand{font-size:.95rem;gap:6px;min-width:0}
@@ -134,7 +147,7 @@ textarea{min-height:64px;resize:vertical}
 .f{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:.92rem}
 .f small{font-weight:400;color:var(--muted)}
 .time-select{display:flex;align-items:center;gap:8px}
-.time-select select{flex:1;text-align:center;font-family:var(--mono);font-size:1.05rem;font-weight:600}
+.time-select .ddwrap{flex:1}.time-select .ddbtn{justify-content:center;font-family:var(--mono);font-size:1.05rem;font-weight:600}.time-select .ddlabel{text-align:center}
 .time-sep{font-family:var(--mono);font-weight:700;font-size:1.1rem;color:var(--muted)}
 .hint{font-size:.88rem;color:var(--muted);margin:10px 0 0}
 .hint b{color:var(--ink)}
@@ -291,7 +304,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding:22px 0 8px}
 
           <div class="fields cols2" id="fieldsTavolo">
             <div class="f"><span id="tableLabel">Numero del tavolo</span>
-              <select id="tableSelect" aria-label="Numero del tavolo"></select>
+              <div class="ddwrap" id="tableSelect"></div>
               <div class="locked-table" id="lockedTable" hidden>
                 <span class="num" id="lockedTableNum">Tavolo —</span>
                 <span class="lock" id="lockedTableLock">🔒 dal QR code</span>
@@ -313,9 +326,9 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding:22px 0 8px}
             </label>
             <div class="f"><span id="pickupTimeLabel">Orario di ritiro</span>
               <div class="time-select">
-                <select id="pickupHour" aria-label="Ora di ritiro (0-23)"></select>
+                <div class="ddwrap" id="pickupHour"></div>
                 <span class="time-sep" aria-hidden="true">:</span>
-                <select id="pickupMinute" aria-label="Minuti di ritiro"></select>
+                <div class="ddwrap" id="pickupMinute"></div>
               </div>
               <small id="pickupTimeHelp">Primo ritiro disponibile: --:-- (almeno 30 minuti da ora).</small>
             </div>
@@ -401,7 +414,7 @@ var STR = {
     nameHelp:"Aiuta la cucina a riconoscervi.",
     pickupName:"Nome per il ritiro *", pickupPhone:"Telefono *", phonePlaceholder:"Numero di telefono",
     pickupTime:"Orario di ritiro",
-    pickupTimeHelp:"Primo ritiro disponibile: {time} (almeno 30 minuti da ora).", nextDay:"giorno dopo", pickupTimeHelpNone:"Non ci sono più orari di ritiro disponibili prima della chiusura.", businessOpen:"Aperto ora", businessOpenSub:"Chiudiamo alle {time}.", businessClosed:"Siamo chiusi", businessClosedSub:"Prossima apertura: {when}. Puoi consultare il menu, ma non inviare ordini.", businessClosedNoNext:"Puoi consultare il menu, ma non inviare ordini.", sendClosed:"Siamo chiusi", errBusinessClosed:"Siamo chiusi: gli ordini riprendono alla prossima apertura.", errPickupOutside:"L'orario di ritiro deve cadere entro l'orario di apertura.",
+    pickupTimeHelp:"Primo ritiro disponibile: {time} (almeno 30 minuti da ora).", nextDay:"giorno dopo", pickupTimeHelpNone:"Non ci sono più orari di ritiro disponibili prima della chiusura.", businessOpen:"Aperto ora", businessOpenSub:"Chiudiamo alle {time}.", businessClosed:"Siamo chiusi", businessClosedSub:"Prossima apertura: {when}. Puoi consultare il menu, ma non aggiungere prodotti né inviare ordini.", businessClosedNoNext:"Puoi consultare il menu, ma non aggiungere prodotti né inviare ordini.", sendClosed:"Siamo chiusi", errBusinessClosed:"Siamo chiusi: gli ordini riprendono alla prossima apertura.", errPickupOutside:"L'orario di ritiro deve cadere entro l'orario di apertura.",
     hourAria:"Ora di ritiro (0-23)", minuteAria:"Minuti di ritiro",
     searchPlaceholder:"Cerca una pizza o un ingrediente…", searchAria:"Cerca nel menu",
     catsAria:"Categorie del menu", cartTitle:"Il tuo ordine", cartAria:"Riepilogo ordine",
@@ -444,6 +457,7 @@ var STR = {
     etaTakeaway:"Ti aspettiamo per il ritiro alle {time}.",
     newOrder:"Fai un altro ordine", toastSent:"Ordine {code} inviato in cucina",
     errNotSent:"Ordine NON inviato: {why}. Controlla la connessione e riprova: il carrello non è stato svuotato.",
+    errNotSentPlain:"Ordine NON inviato: {why} Il carrello non è stato svuotato.",
     errDbRefused:"il database ha rifiutato l'ordine ({detail})", errUnavailable:"Ordine NON inviato: {name} non è più disponibile, per cui è stato rimosso dall'ordine", errPriceChanged:"i prezzi del menù sono cambiati: controlla il carrello e riprova",
     errDbPerms:"permessi del database non ancora configurati: manca il permesso di esecuzione della funzione create_order per il ruolo anon",
     connFailed:"connessione non riuscita",
@@ -467,7 +481,7 @@ var STR = {
     nameHelp:"Helps the kitchen recognise you.",
     pickupName:"Name for pickup *", pickupPhone:"Phone *", phonePlaceholder:"Phone number",
     pickupTime:"Pickup time",
-    pickupTimeHelp:"First available pickup: {time} (at least 30 minutes from now).", nextDay:"next day", pickupTimeHelpNone:"No pickup times are left before closing.", businessOpen:"Open now", businessOpenSub:"We close at {time}.", businessClosed:"We are closed", businessClosedSub:"Next opening: {when}. You can browse the menu, but cannot send orders.", businessClosedNoNext:"You can browse the menu, but cannot send orders.", sendClosed:"We are closed", errBusinessClosed:"We are closed: ordering resumes at the next opening.", errPickupOutside:"Pickup time must fall within opening hours.",
+    pickupTimeHelp:"First available pickup: {time} (at least 30 minutes from now).", nextDay:"next day", pickupTimeHelpNone:"No pickup times are left before closing.", businessOpen:"Open now", businessOpenSub:"We close at {time}.", businessClosed:"We are closed", businessClosedSub:"Next opening: {when}. You can browse the menu, but cannot add items or send orders.", businessClosedNoNext:"You can browse the menu, but cannot add items or send orders.", sendClosed:"We are closed", errBusinessClosed:"We are closed: ordering resumes at the next opening.", errPickupOutside:"Pickup time must fall within opening hours.",
     hourAria:"Pickup hour (0-23)", minuteAria:"Pickup minutes",
     searchPlaceholder:"Search for a pizza or an ingredient…", searchAria:"Search the menu",
     catsAria:"Menu categories", cartTitle:"Your order", cartAria:"Order summary",
@@ -510,6 +524,7 @@ var STR = {
     etaTakeaway:"We look forward to seeing you for pickup at {time}.",
     newOrder:"Place another order", toastSent:"Order {code} sent to the kitchen",
     errNotSent:"Order NOT sent: {why}. Check your connection and try again: your cart has not been emptied.",
+    errNotSentPlain:"Order NOT sent: {why} Your cart has not been emptied.",
     errDbRefused:"the database refused the order ({detail})", errUnavailable:"Order NOT sent: {name} is no longer available, so it has been removed from the order", errPriceChanged:"menu prices have changed: check your cart and try again",
     errDbPerms:"database permissions not configured yet: the anon role is missing execute permission on the create_order function",
     connFailed:"connection failed",
@@ -700,8 +715,17 @@ function romeDateParts(){
    .formatToParts(new Date()).forEach(function(x){parts[x.type]=x.value;});
   return {y:+parts.year,m:+parts.month,d:+parts.day,minutes:(+parts.hour%24)*60+(+parts.minute),seconds:+parts.second};
 }
+function currentServiceType(){
+  return mode==="tavolo" ? "table" : "takeaway";
+}
 function businessIntervals(service){
   if(!businessHours) return null;
+  /* Se nel database mancano del tutto le righe di questo servizio,
+     lo stato è sconosciuto: non bloccare l'altro servizio per questo.
+     Il database resta comunque l'autorità all'invio (create_order). */
+  var hasService=false;
+  for(var key in businessHours){ if(key.indexOf(service+"_")===0){ hasService=true; break; } }
+  if(!hasService) return null;
   var now=romeDateParts(), out=[];
   for(var off=-1;off<=8;off++){
     var dt=new Date(Date.UTC(now.y,now.m-1,now.d+off));
@@ -715,7 +739,7 @@ function businessIntervals(service){
   return out;
 }
 function businessStatus(service){
-  service=service||(mode==="tavolo"?"table":"takeaway");
+  service=service||currentServiceType();
   var iv=businessIntervals(service); if(!iv) return null;
   var now=romeDateParts(), cur=now.minutes+now.seconds/60;
   for(var i=0;i<iv.length;i++) if(cur>=iv[i].start&&cur<iv[i].end) return {open:true,closes:iv[i].end,interval:iv[i]};
@@ -760,21 +784,43 @@ function businessLine(service){
   return label+": "+(st.open?t("businessOpen")+" · "+t("businessOpenSub",{time:formatPickupAbs(st.closes)})
     :t("businessClosed")+(st.next!=null?" · "+t("businessClosedSub",{when:formatNextOpening(st)}):""));
 }
+function selectedServiceClosed(){
+  /* Solo il servizio scelto dal cliente (tavolo oppure asporto):
+     la chiusura dell'altro servizio non deve bloccare quantità/invio. */
+  var st=businessStatus(currentServiceType());
+  return !!(st&&!st.open);
+}
+function refreshQuantityButtons(){
+  var root=$("menuRoot"); if(!root) return;
+  var closed=selectedServiceClosed();
+  Array.prototype.forEach.call(root.querySelectorAll(".item"),function(card){
+    var item=ITEMS[card.dataset.item]; if(!item) return;
+    var soldOut=item.available===false;
+    var q=soldOut?0:(cart[item.id]||0);
+    var dec=card.querySelector('[data-act="dec"]');
+    var inc=card.querySelector('[data-act="inc"]');
+    if(dec) dec.disabled=closed||q===0||soldOut;
+    if(inc) inc.disabled=closed||soldOut;
+  });
+}
 function updateBusinessBanner(){
   var note=$("businessNote"); if(!note) return;
   var st=businessStatus();
-  if(!st){ note.hidden=true; return; }
+  if(!st){ note.hidden=true; refreshQuantityButtons(); return; }
   note.hidden=false;
   note.classList.toggle("warn",!st.open);
-  $("businessNoteTitle").textContent=businessLine("table");
-  $("businessNoteSub").textContent=businessLine("takeaway");
+  var selected=currentServiceType();
+  var other=selected==="table"?"takeaway":"table";
+  $("businessNoteTitle").textContent=businessLine(selected);
+  $("businessNoteSub").textContent=businessLine(other);
+  refreshQuantityButtons();
 }
 function loadBusinessHours(){
   fetch(SUPABASE_URL+"/rest/v1/business_hours?select=weekday,service_type,is_open,opens_at,closes_at&order=weekday.asc",{
     headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY}
   }).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
   .then(function(rows){
-    if(Array.isArray(rows)&&rows.length){ businessHours={}; rows.forEach(function(r){businessHours[(r.service_type||"takeaway")+"_"+r.weekday]=r;}); }
+    if(Array.isArray(rows)&&rows.length){ businessHours={}; rows.forEach(function(r){ if((r.service_type==="table"||r.service_type==="takeaway")&&+r.weekday>=1&&+r.weekday<=7) businessHours[r.service_type+"_"+(+r.weekday)]=r; }); }
     updateBusinessBanner(); refreshPickupOptions(true); renderCart();
   }).catch(function(){});
 }
@@ -814,18 +860,78 @@ $("heroOrder").addEventListener("click", function(){
   $("menuSearch").focus({preventScroll:true});
 });
 
+
+/* Tendina personalizzata con interfaccia simile a una select: conserva
+   value/options/change usati dal resto della pagina, ma il menu aperto
+   è tondo come quello della lingua invece che nativo del browser. */
+function makeDropdown(id, ariaLabel){
+  var wrap=$(id), btn=document.createElement("button"), label=document.createElement("span"),
+      chev=document.createElement("span"), menu=document.createElement("div"), listeners=[];
+  btn.type="button"; btn.className="ddbtn"; btn.setAttribute("aria-haspopup","listbox");
+  btn.setAttribute("aria-expanded","false"); btn.setAttribute("aria-label",ariaLabel);
+  label.className="ddlabel"; chev.className="chev"; chev.setAttribute("aria-hidden","true"); chev.textContent="▾";
+  btn.appendChild(label); btn.appendChild(chev);
+  menu.className="ddmenu"; menu.setAttribute("role","listbox"); menu.setAttribute("aria-label",ariaLabel); menu.hidden=true;
+  wrap.appendChild(btn); wrap.appendChild(menu);
+  var api={options:[],disabled:false,hidden:false,_value:"",_aria:ariaLabel};
+  function render(){
+    var selected=null;
+    menu.innerHTML="";
+    api.options.forEach(function(o){
+      if(String(o.value)===String(api._value)) selected=o;
+      var b=document.createElement("button"); b.type="button"; b.setAttribute("role","option");
+      b.setAttribute("aria-selected",String(o.value)===String(api._value)?"true":"false");
+      b.disabled=!!o.disabled;
+      var txt=document.createElement("span"); txt.textContent=o.textContent; b.appendChild(txt);
+      if(String(o.value)===String(api._value)){var c=document.createElement("span");c.className="check";c.textContent="✓";b.appendChild(c);}
+      b.addEventListener("click",function(){
+        if(b.disabled) return;
+        api._value=String(o.value); close(false); render();
+        listeners.forEach(function(fn){fn({target:api});});
+      });
+      menu.appendChild(b);
+    });
+    label.textContent=selected?selected.textContent:"";
+    btn.disabled=!!api.disabled; wrap.hidden=!!api.hidden;
+    btn.setAttribute("aria-label",api._aria); menu.setAttribute("aria-label",api._aria);
+  }
+  function close(refocus){menu.hidden=true;btn.setAttribute("aria-expanded","false");if(refocus)btn.focus();}
+  api.render=render;
+  api.appendChild=function(o){api.options.push(o);if(api.options.length===1)api._value=String(o.value);render();};
+  api.addEventListener=function(type,fn){if(type==="change")listeners.push(fn);};
+  api.setAttribute=function(name,value){if(name==="aria-label"){api._aria=value;render();}};
+  api.focus=function(){btn.focus();};
+  Object.defineProperty(api,"value",{get:function(){return api._value;},set:function(v){api._value=String(v);render();}});
+  btn.addEventListener("click",function(){
+    if(api.disabled)return;
+    var opening=menu.hidden;
+    Array.prototype.forEach.call(document.querySelectorAll(".ddmenu:not([hidden])"),function(m){m.hidden=true;});
+    Array.prototype.forEach.call(document.querySelectorAll(".ddbtn"),function(b){b.setAttribute("aria-expanded","false");});
+    menu.hidden=!opening; btn.setAttribute("aria-expanded",opening?"true":"false");
+    if(opening){var sel=menu.querySelector('[aria-selected="true"]:not(:disabled)')||menu.querySelector('button:not(:disabled)');if(sel)sel.focus();}
+  });
+  menu.addEventListener("keydown",function(e){
+    var opts=Array.prototype.slice.call(menu.querySelectorAll("button:not(:disabled)")),i=opts.indexOf(document.activeElement);
+    if(e.key==="Escape"){close(true);}
+    else if(e.key==="ArrowDown"){e.preventDefault();(opts[i+1]||opts[0]).focus();}
+    else if(e.key==="ArrowUp"){e.preventDefault();(opts[i-1]||opts[opts.length-1]).focus();}
+  });
+  document.addEventListener("click",function(e){if(!wrap.contains(e.target))close(false);});
+  render(); return api;
+}
+
 /* ---------- Modalità tavolo / asporto ---------- */
-var tableSelect = $("tableSelect");
-for(var i=1;i<=12;i++){ var o=document.createElement("option"); o.value=i; o.textContent=t("table")+" "+i; tableSelect.appendChild(o); }
+var tableSelect = makeDropdown("tableSelect", t("tableNumber"));
+for(var i=1;i<=12;i++){ tableSelect.appendChild({value:i,textContent:t("table")+" "+i,disabled:false}); }
 
 /* Selettore orario di ritiro: solo formato 24 ore, quarti d'ora.
    Il primo ritiro possibile è almeno 30 minuti da ora (Europe/Rome),
    arrotondato al quarto d'ora successivo; gli orari prima sono
    disabilitati. Il database ricontrolla la stessa regola. */
 function pad2(n){ return (n<10?"0":"")+n; }
-var hourSelect = $("pickupHour"), minuteSelect = $("pickupMinute");
-for(var h=0;h<24;h++){ var oh=document.createElement("option"); oh.value=pad2(h); oh.textContent=pad2(h); hourSelect.appendChild(oh); }
-[0,15,30,45].forEach(function(m){ var om=document.createElement("option"); om.value=pad2(m); om.textContent=pad2(m); minuteSelect.appendChild(om); });
+var hourSelect = makeDropdown("pickupHour", t("hourAria")), minuteSelect = makeDropdown("pickupMinute", t("minuteAria"));
+for(var h=0;h<24;h++){ hourSelect.appendChild({value:pad2(h),textContent:pad2(h),disabled:false}); }
+[0,15,30,45].forEach(function(m){ minuteSelect.appendChild({value:pad2(m),textContent:pad2(m),disabled:false}); });
 function romeNowSeconds(){
   var parts = {};
   new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",hour12:false,
@@ -882,6 +988,7 @@ function refreshPickupOptions(adjust){
   Array.prototype.forEach.call(minuteSelect.options,function(o){
     var sel=sh*60+(+o.value); o.disabled=!(pickupCandidateValid(sel)||pickupCandidateValid(sel+1440));
   });
+  hourSelect.render(); minuteSelect.render();
   var help=$("pickupTimeHelp");
   if(help) help.textContent=first==null?t("pickupTimeHelpNone"):t("pickupTimeHelp",{time:formatPickupAbs(first)});
   updateBusinessBanner();
@@ -891,7 +998,9 @@ refreshPickupOptions(true);
 hourSelect.addEventListener("change", function(){ refreshPickupOptions(true); });
 minuteSelect.addEventListener("change", function(){ refreshPickupOptions(true); });
 setInterval(function(){
-  if(refreshPickupOptions(true) && typeof renderCart === "function") renderCart();
+  refreshPickupOptions(true);
+  updateBusinessBanner();
+  if(typeof renderCart === "function") renderCart();
 }, 30000);
 
 function setMode(m){
@@ -902,6 +1011,7 @@ function setMode(m){
   $("fieldsTavolo").hidden = m!=="tavolo";
   $("fieldsAsporto").hidden = m!=="asporto";
   updateModeTexts();
+  updateBusinessBanner();
   renderCart();
 }
 $("modeTavolo").addEventListener("click", function(){ setMode("tavolo"); });
@@ -941,10 +1051,11 @@ canOrder = true;
     /* Nessun limite massimo al numero del tavolo: se supera le opzioni
        preimpostate (1-12) aggiungiamo la sua, così il selettore nascosto
        conserva il numero arrivato dal QR per carrello e ordine. */
-    if(lockedTable>12){ var extra=document.createElement("option"); extra.value=lockedTable; extra.textContent=t("table")+" "+lockedTable; tableSelect.appendChild(extra); }
+    if(lockedTable>12){ tableSelect.appendChild({value:lockedTable,textContent:t("table")+" "+lockedTable,disabled:false}); }
     tableSelect.value = String(lockedTable);
     tableSelect.disabled = true;
     tableSelect.hidden = true;
+    tableSelect.render();
     $("lockedTable").hidden = false;
   }
   setMode(lockedMode);
@@ -1101,8 +1212,9 @@ function applyLang(lang, updateUrl){
   $("modeAsportoLabel").textContent = t("takeaway");
   $("modeAsportoSub").textContent = t("takeawaySub");
   $("tableLabel").textContent = t("tableNumber");
-  $("tableSelect").setAttribute("aria-label", t("tableNumber"));
+  tableSelect.setAttribute("aria-label", t("tableNumber"));
   Array.prototype.forEach.call(tableSelect.options, function(o){ o.textContent = t("table") + " " + o.value; });
+  tableSelect.render();
   $("lockedTableLock").textContent = t("fromQr");
   if(!lockedMode) $("tableHelp").textContent = t("tableHelpDefault");
   $("tableNameLabel").textContent = t("nameOptional");
@@ -1114,8 +1226,8 @@ function applyLang(lang, updateUrl){
   $("pickupPhone").placeholder = t("phonePlaceholder");
   $("pickupTimeLabel").textContent = t("pickupTime");
   refreshPickupOptions(false);
-  $("pickupHour").setAttribute("aria-label", t("hourAria"));
-  $("pickupMinute").setAttribute("aria-label", t("minuteAria"));
+  hourSelect.setAttribute("aria-label", t("hourAria"));
+  minuteSelect.setAttribute("aria-label", t("minuteAria"));
   $("menuSearch").placeholder = t("searchPlaceholder");
   $("menuSearch").setAttribute("aria-label", t("searchAria"));
   $("catChips").setAttribute("aria-label", t("catsAria"));
@@ -1195,6 +1307,7 @@ $("menuSearch").addEventListener("input", renderMenu);
 
 function itemCard(item){
   var soldOut = item.available === false;
+  var closed = selectedServiceClosed();
   var q = soldOut ? 0 : (cart[item.id]||0);
   var tags = (soldOut ? '<span class="tag soldout">'+esc(t("soldOut"))+'</span>' : '')
     + item.tags.map(function(tag){
@@ -1213,9 +1326,9 @@ function itemCard(item){
     +   (tags ? '<div class="tags">'+tags+'</div>' : '')
     +   (canOrder
         ? '<div class="stepper">'
-          +   '<button class="step-btn" data-act="dec" data-id="'+item.id+'" aria-label="'+esc(t("removeOne",{name:itemName(item)}))+'"'+((q===0||soldOut)?" disabled":"")+'>−</button>'
+          +   '<button class="step-btn" data-act="dec" data-id="'+item.id+'" aria-label="'+esc(t("removeOne",{name:itemName(item)}))+'"'+((closed||q===0||soldOut)?" disabled":"")+'>−</button>'
           +   '<span class="qty" aria-label="'+esc(t("qty"))+'">'+q+'</span>'
-          +   '<button class="step-btn plus" data-act="inc" data-id="'+item.id+'" aria-label="'+esc(t("addOne",{name:itemName(item)}))+'"'+(soldOut?" disabled":"")+'>+</button>'
+          +   '<button class="step-btn plus" data-act="inc" data-id="'+item.id+'" aria-label="'+esc(t("addOne",{name:itemName(item)}))+'"'+((closed||soldOut)?" disabled":"")+'>+</button>'
           +   (soldOut ? '' : '<span class="add-label">'+(q>0 ? t("inOrder") : t("add"))+'</span>')
           + '</div>'
         : '')
@@ -1244,6 +1357,7 @@ function updateItemQuantity(id){
   var item = ITEMS[id];
   if(!item) return;
   var soldOut = item.available === false;
+  var closed = selectedServiceClosed();
   var q = soldOut ? 0 : (cart[id] || 0);
   Array.prototype.forEach.call($("menuRoot").querySelectorAll(".item"), function(card){
     if(card.dataset.item !== String(id)) return;
@@ -1251,9 +1365,9 @@ function updateItemQuantity(id){
     var qty = card.querySelector(".qty");
     if(qty) qty.textContent = q;
     var dec = card.querySelector('[data-act="dec"]');
-    if(dec) dec.disabled = q === 0 || soldOut;
+    if(dec) dec.disabled = closed || q === 0 || soldOut;
     var inc = card.querySelector('[data-act="inc"]');
-    if(inc) inc.disabled = soldOut;
+    if(inc) inc.disabled = closed || soldOut;
     var label = card.querySelector(".add-label");
     if(label) label.textContent = q > 0 ? t("inOrder") : t("add");
   });
@@ -1293,7 +1407,7 @@ $("menuRoot").addEventListener("error", function(e){
 $("menuRoot").addEventListener("click", function(e){
   var pb = e.target.closest(".item-photo-btn");
   if(pb){ var pit = ITEMS[pb.dataset.photo]; if(pit && pit.img) openPhoto(pit); return; }
-  if(!canOrder) return;
+  if(!canOrder || selectedServiceClosed()) return;
   var b = e.target.closest(".step-btn"); if(!b || b.disabled) return;
   var id = b.dataset.id;
   if(!ITEMS[id] || ITEMS[id].available === false) return; // esaurito: non ordinabile
@@ -1334,7 +1448,7 @@ function renderCart(){
   $("cartBarCount").textContent = !canOrder ? t("menuOnlyTitle") : (n===0 ? t("noItems") : (n===1 ? t("oneItem") : t("manyItems",{n:n})) + " · " + (mode==="tavolo" ? t("table")+" "+tableSelect.value : t("takeawayShort")));
   $("cartBarTotal").textContent = euro(cartTotal());
   $("cartBarBtn").disabled = !canOrder || n===0;
-  var bst=businessStatus(), closed=!!(bst&&!bst.open);
+  var closed=selectedServiceClosed();
   $("sendOrder").disabled = !canOrder || closed || n===0 || sending || orderLocked;
   $("sendOrder").textContent = closed ? t("sendClosed")
     : !canOrder ? t("sendQrOnly")
@@ -1355,7 +1469,7 @@ function showFormError(msg){
 
 $("sendOrder").addEventListener("click", function(){
   var err = $("formErr"); err.classList.remove("show");
-  var bst=businessStatus(); if(bst&&!bst.open){ showFormError(t("errBusinessClosed")); return; }
+  if(selectedServiceClosed()){ showFormError(t("errBusinessClosed")); return; }
   if(!canOrder){ toast(t("toastQrOnly")); return; }
   if(orderLocked){ toast(t("toastLocked")); return; }
   if(sending) return;
@@ -1427,6 +1541,14 @@ $("sendOrder").addEventListener("click", function(){
       "Content-Type": "application/json"
     },
     body: JSON.stringify(params)
+  }).catch(function(){
+    /* Solo il rifiuto della fetch è un errore di rete vero: gli
+       errori restituiti dal database (chiusura, ritiro, telefono…)
+       arrivano invece come risposta HTTP e non devono parlare di
+       connessione. */
+    var networkError = new Error(t("connFailed"));
+    networkError.isNetworkError = true;
+    throw networkError;
   }).then(function(res){
     return res.text().then(function(text){
       var data = null;
@@ -1506,7 +1628,19 @@ $("sendOrder").addEventListener("click", function(){
   }).catch(function(e){
     /* Niente successo finto: il carrello resta com'è, così si può riprovare. */
     var why = e && e.message ? e.message : t("connFailed");
-    showFormError(e && e.exactMessage ? why : t("errNotSent",{why:why}));
+    if(e && e.exactMessage){
+      showFormError(why);
+    }else if(e && e.isNetworkError){
+      /* Connessione citata solo per gli errori di rete veri. */
+      showFormError(t("errNotSent",{why:why}));
+    }else{
+      /* Errori specifici (BUSINESS_CLOSED, PICKUP_*, PHONE_REQUIRED,
+         prezzi cambiati, rifiuto del database): messaggio dedicato,
+         senza riferimento alla connessione. */
+      var reason = String(why).trim();
+      if(reason && !/[.!?…]$/.test(reason)) reason += ".";
+      showFormError(t("errNotSentPlain",{why:reason}));
+    }
   }).then(function(){
     sending = false;
     renderCart();
