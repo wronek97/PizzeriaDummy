@@ -171,6 +171,9 @@ a.btn{text-decoration:none}
 
 /* Report ordini completati (dentro la sezione Riepilogo vendite) */
 .report-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.panel-head-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.export-btn{white-space:nowrap}
+@media(max-width:760px){.panel-head-actions{margin-left:0;width:100%}.panel-head-actions .btn{flex:1}}
 .report-head h3{font-family:var(--display);font-weight:800;font-size:1.25rem;margin:0;margin-right:auto}
 .report-presets{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end;margin-left:auto;min-height:48px}
 .report-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:14px}
@@ -591,6 +594,7 @@ a.btn{text-decoration:none}
   <div class="report">
     <div class="report-head">
       <h3 id="reportTitle">Ordini completati</h3>
+      <button class="btn export-btn" type="button" id="reportExportExcel">Esporta Excel</button>
     </div>
     <div class="report-controls">
       <div class="date-field">
@@ -710,7 +714,7 @@ a.btn{text-decoration:none}
         <h2 id="menuTitle">Aggiornamento menù</h2>
         <p class="panel-sub" id="menuSub">Voci, prezzi e disponibilità per i clienti</p>
       </div>
-      <button class="btn" type="button" id="menuReload">Ricarica menu</button>
+      <div class="panel-head-actions"><button class="btn export-btn" type="button" id="menuExportPdf">Esporta menu PDF</button><button class="btn" type="button" id="menuReload">Ricarica menu</button></div>
     </div>
     <div class="panel-body">
     <p class="menu-status" id="menuStatus" role="status" aria-live="polite">
@@ -772,7 +776,7 @@ var STR = {
     ownerOnly:"Accesso riservato al proprietario",
     roleCheckFailed:function(err){ return "Non riesco a verificare il ruolo nella tabella profiles (" + err + "): accesso a Manage negato e sessione chiusa. Controlla tabella e policy, poi riprova."; },
     menuSub:"Voci, prezzi e disponibilità per i clienti",
-    reportTitle:"Ordini completati", presetsAria:"Periodo rapido",
+    reportTitle:"Ordini completati", reportExportExcel:"Esporta Excel", reportExporting:"Esportazione…", reportExportEmpty:"Nessun ordine nel periodo selezionato", reportExportDone:function(n){return n+" ordini esportati in Excel";}, reportExportFailed:function(e){return "Esportazione Excel non riuscita: "+e;}, menuExportPdf:"Esporta menu PDF", menuExportEmpty:"Nessuna voce di menu da esportare", menuExportPopup:"Consenti le finestre popup per esportare il menu PDF", menuPdfTitle:"Menu", menuPdfUpdated:"Menu aggiornato al", presetsAria:"Periodo rapido",
     preset_oggi:"Oggi", preset_7giorni:"Ultimi 7 giorni", preset_mese:"Questo mese",
     from:"Da", to:"A", reportTotalLabel:"Totale ordini completati",
     reportCountLabel:"Ordini completati", reportCancelledLabel:"Annullati (esclusi dal totale)",
@@ -791,7 +795,7 @@ var STR = {
     reportPagePrev:"Pagina precedente", reportPageNext:"Pagina successiva",
     reportPageInfo:function(page,pages,start,end,total){ return "Pagina " + page + " di " + pages + " · " + start + "–" + end + " di " + total; },
     orderWord:"Ordine", tableWord:function(n){ return "Tavolo " + n; }, takeawayWord:"Asporto",
-    statusCompleted:"Completato", statusCancelled:"Annullato",
+    statusCompleted:"Completato", statusCancelled:"Annullato", statusNew:"Nuovo", statusPreparing:"In preparazione", statusReady:"Pronto", statusDelivered:"Consegnato",
     customerWord:"Cliente", phoneWord:"Telefono", pickupWord:"Ritiro", nextDay:"giorno dopo",
     createdWord:"Creato", acceptedWord:"Accettato", readyWord:"Pronto", deliveredWord:"Consegnato", completedWord:"Completato",
     notesWord:"Note", totalWord:"Totale", eachWord:"cad.",
@@ -876,7 +880,7 @@ var STR = {
     ownerOnly:"Owner-only access",
     roleCheckFailed:function(err){ return "Could not verify your role in the profiles table (" + err + "): Manage access denied and session closed. Check the table and its policies, then try again."; },
     menuSub:"Items, prices and availability for customers",
-    reportTitle:"Completed orders", presetsAria:"Quick period",
+    reportTitle:"Completed orders", reportExportExcel:"Export Excel", reportExporting:"Exporting…", reportExportEmpty:"No orders in the selected period", reportExportDone:function(n){return n+" orders exported to Excel";}, reportExportFailed:function(e){return "Excel export failed: "+e;}, menuExportPdf:"Export menu PDF", menuExportEmpty:"No menu items to export", menuExportPopup:"Allow popups to export the menu PDF", menuPdfTitle:"Menu", menuPdfUpdated:"Menu updated on", presetsAria:"Quick period",
     preset_oggi:"Today", preset_7giorni:"Last 7 days", preset_mese:"This month",
     from:"From", to:"To", reportTotalLabel:"Completed orders total",
     reportCountLabel:"Completed orders", reportCancelledLabel:"Cancelled (excluded from total)",
@@ -895,7 +899,7 @@ var STR = {
     reportPagePrev:"Previous page", reportPageNext:"Next page",
     reportPageInfo:function(page,pages,start,end,total){ return "Page " + page + " of " + pages + " · " + start + "–" + end + " of " + total; },
     orderWord:"Order", tableWord:function(n){ return "Table " + n; }, takeawayWord:"Takeaway",
-    statusCompleted:"Completed", statusCancelled:"Cancelled",
+    statusCompleted:"Completed", statusCancelled:"Cancelled", statusNew:"New", statusPreparing:"Preparing", statusReady:"Ready", statusDelivered:"Delivered",
     customerWord:"Customer", phoneWord:"Phone", pickupWord:"Pickup", nextDay:"next day",
     createdWord:"Created", acceptedWord:"Accepted", readyWord:"Ready", deliveredWord:"Delivered", completedWord:"Completed",
     notesWord:"Notes", totalWord:"Total", eachWord:"each",
@@ -1227,6 +1231,8 @@ function applyLanguage(){
   $("salesSub").textContent = t("salesSub");
   $("menuSub").textContent = t("menuSub");
   $("reportTitle").textContent = t("reportTitle");
+  if(!$("reportExportExcel").disabled) $("reportExportExcel").textContent = t("reportExportExcel");
+  $("menuExportPdf").textContent = t("menuExportPdf");
   $("reportPresets").setAttribute("aria-label", t("presetsAria"));
   Array.prototype.forEach.call($("reportPresets").querySelectorAll("[data-preset]"), function(b){
     b.textContent = t("preset_" + b.dataset.preset);
@@ -2465,6 +2471,7 @@ function renderMenu(){
 function renderMenuTexts(){
   $("menuTitle").textContent = t("menuTitle");
   $("menuReload").textContent = t("menuReload");
+  $("menuExportPdf").textContent = t("menuExportPdf");
   $("menuAddTitle").textContent = t("menuAddTitle");
   $("menuAddSubmit").textContent = t("menuAddSubmit");
   $("menuRetry").textContent = t("retry");
@@ -3326,6 +3333,211 @@ $("reportPresets").addEventListener("click", function(e){
   });
 });
 $("reportRetry").addEventListener("click", function(){ loadReport(); });
+
+/* ---------- Esportazioni Excel ordini / PDF menu ---------- */
+function exportStatusLabel(status){
+  return t({nuovo:"statusNew",preparazione:"statusPreparing",pronto:"statusReady",
+    consegnato:"statusDelivered",completato:"statusCompleted",annullato:"statusCancelled"}[status] || "statusNew");
+}
+function exportRomeDateTime(ts){
+  if(!ts) return "";
+  var parts={};
+  new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit",
+    hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date(ts)).forEach(function(p){parts[p.type]=p.value;});
+  return parts.year+"-"+parts.month+"-"+parts.day+" "+parts.hour+":"+parts.minute;
+}
+function exportFileSlug(value){
+  return String(value||"ordini").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"") || "ordini";
+}
+function downloadBlob(blob, filename){
+  var url=URL.createObjectURL(blob), a=document.createElement("a");
+  a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},4000);
+}
+function xlsxColumnName(index){
+  var name=""; index++;
+  while(index>0){ var rem=(index-1)%26; name=String.fromCharCode(65+rem)+name; index=Math.floor((index-1)/26); }
+  return name;
+}
+function xlsxSheetXml(rows,widths){
+  var cols=(widths||[]).map(function(w,i){
+    return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>';
+  }).join("");
+  var body=rows.map(function(row,r){
+    return '<row r="'+(r+1)+'">'+row.map(function(value,c){
+      var ref=xlsxColumnName(c)+(r+1), style=r===0?' s="1"':"";
+      if(typeof value==="number" && isFinite(value)) return '<c r="'+ref+'"'+style+'><v>'+value+'</v></c>';
+      return '<c r="'+ref+'"'+style+' t="inlineStr"><is><t xml:space="preserve">'+esc(value==null?"":value)+'</t></is></c>';
+    }).join("")+'</row>';
+  }).join("");
+  var last=xlsxColumnName(Math.max(0,(rows[0]||[]).length-1))+Math.max(1,rows.length);
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+    +'<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
+    +'<cols>'+cols+'</cols><sheetData>'+body+'</sheetData>'
+    +(rows.length>1?'<autoFilter ref="A1:'+last+'"/>':"")+'</worksheet>';
+}
+function zipStore(entries){
+  var encoder=new TextEncoder(), chunks=[], central=[], offset=0;
+  function crc32(bytes){
+    var table=zipStore._table;
+    if(!table){ table=[]; for(var n=0;n<256;n++){ var c=n; for(var k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; table[n]=c>>>0; } zipStore._table=table; }
+    var crc=0xFFFFFFFF;
+    for(var i=0;i<bytes.length;i++) crc=table[(crc^bytes[i])&0xFF]^(crc>>>8);
+    return (crc^0xFFFFFFFF)>>>0;
+  }
+  function u16(v){ return [v&255,(v>>>8)&255]; }
+  function u32(v){ return [v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]; }
+  entries.forEach(function(entry){
+    var name=encoder.encode(entry.name), data=typeof entry.data==="string"?encoder.encode(entry.data):entry.data;
+    var crc=crc32(data);
+    var local=new Uint8Array([].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),
+      u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0)));
+    chunks.push(local,name,data);
+    central.push(new Uint8Array([].concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),
+      u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset))),name);
+    offset+=local.length+name.length+data.length;
+  });
+  var centralSize=central.reduce(function(s,c){return s+c.length;},0);
+  chunks=chunks.concat(central);
+  chunks.push(new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),u16(entries.length),u16(entries.length),
+    u32(centralSize),u32(offset),u16(0))));
+  return new Blob(chunks,{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function buildOrdersXlsx(orders,from,to){
+  var it=lang!=="en";
+  var orderRows=[[it?"Ordine":"Order",it?"Creato":"Created",it?"Stato":"Status",it?"Tipo":"Type",
+    it?"Tavolo":"Table",it?"Cliente":"Customer",it?"Telefono":"Phone",it?"Ritiro":"Pickup",
+    it?"Prodotti":"Products",it?"Quantità totale":"Total quantity",it?"Totale (€)":"Total (€)",
+    it?"Note":"Notes",it?"Accettato":"Accepted",it?"Pronto":"Ready",it?"Consegnato":"Delivered",
+    it?"Completato":"Completed"]];
+  var detailRows=[[it?"Ordine":"Order",it?"Creato":"Created",it?"Stato":"Status",it?"Tipo":"Type",
+    it?"Tavolo":"Table",it?"Prodotto":"Product",it?"Categoria":"Category",it?"Quantità":"Quantity",
+    it?"Prezzo unitario (€)":"Unit price (€)",it?"Subtotale (€)":"Subtotal (€)"]];
+  orders.forEach(function(o){
+    var type=o.takeaway?t("takeawayWord"):t("tableWord",o.table);
+    var summary=o.lines.map(function(l){return l.qty+" × "+l.name;}).join("; ");
+    orderRows.push([o.code,exportRomeDateTime(o.createdAt),exportStatusLabel(o.status),type,
+      o.takeaway?"":o.table,o.name,o.phone,o.takeaway?exportRomeDateTime(pickupDateTime(o)):"",
+      summary,o.lines.reduce(function(s,l){return s+l.qty;},0),orderTotal(o),o.note,
+      exportRomeDateTime(o.acceptedAt),exportRomeDateTime(o.readyAt),
+      exportRomeDateTime(o.deliveredAt),exportRomeDateTime(o.completedAt)]);
+    o.lines.forEach(function(l){
+      var unit=typeof l.unitPrice==="number"&&isFinite(l.unitPrice)?l.unitPrice:(l.qty?lineTotal(l)/l.qty:0);
+      var cat=STR[lang]&&STR[lang]["cat_"+l.cat]?t("cat_"+l.cat):l.cat;
+      detailRows.push([o.code,exportRomeDateTime(o.createdAt),exportStatusLabel(o.status),type,
+        o.takeaway?"":o.table,l.name,cat,l.qty,unit,lineTotal(l)]);
+    });
+  });
+  var completed=orders.filter(function(o){return o.status==="completato";});
+  var cancelled=orders.filter(function(o){return o.status==="annullato";});
+  var summaryRows=[[it?"Voce":"Item",it?"Valore":"Value"],
+    [it?"Periodo":"Period",from+" / "+to],
+    [it?"Ordini totali":"Total orders",orders.length],
+    [it?"Completati":"Completed",completed.length],
+    [it?"Annullati":"Cancelled",cancelled.length],
+    [it?"Altri stati":"Other statuses",orders.length-completed.length-cancelled.length],
+    [it?"Totale completati (€)":"Completed total (€)",completed.reduce(function(s,o){return s+orderTotal(o);},0)],
+    [it?"Totale non annullati (€)":"Non-cancelled total (€)",
+      orders.filter(function(o){return o.status!=="annullato";}).reduce(function(s,o){return s+orderTotal(o);},0)]];
+  var sheets=[
+    {name:it?"Ordini":"Orders",rows:orderRows,widths:[12,18,16,16,10,22,18,18,55,16,14,35,18,18,18,18]},
+    {name:it?"Dettaglio prodotti":"Product detail",rows:detailRows,widths:[12,18,16,16,10,34,24,12,20,16]},
+    {name:it?"Riepilogo":"Summary",rows:summaryRows,widths:[34,24]}
+  ];
+  var workbook='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+    +'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'
+    +sheets.map(function(sh,i){return '<sheet name="'+esc(sh.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>';}).join("")
+    +'</sheets></workbook>';
+  var workbookRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    +sheets.map(function(sh,i){return '<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>';}).join("")
+    +'<Relationship Id="rId'+(sheets.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+  var contentTypes='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+    +'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+    +'<Default Extension="xml" ContentType="application/xml"/>'
+    +'<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+    +sheets.map(function(sh,i){return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';}).join("")
+    +'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
+  var rootRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  var styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+    +'<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font></fonts>'
+    +'<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'
+    +'<fill><patternFill patternType="solid"><fgColor rgb="FF7A3B2E"/><bgColor indexed="64"/></patternFill></fill></fills>'
+    +'<borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+    +'<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+    +'<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  var entries=[{name:"[Content_Types].xml",data:contentTypes},{name:"_rels/.rels",data:rootRels},
+    {name:"xl/workbook.xml",data:workbook},{name:"xl/_rels/workbook.xml.rels",data:workbookRels},
+    {name:"xl/styles.xml",data:styles}];
+  sheets.forEach(function(sh,i){entries.push({name:"xl/worksheets/sheet"+(i+1)+".xml",data:xlsxSheetXml(sh.rows,sh.widths)});});
+  return zipStore(entries);
+}
+function exportOrdersExcel(){
+  if(!session||!ownerVerified) return;
+  var from=$("reportFrom").value,to=$("reportTo").value,valid=/^\d{4}-\d{2}-\d{2}$/;
+  if(!valid.test(from)||!valid.test(to)){toast(t("reportPickDates"));return;}
+  if(from>to){toast(t("reportBadRange"));return;}
+  var btn=$("reportExportExcel"); btn.disabled=true; btn.textContent=t("reportExporting");
+  var fromMs=Date.parse(romeDayStartIso(from)),toMs=Date.parse(romeDayStartIso(addDaysStr(to,1)));
+  supabaseRequest(GET_ORDERS_OWNER_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({})})
+  .then(function(rows){
+    if(!Array.isArray(rows)) throw new Error(t("unexpectedOrders"));
+    var orders=rows.map(normalizeOrder).filter(function(o){
+      return o&&o.createdAt!==null&&o.createdAt>=fromMs&&o.createdAt<toMs;
+    }).sort(function(a,b){return a.createdAt-b.createdAt;});
+    if(!orders.length){toast(t("reportExportEmpty"));return;}
+    downloadBlob(buildOrdersXlsx(orders,from,to),
+      exportFileSlug(document.title)+"-"+(lang==="en"?"orders":"ordini")+"-"+from+"_"+to+".xlsx");
+    toast(t("reportExportDone",orders.length));
+  }).catch(function(err){toast(t("reportExportFailed",friendlyError(err)));})
+  .then(function(){btn.disabled=false;btn.textContent=t("reportExportExcel");});
+}
+function exportMenuPdf(){
+  if(!menuLoaded||!menuItems.length){toast(t("menuExportEmpty"));return;}
+  var win=window.open("","_blank");
+  if(!win){toast(t("menuExportPopup"));return;}
+  var title=document.title||t("menuPdfTitle");
+  var date=new Date().toLocaleDateString(locale(),{day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Rome"});
+  var sections=MENU_CATEGORIES.map(function(category){
+    var items=menuItems.filter(function(item){return item.category===category;});
+    if(!items.length) return "";
+    return '<section><h2>'+esc(t("cat_"+category))+'</h2><div class="grid">'+items.map(function(item){
+      var desc=lang==="en"?(item.description_en||item.description_it):(item.description_it||item.description_en);
+      return '<article class="item'+(item.available?"":" unavailable")+'">'
+        +'<img src="'+esc(menuPhotoSrc(item.name))+'" alt="" onerror="this.style.display=\'none\'">'
+        +'<div class="body"><div class="row"><h3>'+esc(item.name)+'</h3><strong>'+esc(euro(item.price))+'</strong></div>'
+        +(desc?'<p>'+esc(desc)+'</p>':"")
+        +(item.available?"":'<span class="badge">'+esc(t("menuUnavailable"))+'</span>')
+        +'</div></article>';
+    }).join("")+'</div></section>';
+  }).join("");
+  win.document.open();
+  win.document.write('<!DOCTYPE html><html lang="'+lang+'"><head><meta charset="utf-8"><title>'
+    +esc(title+" - "+t("menuPdfTitle"))+'</title><style>'
+    +'@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#2b211c;margin:0}'
+    +'header{text-align:center;border-bottom:2px solid #b96a4b;padding-bottom:14px;margin-bottom:18px}'
+    +'h1{margin:0;font-size:30px}header p{color:#77665d;margin:6px 0 0}h2{color:#8a4632;border-bottom:1px solid #e5d5cc;padding-bottom:6px;margin:22px 0 12px;break-after:avoid}'
+    +'.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.item{display:flex;gap:12px;border:1px solid #e5d5cc;border-radius:14px;padding:10px;break-inside:avoid;background:#fffaf6}'
+    +'.item img{width:92px;height:92px;object-fit:cover;border-radius:10px;flex:none}.body{min-width:0;flex:1}.row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}'
+    +'h3{margin:2px 0 6px;font-size:17px}.row strong{white-space:nowrap;color:#8a4632}.item p{margin:0;color:#66564e;font-size:13px;line-height:1.4}'
+    +'.unavailable{opacity:.62}.badge{display:inline-block;margin-top:8px;background:#f3ddd4;color:#8a3324;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700}'
+    +'@media(max-width:640px){.grid{grid-template-columns:1fr}}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}'
+    +'</style></head><body><header><h1>'+esc(title)+'</h1><p>'+esc(t("menuPdfTitle"))+' · '
+    +esc(t("menuPdfUpdated"))+' '+esc(date)+'</p></header>'+sections
+    +'<script>window.addEventListener("load",function(){setTimeout(function(){window.print();},350);});<\/script></body></html>');
+  win.document.close();
+}
+$("reportExportExcel").addEventListener("click",exportOrdersExcel);
+$("menuExportPdf").addEventListener("click",exportMenuPdf);
+
+
 $("reportMode").addEventListener("click", function(e){
   var b = e.target.closest("[data-report-mode]"); if(!b) return;
   reportOrdersMode = b.dataset.reportMode === "cancelled" ? "cancelled" : "completed";
