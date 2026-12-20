@@ -399,7 +399,6 @@ a.btn{text-decoration:none}
   .topbar .langbtn{min-height:44px;height:44px;padding:7px 16px 7px 13px;font-size:.92rem}
   .report-controls,.range-controls,.date-field{min-width:0;max-width:100%}
   .date-field{width:100%}
-  input[type="date"]{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 }
 
 /* iOS Safari: campi data contenuti nel pannello */
@@ -410,9 +409,36 @@ a.btn{text-decoration:none}
   .report-controls,.range-controls{display:grid;grid-template-columns:minmax(0,1fr);width:100%}
   .date-field{display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;max-width:100%;overflow-x:clip}
   .date-field label{min-width:0;max-width:100%}
-  input[type="date"]{-webkit-appearance:none;appearance:none;display:block;inline-size:100%;width:100%;max-inline-size:100%;max-width:100%;min-inline-size:0;min-width:0;margin:0;padding-inline:8px;box-sizing:border-box;overflow:hidden;text-align:center}
-  input[type="date"]::-webkit-date-and-time-value{min-width:0;max-width:100%;margin:0;text-align:center}
-  input[type="date"]::-webkit-datetime-edit{min-width:0;max-width:100%;padding:0}
+}
+
+/* Selettore data personalizzato (anteprima v4): calendario tondeggiante
+   con font e colori della pagina, giorni futuri selezionabili. */
+.date-field{position:relative}
+.date-picker-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:9px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:.98rem;font-weight:800;text-align:left}
+.date-picker-btn:hover{border-color:var(--gold)}
+.date-picker-btn:focus-visible,.date-picker-btn[aria-expanded="true"]{border-color:var(--gold);outline:2px solid var(--gold);outline-offset:0}
+.date-picker-btn svg{width:19px;height:19px;flex:none;color:var(--muted)}
+.date-picker-popover{position:absolute;z-index:80;top:calc(100% + 8px);left:0;width:min(340px,calc(100vw - 24px));padding:18px 18px 14px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 18px 42px rgba(0,0,0,.28);font-family:var(--body)}
+.date-picker-head{display:flex;align-items:center;gap:10px}
+.date-picker-title{flex:1;min-width:0;font-family:var(--display);font-size:1.32rem;font-weight:800;line-height:1.1}
+.date-picker-title.is-it{text-transform:lowercase}
+.date-picker-nav{display:flex;gap:8px}
+.date-picker-nav button{width:36px;height:36px;padding:0;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font-size:1.05rem;font-weight:800;line-height:1}
+.date-picker-nav button:hover{border-color:var(--gold);color:var(--gold)}
+.date-picker-weekdays,.date-picker-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.date-picker-weekdays{margin:14px 0 6px;color:var(--muted);font-size:.82rem;font-weight:800;text-align:center;text-transform:lowercase}
+.date-picker-day{width:100%;height:40px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--ink);font-family:var(--body);font-size:.96rem;font-weight:700;line-height:1}
+.date-picker-day:hover{background:var(--surface2)}
+.date-picker-day.is-outside{color:var(--muted);opacity:.72}
+.date-picker-day.is-today{box-shadow:inset 0 0 0 2px var(--gold)}
+.date-picker-day.is-selected{background:var(--red);color:#fff}
+.date-picker-day.is-selected:hover{background:var(--red-dark)}
+.date-picker-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:8px}
+.date-picker-footer button{padding:6px 2px;border:0;background:transparent;color:var(--gold);font-family:var(--body);font-size:.98rem;font-weight:800}
+.date-picker-footer button:hover{text-decoration:underline}
+@media screen and (max-width:760px){
+  .date-picker-btn{min-height:54px;font-size:17px}
+  .date-picker-popover{width:min(340px,calc(100vw - 24px))}
 }
 </style>
 </head>
@@ -515,11 +541,11 @@ a.btn{text-decoration:none}
       <div class="range-controls">
         <div class="date-field">
           <label for="rangeFrom" id="rangeFromLabel">Da</label>
-          <input type="date" id="rangeFrom">
+          <input type="hidden" id="rangeFrom" data-custom-date>
         </div>
         <div class="date-field">
           <label for="rangeTo" id="rangeToLabel">A</label>
-          <input type="date" id="rangeTo">
+          <input type="hidden" id="rangeTo" data-custom-date>
         </div>
         <p class="range-active" id="rangeActive" role="status" aria-live="polite"></p>
       </div>
@@ -2314,7 +2340,6 @@ function renderRangeBar(){
   $("rangeToLabel").textContent = t("to");
   ["rangeFrom", "rangeTo"].forEach(function(id){
     var input = $(id);
-    input.max = today;
     /* Non sovrascrivere le date mentre l'utente le sta scegliendo o se
        il periodo personalizzato non è valido: restano quelle digitate,
        con l'errore spiegato sotto. */
@@ -2479,6 +2504,233 @@ $("langMenu").addEventListener("keydown", function(e){
 document.addEventListener("click", function(e){
   if(!$("langMenu").hidden && !e.target.closest(".langwrap")) closeLangMenu(false);
 });
+
+/* ---------- Selettore data personalizzato ----------
+   Sostituisce il calendario nativo con quello dell'anteprima v4:
+   tondeggiante, font/colori della pagina e nessuna data massima,
+   così anche un periodo futuro è selezionabile (0 ordini). */
+(function initCustomDatePickers(){
+  var inputs = Array.prototype.slice.call(document.querySelectorAll("input[data-custom-date]"));
+  if(!inputs.length) return;
+  var states = {};
+  var openState = null;
+  function pad(n){ return String(n).padStart(2, "0"); }
+  function parseIso(value){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
+    if(!m) return null;
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? d : null;
+  }
+  function isoOf(date){
+    return date.getUTCFullYear() + "-" + pad(date.getUTCMonth() + 1) + "-" + pad(date.getUTCDate());
+  }
+  function displayOf(value){
+    var d = parseIso(value);
+    return d ? pad(d.getUTCDate()) + "/" + pad(d.getUTCMonth() + 1) + "/" + d.getUTCFullYear() : "—";
+  }
+  function isEnglish(){ return lang === "en"; }
+  function sync(state){
+    state.valueEl.textContent = displayOf(state.input.value);
+    var label = state.label ? state.label.textContent.trim() : "";
+    state.button.setAttribute("aria-label", (label ? label + ": " : "") + displayOf(state.input.value));
+  }
+  function close(refocus){
+    if(!openState) return;
+    openState.popover.hidden = true;
+    openState.button.setAttribute("aria-expanded", "false");
+    var button = openState.button;
+    openState = null;
+    if(refocus) button.focus();
+  }
+  function choose(state, value){
+    state.input.value = value;
+    state.input.dispatchEvent(new Event("input", {bubbles:true}));
+    state.input.dispatchEvent(new Event("change", {bubbles:true}));
+    close(true);
+  }
+  function render(state, focusIso){
+    var view = state.view;
+    var selected = state.input.value;
+    var today = romeTodayStr();
+    state.title.textContent = view.toLocaleDateString(locale(), {month:"long", year:"numeric", timeZone:"UTC"});
+    state.title.className = "date-picker-title" + (isEnglish() ? "" : " is-it");
+    state.prev.setAttribute("aria-label", isEnglish() ? "Previous month" : "Mese precedente");
+    state.next.setAttribute("aria-label", isEnglish() ? "Next month" : "Mese successivo");
+    state.clear.textContent = isEnglish() ? "Clear" : "Cancella";
+    state.todayBtn.textContent = isEnglish() ? "Today" : "Oggi";
+    state.popover.setAttribute("aria-label", isEnglish() ? "Choose a date" : "Scegli una data");
+    state.weekdays.innerHTML = "";
+    for(var w = 0; w < 7; w++){
+      var wd = new Date(Date.UTC(2024, 0, 1 + w)); /* 1 gennaio 2024 = lunedì */
+      var span = document.createElement("span");
+      span.textContent = wd.toLocaleDateString(locale(), {weekday:"short", timeZone:"UTC"})
+        .replace(/\./g, "").slice(0, 2);
+      state.weekdays.appendChild(span);
+    }
+    var first = new Date(Date.UTC(view.getUTCFullYear(), view.getUTCMonth(), 1));
+    var offset = (first.getUTCDay() + 6) % 7; /* lunedì = 0 */
+    var daysInMonth = new Date(Date.UTC(view.getUTCFullYear(), view.getUTCMonth() + 1, 0)).getUTCDate();
+    var cells = Math.ceil((offset + daysInMonth) / 7) * 7;
+    var start = new Date(Date.UTC(view.getUTCFullYear(), view.getUTCMonth(), 1 - offset));
+    state.grid.innerHTML = "";
+    for(var i = 0; i < cells; i++){
+      var date = new Date(start.getTime() + i * 86400000);
+      var iso = isoOf(date);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "date-picker-day"
+        + (date.getUTCMonth() !== view.getUTCMonth() ? " is-outside" : "")
+        + (iso === today ? " is-today" : "")
+        + (iso === selected ? " is-selected" : "");
+      btn.textContent = String(date.getUTCDate());
+      btn.dataset.date = iso;
+      btn.setAttribute("aria-label", date.toLocaleDateString(locale(), {
+        weekday:"long", day:"numeric", month:"long", year:"numeric", timeZone:"UTC"
+      }));
+      if(iso === selected) btn.setAttribute("aria-current", "date");
+      btn.addEventListener("click", (function(chosen){
+        return function(){ choose(state, chosen); };
+      })(iso));
+      state.grid.appendChild(btn);
+    }
+    if(focusIso){
+      var target = state.grid.querySelector('[data-date="' + focusIso + '"]')
+        || state.grid.querySelector(".is-selected")
+        || state.grid.querySelector(".is-today")
+        || state.grid.querySelector(".date-picker-day");
+      if(target) target.focus();
+    }
+  }
+  function position(state){
+    var pop = state.popover;
+    var fieldRect = state.button.getBoundingClientRect();
+    /* Come nell'anteprima: se il calendario è più largo del campo,
+       allinea il bordo destro a quello del campo quando ci sta. */
+    if(pop.offsetWidth > fieldRect.width && fieldRect.right - pop.offsetWidth >= 12){
+      pop.style.left = "auto";
+      pop.style.right = "0";
+    }else{
+      pop.style.left = "0";
+      pop.style.right = "auto";
+    }
+    var rect = pop.getBoundingClientRect();
+    if(rect.right > window.innerWidth - 12){
+      pop.style.left = "auto";
+      pop.style.right = "0";
+      rect = pop.getBoundingClientRect();
+    }
+    if(rect.left < 12){
+      pop.style.left = (12 - rect.left) + "px";
+      pop.style.right = "auto";
+    }
+  }
+  function open(state){
+    if(openState === state){ close(true); return; }
+    close(false);
+    var selected = parseIso(state.input.value) || parseIso(romeTodayStr());
+    state.view = new Date(Date.UTC(selected.getUTCFullYear(), selected.getUTCMonth(), 1));
+    openState = state;
+    state.popover.hidden = false;
+    state.button.setAttribute("aria-expanded", "true");
+    render(state, state.input.value || romeTodayStr());
+    position(state);
+  }
+  inputs.forEach(function(input){
+    var field = input.closest(".date-field") || input.parentNode;
+    var label = field ? field.querySelector("label") : null;
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "date-picker-btn";
+    button.id = input.id + "PickerBtn";
+    button.setAttribute("aria-haspopup", "dialog");
+    button.setAttribute("aria-expanded", "false");
+    button.setAttribute("aria-controls", input.id + "Picker");
+    button.innerHTML = '<span class="date-picker-value"></span>'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">'
+      + '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'
+      + '<path d="M7.5 14h.01M12 14h.01M16.5 14h.01M7.5 17.5h.01M12 17.5h.01M16.5 17.5h.01" stroke-width="2.6" stroke-linecap="round"/></svg>';
+    var popover = document.createElement("div");
+    popover.className = "date-picker-popover";
+    popover.id = input.id + "Picker";
+    popover.hidden = true;
+    popover.setAttribute("role", "dialog");
+    popover.innerHTML = '<div class="date-picker-head"><div class="date-picker-title"></div>'
+      + '<div class="date-picker-nav"><button type="button" class="date-picker-prev" aria-label="Mese precedente">‹</button>'
+      + '<button type="button" class="date-picker-next" aria-label="Mese successivo">›</button></div></div>'
+      + '<div class="date-picker-weekdays" aria-hidden="true"></div>'
+      + '<div class="date-picker-grid"></div>'
+      + '<div class="date-picker-footer"><button type="button" class="date-picker-clear">Cancella</button>'
+      + '<button type="button" class="date-picker-today">Oggi</button></div>';
+    input.removeAttribute("max");
+    input.insertAdjacentElement("afterend", button);
+    button.insertAdjacentElement("afterend", popover);
+    if(label) label.htmlFor = button.id;
+    var state = {
+      input:input, label:label, button:button, popover:popover,
+      valueEl:button.querySelector(".date-picker-value"),
+      title:popover.querySelector(".date-picker-title"),
+      prev:popover.querySelector(".date-picker-prev"),
+      next:popover.querySelector(".date-picker-next"),
+      weekdays:popover.querySelector(".date-picker-weekdays"),
+      grid:popover.querySelector(".date-picker-grid"),
+      clear:popover.querySelector(".date-picker-clear"),
+      todayBtn:popover.querySelector(".date-picker-today"),
+      view:new Date()
+    };
+    states[input.id] = state;
+    /* I preset e i rendering impostano input.value via codice: il
+       pulsante deve restare allineato senza un secondo controllo. */
+    var descriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+    if(descriptor && descriptor.get && descriptor.set){
+      Object.defineProperty(input, "value", {
+        configurable:true,
+        get:function(){ return descriptor.get.call(this); },
+        set:function(next){ descriptor.set.call(this, next); sync(state); }
+      });
+    }
+    button.addEventListener("click", function(){ open(state); });
+    state.prev.addEventListener("click", function(){
+      state.view = new Date(Date.UTC(state.view.getUTCFullYear(), state.view.getUTCMonth() - 1, 1));
+      render(state, null); position(state);
+    });
+    state.next.addEventListener("click", function(){
+      state.view = new Date(Date.UTC(state.view.getUTCFullYear(), state.view.getUTCMonth() + 1, 1));
+      render(state, null); position(state);
+    });
+    state.clear.addEventListener("click", function(){ choose(state, ""); });
+    state.todayBtn.addEventListener("click", function(){ choose(state, romeTodayStr()); });
+    popover.addEventListener("keydown", function(e){
+      var current = e.target && e.target.closest ? e.target.closest(".date-picker-day") : null;
+      if(e.key === "Escape"){ e.preventDefault(); close(true); return; }
+      if(!current) return;
+      var delta = {ArrowLeft:-1, ArrowRight:1, ArrowUp:-7, ArrowDown:7}[e.key];
+      if(delta){
+        e.preventDefault();
+        var nextDate = new Date(parseIso(current.dataset.date).getTime() + delta * 86400000);
+        state.view = new Date(Date.UTC(nextDate.getUTCFullYear(), nextDate.getUTCMonth(), 1));
+        render(state, isoOf(nextDate));
+      }else if(e.key === "PageUp" || e.key === "PageDown"){
+        e.preventDefault();
+        var base = parseIso(current.dataset.date);
+        var shifted = new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth() + (e.key === "PageUp" ? -1 : 1), 1));
+        var lastDay = new Date(Date.UTC(shifted.getUTCFullYear(), shifted.getUTCMonth() + 1, 0)).getUTCDate();
+        var target = new Date(Date.UTC(shifted.getUTCFullYear(), shifted.getUTCMonth(), Math.min(base.getUTCDate(), lastDay)));
+        state.view = shifted;
+        render(state, isoOf(target));
+      }
+    });
+    sync(state);
+  });
+  document.addEventListener("click", function(e){
+    if(openState && !e.target.closest(".date-field")) close(false);
+  });
+  window.addEventListener("resize", function(){ if(openState) position(openState); });
+  new MutationObserver(function(){
+    Object.keys(states).forEach(function(id){ sync(states[id]); });
+    if(openState) render(openState, null);
+  }).observe(document.documentElement, {attributes:true, attributeFilter:["lang"]});
+})();
+
 syncLangUrl();
 applyLanguage();
 loadBusinessStatus();
