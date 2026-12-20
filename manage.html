@@ -3465,6 +3465,37 @@ function exportExcelTimePart(ts){
 function xlsxCell(value,style,formula){
   return {value:value,style:style||0,formula:formula||""};
 }
+function xlsxCellDisplayLength(cell){
+  var value=cell&&typeof cell==="object"&&Object.prototype.hasOwnProperty.call(cell,"value")?cell.value:cell;
+  var style=cell&&typeof cell==="object"&&Object.prototype.hasOwnProperty.call(cell,"style")?cell.style:0;
+  if(value==null||value==="") return 0;
+  if(typeof value==="number"&&isFinite(value)){
+    if(style===2||style===7) return Math.max(10,String(Math.floor(Math.abs(value))).length+7);
+    if(style===9) return 10;
+    if(style===18) return 5;
+    if(style===3) return 16;
+    return String(value).length;
+  }
+  return String(value).split("\n").reduce(function(max,line){return Math.max(max,line.length);},0);
+}
+function xlsxAutoWidths(rows,limits,lastDataIndex){
+  return (rows[0]||[]).map(function(header,c){
+    var limit=limits[c]||[10,42];
+    /* L'intestazione è alta 50 px e può andare a capo: non deve allargare
+       da sola la colonna quanto il suo testo su una riga. */
+    var needed=Math.ceil(String(header&&typeof header==="object"?header.value:header||"").length/2)+2;
+    for(var r=1;r<=lastDataIndex;r++){
+      needed=Math.max(needed,xlsxCellDisplayLength((rows[r]||[])[c])+2);
+    }
+    return Math.max(limit[0],Math.min(limit[1],Math.ceil(needed)));
+  });
+}
+function xlsxWrappedLines(value,width){
+  var chars=Math.max(8,width-2);
+  return String(value||"").split("\n").reduce(function(total,line){
+    return total+Math.max(1,Math.ceil(line.length/chars));
+  },0);
+}
 function exportFileSlug(value){
   return String(value||"ordini").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
     .toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"") || "ordini";
@@ -3483,12 +3514,18 @@ function xlsxSheetXml(rows,widths,filterLastRow,rowHeights){
   var cols=(widths||[]).map(function(w,i){
     return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>';
   }).join("");
+  var lastRow=rows.length-1,lastCol=Math.max(0,(rows[0]||[]).length-1);
   var body=rows.map(function(row,r){
-    var height=rowHeights&&rowHeights[r]?rowHeights[r]:(r===0?26:19);
+    var height=rowHeights&&rowHeights[r]?rowHeights[r]:(r===0?37.5:19);
     return '<row r="'+(r+1)+'" ht="'+height+'" customHeight="1">'+row.map(function(cell,c){
       var ref=xlsxColumnName(c)+(r+1);
       var value=cell&&typeof cell==="object"&&Object.prototype.hasOwnProperty.call(cell,"value")?cell.value:cell;
-      var style=cell&&typeof cell==="object"&&Object.prototype.hasOwnProperty.call(cell,"style")?cell.style:(r===0?1:0);
+      var baseStyle=cell&&typeof cell==="object"&&Object.prototype.hasOwnProperty.call(cell,"style")?cell.style:(r===0?1:0);
+      /* Tutti i bordi sottili; bordo esterno spesso per l'intera tabella e
+         per l'header (sopra, sotto e ai lati). Il top spesso della prima
+         riga dati rinforza il bordo inferiore spesso dell'header. */
+      var borderMask=(r===0||r===1?1:0)|(c===lastCol?2:0)|(r===0||r===lastRow?4:0)|(c===0?8:0);
+      var style=baseStyle*16+borderMask+1;
       var formula=cell&&typeof cell==="object"?cell.formula:"";
       var attrs=' r="'+ref+'" s="'+style+'"';
       if(typeof value==="number" && isFinite(value)){
@@ -3551,11 +3588,11 @@ function buildOrdersXlsx(orders,from,to){
   var detailRows=[[it?"Ordine":"Order",it?"Creato":"Created",it?"Stato":"Status",it?"Tipo":"Type",
     it?"Tavolo":"Table",it?"Prodotto":"Product",it?"Categoria":"Category",it?"Quantità":"Quantity",
     it?"Prezzo unitario":"Unit price",it?"Subtotale":"Subtotal"]];
-  var orderHeights=[26],detailHeights=[26];
+  var orderHeights=[37.5],detailHeights=[37.5];
   orders=orders.slice().sort(function(a,b){return (parseInt(String(a.uid).replace(/\D/g,""),10)||0)-(parseInt(String(b.uid).replace(/\D/g,""),10)||0);});
   orders.forEach(function(o){
     var type=o.takeaway?t("takeawayWord"):t("tableWord",o.table);
-    var summary=o.lines.map(function(l){return l.qty+" × "+l.name;}).join("; ");
+    var summary=o.lines.map(function(l){return l.qty+"x "+l.name;}).join("\n");
     var orderNumber=parseInt(String(o.uid).replace(/\D/g,""),10);
     var pickupTs=o.takeaway?pickupDateTime(o):null;
     orderRows.push([
@@ -3582,7 +3619,9 @@ function buildOrdersXlsx(orders,from,to){
       xlsxCell(exportExcelTimePart(o.completedAt),18),
       xlsxCell(exportStatusLabel(o.status),10)
     ]);
-    orderHeights.push(Math.max(19,Math.min(72,19+Math.floor(Math.max(summary.length/58,(o.note||"").length/36))*15)));
+    var productLines=summary?summary.split("\n").reduce(function(total,line){return total+Math.max(1,Math.ceil(line.length/56));},0):1;
+    var noteLines=Math.max(1,Math.ceil((o.note||"").length/34));
+    orderHeights.push(Math.max(19,Math.min(240,4+Math.max(productLines,noteLines)*15)));
     o.lines.forEach(function(l){
       var unit=typeof l.unitPrice==="number"&&isFinite(l.unitPrice)?l.unitPrice:(l.qty?lineTotal(l)/l.qty:0);
       var cat=STR[lang]&&STR[lang]["cat_"+l.cat]?t("cat_"+l.cat):l.cat;
@@ -3650,10 +3689,37 @@ function buildOrdersXlsx(orders,from,to){
       xlsxCell(nonCompletedTotal,2,orders.length?'SUM('+totalRange+')-SUMIF('+statusRange+',"'+completedLabel+'",'+totalRange+')-SUMIF('+statusRange+',"'+cancelledLabel+'",'+totalRange+")":"")],
     [xlsxCell(it?"Totale annullati":"Cancelled total",11),
       xlsxCell(cancelledTotal,2,orders.length?'SUMIF('+statusRange+',"'+cancelledLabel+'",'+totalRange+")":"")]];
+  var orderWidths=xlsxAutoWidths(orderRows,[[10,14],[12,18],[9,11],[14,30],[13,20],[13,15],[11,13],[24,48],[12,16],[13,18],[18,42],[13,15],[11,13],[13,15],[11,13],[13,15],[11,13],[13,15],[11,13],[13,15],[11,13],[13,18]],orderDataLast-1);
+  var detailWidths=xlsxAutoWidths(detailRows,[[10,14],[17,19],[13,18],[12,18],[9,11],[20,40],[16,28],[11,14],[13,18],[13,18]],detailDataLast-1);
+  var summaryWidths=xlsxAutoWidths(summaryRows,[[24,38],[14,22]],summaryRows.length-1);
+  orderHeights=[37.5];
+  for(var oi=1;oi<orderDataLast;oi++){
+    var productLines=xlsxWrappedLines(orderRows[oi][7].value,orderWidths[7]);
+    var noteLines=xlsxWrappedLines(orderRows[oi][10].value,orderWidths[10]);
+    var customerLines=xlsxWrappedLines(orderRows[oi][3].value,orderWidths[3]);
+    orderHeights.push(Math.max(19,Math.min(240,4+Math.max(productLines,noteLines,customerLines)*15)));
+  }
+  if(orders.length) orderHeights.push(24);
+  detailHeights=[37.5];
+  for(var di=1;di<detailDataLast;di++){
+    var detailLines=Math.max(
+      xlsxWrappedLines(detailRows[di][5].value,detailWidths[5]),
+      xlsxWrappedLines(detailRows[di][6].value,detailWidths[6]),
+      xlsxWrappedLines(detailRows[di][2].value,detailWidths[2]),
+      xlsxWrappedLines(detailRows[di][3].value,detailWidths[3]));
+    detailHeights.push(Math.max(19,Math.min(120,4+detailLines*15)));
+  }
+  if(orders.length) detailHeights.push(24);
+  var summaryHeights=summaryRows.map(function(row,i){
+    if(i===0) return 37.5;
+    var lines=Math.max(xlsxWrappedLines(row[0].value,summaryWidths[0]),
+      xlsxWrappedLines(typeof row[1].value==="string"?row[1].value:"",summaryWidths[1]));
+    return Math.max(i>=7?22:19,4+lines*15);
+  });
   var sheets=[
-    {name:ordersSheetName,rows:orderRows,widths:[12,16,10,22,18,14,12,58,16,16,36,16,14,18,16,13,11,15,13,19,17,16],filterLastRow:orderDataLast,rowHeights:orderHeights},
-    {name:it?"Dettaglio prodotti":"Product detail",rows:detailRows,widths:[12,21,16,16,10,36,24,12,18,18],filterLastRow:detailDataLast,rowHeights:detailHeights},
-    {name:it?"Riepilogo":"Summary",rows:summaryRows,widths:[38,24],filterLastRow:0,rowHeights:[26,19,19,19,19,19,19,22,22,22]}
+    {name:ordersSheetName,rows:orderRows,widths:orderWidths,filterLastRow:orderDataLast,rowHeights:orderHeights},
+    {name:it?"Dettaglio prodotti":"Product detail",rows:detailRows,widths:detailWidths,filterLastRow:detailDataLast,rowHeights:detailHeights},
+    {name:it?"Riepilogo":"Summary",rows:summaryRows,widths:summaryWidths,filterLastRow:0,rowHeights:summaryHeights}
   ];
   var workbook='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
     +'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
@@ -3674,6 +3740,39 @@ function buildOrdersXlsx(orders,from,to){
   var rootRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
     +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
     +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  var xlsxBaseStyles=[
+    [0,0,"center",1],[0,1,"center",1,2],[164,0,"center",0],[22,0,"center",0],
+    [167,0,"center",0],[0,0,"center",1],[0,2,"center",1],[164,3,"center",0],
+    [167,3,"center",0],[14,0,"center",0],[0,0,"center",1],[0,2,"center",1],
+    [0,0,"center",1],[49,0,"center",0],[167,2,"center",0],[0,3,"center",0],
+    [0,0,"left",1],[0,3,"left",0],[20,0,"center",0]
+  ];
+  function xlsxBorderEdge(name,thick){
+    return '<'+name+' style="'+(thick?"thick":"thin")+'"><color rgb="'+(thick?"FF5C3421":"FFA47148")+'"/></'+name+'>';
+  }
+  var xlsxBorders='<borders count="17"><border/>';
+  for(var borderMask=0;borderMask<16;borderMask++){
+    xlsxBorders+='<border>'
+      +xlsxBorderEdge("left",borderMask&8)
+      +xlsxBorderEdge("right",borderMask&2)
+      +xlsxBorderEdge("top",borderMask&1)
+      +xlsxBorderEdge("bottom",borderMask&4)
+      +'</border>';
+  }
+  xlsxBorders+='</borders>';
+  /* Il primo xf è lo stile Normale predefinito: senza bordi, così le celle
+       fuori dalla tabella restano vuote; gli stili tabella sono spostati di 1. */
+  var xlsxCellXfs='<cellXfs count="'+(xlsxBaseStyles.length*16+1)+'">'
+    +'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>';
+  xlsxBaseStyles.forEach(function(base){
+    for(var mask=0;mask<16;mask++){
+      xlsxCellXfs+='<xf numFmtId="'+base[0]+'" fontId="'+base[1]+'" fillId="'+(base[4]||0)+'" borderId="'+(mask+1)
+        +'" xfId="0"'+(base[0]?' applyNumberFormat="1"':"")+(base[1]?' applyFont="1"':"")+(base[4]?' applyFill="1"':"")
+        +' applyBorder="1"><alignment horizontal="'+base[2]+'" vertical="center"'
+        +(base[3]?' wrapText="1"':"")+'/></xf>';
+    }
+  });
+  xlsxCellXfs+='</cellXfs>';
   var styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
     +'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
     +'<numFmts count="2">'
@@ -3681,38 +3780,16 @@ function buildOrdersXlsx(orders,from,to){
     +'<numFmt numFmtId="167" formatCode="#,##0"/>'
     +'</numFmts>'
     +'<fonts count="4"><font><sz val="11"/><name val="Calibri"/></font>'
-    +'<font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font>'
+    +'<font><b/><sz val="11"/><color rgb="FFFFF8F1"/><name val="Calibri"/></font>'
     +'<font><b/><sz val="11"/><name val="Calibri"/></font>'
-    +'<font><b/><color rgb="FF7A3B2E"/><sz val="11"/><name val="Calibri"/></font></fonts>'
-    +'<fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'
-    +'<fill><patternFill patternType="solid"><fgColor rgb="FF7A3B2E"/><bgColor indexed="64"/></patternFill></fill>'
-    +'<fill><patternFill patternType="solid"><fgColor rgb="FFF3E2D3"/><bgColor indexed="64"/></patternFill></fill>'
-    +'<fill><patternFill patternType="solid"><fgColor rgb="FFFFF7EC"/><bgColor indexed="64"/></patternFill></fill></fills>'
-    +'<borders count="3"><border/>'
-    +'<border><left style="thin"><color rgb="FFE3D5C3"/></left><right style="thin"><color rgb="FFE3D5C3"/></right><top style="thin"><color rgb="FFE3D5C3"/></top><bottom style="thin"><color rgb="FFE3D5C3"/></bottom></border>'
-    +'<border><left style="thin"><color rgb="FFD8BFA5"/></left><right style="thin"><color rgb="FFD8BFA5"/></right><top style="medium"><color rgb="FF7A3B2E"/></top><bottom style="double"><color rgb="FF7A3B2E"/></bottom></border></borders>'
+    +'<font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'
+    +'<fills count="3"><fill><patternFill patternType="none"/></fill>'
+    +'<fill><patternFill patternType="gray125"/></fill>'
+    +'<fill><patternFill patternType="solid"><fgColor rgb="FF6F3B27"/><bgColor rgb="FF6F3B27"/></patternFill></fill></fills>'
+    +xlsxBorders
     +'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-    +'<cellXfs count="19">'
-    +'<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
-    +'<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
-    +'<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>'
-    +'<xf numFmtId="22" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>'
-    +'<xf numFmtId="167" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>'
-    +'<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
-    +'<xf numFmtId="0" fontId="2" fillId="3" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
-    +'<xf numFmtId="164" fontId="3" fillId="3" borderId="2" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>'
-    +'<xf numFmtId="167" fontId="3" fillId="3" borderId="2" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>'
-    +'<xf numFmtId="14" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>'
-    +'<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
-    +'<xf numFmtId="0" fontId="2" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
-    +'<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
-    +'<xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>'
-    +'<xf numFmtId="167" fontId="2" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>'
-    +'<xf numFmtId="0" fontId="3" fillId="3" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>'
-    +'<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>'
-    +'<xf numFmtId="0" fontId="3" fillId="3" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="left" vertical="center"/></xf>'
-    +'<xf numFmtId="20" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>'
-    +'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    +xlsxCellXfs
+    +'<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
   var entries=[{name:"[Content_Types].xml",data:contentTypes},{name:"_rels/.rels",data:rootRels},
     {name:"xl/workbook.xml",data:workbook},{name:"xl/_rels/workbook.xml.rels",data:workbookRels},
     {name:"xl/styles.xml",data:styles}];
