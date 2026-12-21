@@ -63,14 +63,12 @@
 </script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M9 17 Q32 7 55 17 L32 59 Z' fill='%23f6c453'/%3E%3Cpath d='M7 18 Q32 4 57 18' fill='none' stroke='%23d98a3d' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='24' r='5.5' fill='%23bf2418'/%3E%3Ccircle cx='41' cy='25' r='5.5' fill='%23bf2418'/%3E%3Ccircle cx='32' cy='38' r='5.5' fill='%23bf2418'/%3E%3C/svg%3E">
 <title>Pizzeria Dummy</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{
   --bg:#fdfcf9; --surface:#ffffff; --surface2:#faf3e7; --ink:#211712; --muted:#6f5d4f;
-  --line:#e9dcc9; --red:#bf2418; --red-dark:#9c1a10; --red-soft:#fbe3de; --red-ink:#ffffff;
-  --green:#2e6b3e; --green-soft:#e6f2e4; --gold:#e9a426; --gold-soft:#fdf0d3;
+  --line:#e9dcc9; --red:#bf2418; --red-dark:#9c1a10; --red-soft:#fbe3de; --red-ink:#ffffff; --red-btn:#bf2418;
+  --green:#2e6b3e; --green-soft:#e6f2e4; --gold:#9a6200; --gold-soft:#fdf0d3;
   --ok:#2e6b3e; --warn:#9a6200; --shadow:0 10px 30px rgba(90,45,10,.10);
   --display:"Bricolage Grotesque",system-ui,sans-serif;
   --body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -78,7 +76,7 @@
 }
 @media (prefers-color-scheme:dark){
   :root{ --bg:#171210; --surface:#231b16; --surface2:#2b211a; --ink:#f6ecdd; --muted:#c2ab93;
-    --line:#3d2f24; --red:#e04a33; --red-dark:#c93a26; --red-soft:#40201a; --red-ink:#ffffff;
+    --line:#3d2f24; --red:#e04a33; --red-dark:#c93a26; --red-btn:#c93a26; --red-soft:#40201a; --red-ink:#ffffff;
     --green:#7fc98f; --green-soft:#1e3322; --gold:#f0b64a; --gold-soft:#3a2c12;
     --ok:#7fc98f; --warn:#f0b64a; --shadow:0 10px 30px rgba(0,0,0,.35); }
 }
@@ -171,7 +169,7 @@ button{cursor:pointer}
   .hero-text{padding:26px 22px;max-width:none}
 }
 .btn{min-height:46px;padding:10px 20px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
-.btn.primary{background:var(--red);border-color:var(--red);color:var(--red-ink)}
+.btn.primary{background:var(--red-btn);border-color:var(--red);color:var(--red-ink)}
 .btn.primary:hover{background:var(--red-dark)}
 .btn.dark{background:#211712;border-color:#211712;color:#fdf3e3}
 .btn.small{min-height:40px;padding:7px 14px;font-size:.92rem;border-radius:10px}
@@ -192,7 +190,7 @@ h2{font-family:var(--display);font-weight:800;font-size:clamp(1.5rem,4vw,2rem);m
 .mode-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:6px;margin-bottom:16px}
 .mode-btn{min-height:52px;border:0;border-radius:10px;background:transparent;font-weight:700;font-size:1rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px}
 .mode-btn small{font-weight:500;font-size:.8rem;color:var(--muted)}
-.mode-btn[aria-pressed="true"]{background:var(--red);color:#fff;box-shadow:0 4px 14px rgba(160,30,15,.3)}
+.mode-btn[aria-pressed="true"]{background:var(--red-btn);color:#fff;box-shadow:0 4px 14px rgba(160,30,15,.3)}
 .mode-btn[aria-pressed="true"] small{color:#ffd9d2}
 .fields{display:grid;gap:12px}
 @media(min-width:560px){.fields.cols2{grid-template-columns:1fr 1fr}}
@@ -267,13 +265,13 @@ textarea{min-height:64px;resize:vertical}
 .tag{font-size:.75rem;font-weight:700;letter-spacing:.03em;padding:2px 9px;border-radius:999px;background:var(--green-soft);color:var(--green)}
 .tag.hot{background:#fbe3de;color:var(--red)}
 @media (prefers-color-scheme:dark){.tag.hot{background:#40201a}}
-.tag.soldout{background:var(--red);color:#fff;text-transform:uppercase;letter-spacing:.06em}
+.tag.soldout{background:var(--red-btn);color:#fff;text-transform:uppercase;letter-spacing:.06em}
 .item.sold-out .item-photo{filter:grayscale(1);opacity:.5}
 .item.sold-out h3,.item.sold-out .price,.item.sold-out .ing{opacity:.55}
 .item.sold-out .price{color:var(--muted)}
 .stepper{display:flex;align-items:center;gap:10px;margin-top:4px}
 .step-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface2);font-size:1.25rem;font-weight:700;display:grid;place-items:center;line-height:1}
-.step-btn.plus{background:var(--red);border-color:var(--red);color:#fff}
+.step-btn.plus{background:var(--red-btn);border-color:var(--red);color:#fff}
 .step-btn[disabled]{opacity:.35;cursor:not-allowed}
 .qty{font-family:var(--mono);font-weight:600;font-size:1.05rem;min-width:2ch;text-align:center}
 .add-label{margin-left:auto;font-size:.88rem;color:var(--muted)}
@@ -307,7 +305,7 @@ textarea{min-height:64px;resize:vertical}
 .cartbar .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px}
 .cartbar .info{flex:1;min-width:0;font-size:.92rem}
 .cartbar .info b{display:block;font-size:1.05rem;font-family:var(--mono)}
-.cartbar button{min-height:48px;padding:10px 20px;border-radius:12px;border:0;background:var(--red);color:#fff;font-weight:700}
+.cartbar button{min-height:48px;padding:10px 20px;border-radius:12px;border:0;background:var(--red-btn);color:#fff;font-weight:700}
 .cartbar button[disabled]{opacity:.45}
 @media(min-width:960px){.cartbar{display:none} body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}}
 

@@ -6,14 +6,12 @@
 <meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M9 17 Q32 7 55 17 L32 59 Z' fill='%23f6c453'/%3E%3Cpath d='M7 18 Q32 4 57 18' fill='none' stroke='%23d98a3d' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='24' r='5.5' fill='%23bf2418'/%3E%3Ccircle cx='41' cy='25' r='5.5' fill='%23bf2418'/%3E%3Ccircle cx='32' cy='38' r='5.5' fill='%23bf2418'/%3E%3C/svg%3E">
 <title>Pizzeria Dummy</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{
   --bg:#fdfcf9; --surface:#ffffff; --surface2:#faf3e7; --ink:#211712; --muted:#6f5d4f;
-  --line:#e9dcc9; --red:#bf2418; --red-dark:#9c1a10; --red-soft:#fbe3de;
-  --green:#2e6b3e; --green-soft:#e6f2e4; --gold:#b97a08; --gold-soft:#fdf0d3;
+  --line:#e9dcc9; --red:#bf2418; --red-dark:#9c1a10; --red-btn:#bf2418; --red-soft:#fbe3de;
+  --green:#2e6b3e; --green-soft:#e6f2e4; --gold:#9a6200; --gold-soft:#fdf0d3;
   --header:#211712; --header-ink:#fdf3e3; --header-muted:#d8c3a5;
   --shadow:0 10px 30px rgba(90,45,10,.10);
   --display:"Bricolage Grotesque",system-ui,sans-serif;
@@ -22,7 +20,7 @@
 }
 @media (prefers-color-scheme:dark){
   :root{ --bg:#171210; --surface:#231b16; --surface2:#2b211a; --ink:#f6ecdd; --muted:#c2ab93;
-    --line:#3d2f24; --red:#e04a33; --red-dark:#c93a26; --red-soft:#40201a;
+    --line:#3d2f24; --red:#e04a33; --red-dark:#c93a26; --red-btn:#c93a26; --red-soft:#40201a;
     --green:#7fc98f; --green-soft:#1e3322; --gold:#f0b64a; --gold-soft:#3a2c12;
     --header:#100c0a; --shadow:0 10px 30px rgba(0,0,0,.35); }
 }

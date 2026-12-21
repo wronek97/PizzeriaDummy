@@ -6,9 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M9 17 Q32 7 55 17 L32 59 Z' fill='%23f6c453'/%3E%3Cpath d='M7 18 Q32 4 57 18' fill='none' stroke='%23d98a3d' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='24' r='5.5' fill='%23bf2418'/%3E%3Ccircle cx='41' cy='25' r='5.5' fill='%23bf2418'/%3E%3Ccircle cx='32' cy='38' r='5.5' fill='%23bf2418'/%3E%3C/svg%3E">
 <title>Pizzeria — QR code tavoli e asporto (area manageriale)</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <script>
 /* qrcode-generator 1.4.4 di Kazuhiko Arase, licenza MIT: https://github.com/kazuhikoarase/qrcode-generator */
 /**
@@ -23,8 +21,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <style>
 :root{
   --bg:#fdfcf9; --surface:#ffffff; --surface2:#faf3e7; --ink:#211712; --muted:#6f5d4f;
-  --line:#e9dcc9; --red:#bf2418; --red-dark:#9c1a10; --green:#2e6b3e; --green-soft:#e6f2e4;
-  --gold:#e9a426; --gold-soft:#fdf0d3; --shadow:0 10px 30px rgba(90,45,10,.10);
+  --line:#e9dcc9; --red:#bf2418; --red-dark:#9c1a10; --red-btn:#bf2418; --green:#2e6b3e; --green-soft:#e6f2e4;
+  --gold:#9a6200; --gold-soft:#fdf0d3; --shadow:0 10px 30px rgba(90,45,10,.10);
   --header:#211712; --header-ink:#fdf3e3; --header-muted:#d8c3a5; --red-soft:#fbe3de;
   --display:"Bricolage Grotesque",system-ui,sans-serif;
   --body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -32,7 +30,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 }
 @media (prefers-color-scheme:dark){
   :root{ --bg:#171210; --surface:#231b16; --surface2:#2b211a; --ink:#f6ecdd; --muted:#c2ab93;
-    --line:#3d2f24; --red:#e04a33; --red-dark:#c93a26; --green:#7fc98f; --green-soft:#1e3322;
+    --line:#3d2f24; --red:#e04a33; --red-dark:#c93a26; --red-btn:#c93a26; --green:#7fc98f; --green-soft:#1e3322;
     --gold:#f0b64a; --gold-soft:#3a2c12; --shadow:0 10px 30px rgba(0,0,0,.35);
       --header:#100c0a; --red-soft:#40201a; }
 }
@@ -116,7 +114,7 @@ button{cursor:pointer}
   padding:12px 14px;font-weight:700}
 @media (prefers-color-scheme:dark){.login-error{background:#40201a;color:#ffab9c}}
 .login-status{color:var(--muted);font-weight:600}
-.login-submit{min-height:56px;border:0;border-radius:13px;background:var(--red);color:#fff;
+.login-submit{min-height:56px;border:0;border-radius:13px;background:var(--red-btn);color:#fff;
   font-weight:800;font-size:1.05rem;width:100%}
 .login-submit:hover{background:var(--red-dark)}
 .login-submit:disabled{opacity:.58;cursor:wait}
@@ -143,7 +141,7 @@ input[aria-invalid="true"]{border-color:var(--red);box-shadow:0 0 0 1px var(--re
 .rowline .lab small{display:block;font-weight:400;color:var(--muted);font-size:.86rem}
 .stepper{display:flex;align-items:center;gap:10px;flex:none}
 .step-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface2);font-size:1.25rem;font-weight:700;display:grid;place-items:center;line-height:1}
-.step-btn.plus{background:var(--red);border-color:var(--red);color:#fff}
+.step-btn.plus{background:var(--red-btn);border-color:var(--red);color:#fff}
 .step-btn[disabled]{opacity:.35;cursor:not-allowed}
 .qty{font-family:var(--mono);font-weight:600;font-size:1.1rem;min-width:2ch;text-align:center}
 .toggle{min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);font-weight:700;flex:none}
@@ -151,7 +149,7 @@ input[aria-invalid="true"]{border-color:var(--red);box-shadow:0 0 0 1px var(--re
 @media (prefers-color-scheme:dark){.toggle[aria-pressed="true"]{color:#10240f}}
 .btn{min-height:48px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--surface);
   font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink)}
-.btn.primary{background:var(--red);border-color:var(--red);color:#fff;width:100%}
+.btn.primary{background:var(--red-btn);border-color:var(--red);color:#fff;width:100%}
 .btn.primary:hover{background:var(--red-dark)}
 .btn.wide{width:100%}
 #tablesSaveBtn{margin-bottom:18px}

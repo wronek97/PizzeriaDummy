@@ -6,14 +6,12 @@
 <meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M9 17 Q32 7 55 17 L32 59 Z' fill='%23f6c453'/%3E%3Cpath d='M7 18 Q32 4 57 18' fill='none' stroke='%23d98a3d' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='24' r='5.5' fill='%23bf2418'/%3E%3Ccircle cx='41' cy='25' r='5.5' fill='%23bf2418'/%3E%3Ccircle cx='32' cy='38' r='5.5' fill='%23bf2418'/%3E%3C/svg%3E">
 <title>Pizzeria Dummy</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{
   --bg:#fdfcf9; --surface:#ffffff; --surface2:#faf3e7; --ink:#211712; --muted:#6f5d4f;
-  --line:#e9dcc9; --red:#bf2418; --red-dark:#9c1a10; --red-soft:#fbe3de;
-  --green:#2e6b3e; --green-soft:#e6f2e4; --gold:#b97a08; --gold-soft:#fdf0d3;
+  --line:#e9dcc9; --red:#bf2418; --red-dark:#9c1a10; --red-btn:#bf2418; --red-soft:#fbe3de;
+  --green:#2e6b3e; --green-soft:#e6f2e4; --gold:#9a6200; --gold-soft:#fdf0d3;
   --header:#211712; --header-ink:#fdf3e3; --header-muted:#d8c3a5;
   --shadow:0 10px 30px rgba(90,45,10,.10);
   --display:"Bricolage Grotesque",system-ui,sans-serif;
@@ -22,7 +20,7 @@
 }
 @media (prefers-color-scheme:dark){
   :root{ --bg:#171210; --surface:#231b16; --surface2:#2b211a; --ink:#f6ecdd; --muted:#c2ab93;
-    --line:#3d2f24; --red:#e04a33; --red-dark:#c93a26; --red-soft:#40201a;
+    --line:#3d2f24; --red:#e04a33; --red-dark:#c93a26; --red-btn:#c93a26; --red-soft:#40201a;
     --green:#7fc98f; --green-soft:#1e3322; --gold:#f0b64a; --gold-soft:#3a2c12;
     --header:#100c0a; --shadow:0 10px 30px rgba(0,0,0,.35); }
 }
@@ -107,7 +105,7 @@ button{cursor:pointer}
 .login-error{background:var(--red-soft);border:1px solid var(--red);color:var(--red);border-radius:12px;
   padding:12px 14px;font-weight:700}
 .login-status{color:var(--muted);font-weight:600}
-.login-submit{min-height:56px;border:0;border-radius:13px;background:var(--red);color:#fff;
+.login-submit{min-height:56px;border:0;border-radius:13px;background:var(--red-btn);color:#fff;
   font-weight:800;font-size:1.05rem;width:100%}
 .login-submit:hover{background:var(--red-dark)}
 .login-submit:disabled{opacity:.58;cursor:wait}
@@ -164,7 +162,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(1.9rem,5vw,2.7rem)
 .btn svg{width:18px;height:18px;flex:none}
 a.btn{text-decoration:none}
 .btn-qr{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.btn-qr:hover{background:var(--red);border-color:var(--red);color:#fff}
+.btn-qr:hover{background:var(--red-btn);border-color:var(--red);color:#fff}
 .intro-actions{display:flex;flex-direction:column;gap:10px;align-items:stretch}
 @media(max-width:640px){.intro-actions{width:100%}}
 .btn:disabled{opacity:.58;cursor:wait}
@@ -312,14 +310,14 @@ a.btn{text-decoration:none}
 .catmenu .check{margin-left:auto;color:var(--red);font-weight:700}
 .menu-actions{display:flex;gap:8px;flex-wrap:wrap}
 .menu-actions .btn{flex:1 1 150px;min-height:46px}
-.btn-save{background:var(--red);border-color:var(--red);color:#fff}
+.btn-save{background:var(--red-btn);border-color:var(--red);color:#fff}
 .btn-save:hover{background:var(--red-dark)}
 .btn-cancel-changes{border-color:var(--gold);background:var(--gold-soft);color:var(--gold)}
 .btn-cancel-changes:hover{border-color:var(--gold);background:var(--gold-soft);filter:brightness(.97)}
 .btn-del{color:var(--red)}
 @media(max-width:520px){.menu-fields{grid-template-columns:1fr}}
 .hours-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hours-row{display:grid;grid-template-columns:minmax(92px,1fr) auto;grid-template-areas:"day state" "times times";gap:10px 14px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface2);min-width:0}
-.hours-row label{font-weight:800}.hours-day{grid-area:day}.hours-state{grid-area:state;display:grid;gap:6px}.hours-open,.hours-closed{display:flex;gap:8px;align-items:center;font-weight:700;cursor:pointer}.hours-state input{width:22px;height:22px;flex:none;margin:0}.hours-times{grid-area:times;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hours-times label{display:grid;gap:5px}
+.hours-row label{font-weight:800}.hours-day{grid-area:day}.hours-state{grid-area:state;display:grid;gap:6px}.hours-open,.hours-closed{display:flex;gap:8px;align-items:center;font-weight:700;cursor:pointer}.hours-state input{width:24px;height:24px;flex:none;margin:0}.hours-times{grid-area:times;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hours-times label{display:grid;gap:5px}
 .hours-status{font-weight:700;color:var(--muted)}
 /* Apertura/chiusura: UN solo controllo tondo HH:MM per orario,
    con pannello ore/minuti; niente due selettori separati e niente
@@ -521,7 +519,7 @@ a.btn{text-decoration:none}
 .date-picker-day:hover{background:var(--surface2)}
 .date-picker-day.is-outside{color:var(--muted);opacity:.72}
 .date-picker-day.is-today{box-shadow:inset 0 0 0 2px var(--gold)}
-.date-picker-day.is-selected{background:var(--red);color:#fff}
+.date-picker-day.is-selected{background:var(--red-btn);color:#fff}
 .date-picker-day.is-selected:hover{background:var(--red-dark)}
 .date-picker-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:8px}
 .date-picker-footer button{padding:6px 2px;border:0;background:transparent;color:var(--gold);font-family:var(--body);font-size:.98rem;font-weight:800}
